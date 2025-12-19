@@ -1,0 +1,65 @@
+
+.catalogue-client {
+  padding: 35px;
+  min-height: 100vh;
+  background: #fffaf5;
+}
+
+.catalogue-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.catalogue-header h1 {
+  color: #a52a2a;
+  font-size: 32px;
+}
+
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 25px;
+}
+
+.pizza-card {
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+}
+
+.pizza-card-image {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+.pizza-card-content {
+  padding: 20px;
+}
+
+.pizza-card-content h2 {
+  color: #a52a2a;
+}
+
+.pizza-card-content strong {
+  display: block;
+  margin: 15px 0;
+  font-size: 20px;
+}
+
+.pizza-card button,
+.catalogue-client > button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #a52a2a;
+  color: white;
+  cursor: pointer;
+}
+
+.pizza-card button:hover,
+.catalogue-client > button:hover {
+  background: #7d1f1f;
+}
+

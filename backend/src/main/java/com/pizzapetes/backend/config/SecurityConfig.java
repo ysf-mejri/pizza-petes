@@ -29,12 +29,13 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of(
-                        "http://localhost:5173",
-                        "http://localhost:5174",
-                        "http://localhost:5175"
-                )
-        );
+        List.of(
+                "http://localhost:5173",
+                "http://localhost:5174",
+                "http://localhost:5175",
+                "http://localhost:5176"
+        )
+);
 
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -79,12 +80,20 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
 
-                        // US26: Customization options
-                        .requestMatchers(
-                                "/api/tailles/**",
-                                "/api/pates/**",
-                                "/api/garnitures/**"
-                        ).hasRole("ADMIN")
+                       // Options de personnalisation : lecture CLIENT et ADMIN
+.requestMatchers(HttpMethod.GET,
+        "/api/tailles/**",
+        "/api/pates/**",
+        "/api/garnitures/**"
+).hasAnyRole("CLIENT", "ADMIN")
+
+// Modification des options : ADMIN uniquement
+.requestMatchers(
+        "/api/tailles/**",
+        "/api/pates/**",
+        "/api/garnitures/**"
+).hasRole("ADMIN")
+.requestMatchers("/api/commandes/**").hasRole("CLIENT")
 
                         // Other routes
                         .anyRequest().authenticated()

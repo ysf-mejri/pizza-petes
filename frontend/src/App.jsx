@@ -6,16 +6,20 @@ import {
   Navigate
 } from 'react-router-dom';
 
-import Home from './Pages/Home';
-import Login from './Pages/Login';
-import Inscription from './Pages/Inscription';
-import Profil from './Pages/Profil';
-import Admin from './Pages/Admin';
-import Client from './Pages/Client';
-import GestionUtilisateurs from './Pages/GestionUtilisateurs';
-import GestionCommandes from './Pages/GestionCommandes';
-import GestionPizzas from './Pages/GestionPizzas';
-import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
+import Home from './pages/Home.jsx';
+import Login from './pages/Login.jsx';
+import Inscription from './pages/Inscription.jsx';
+import Profil from './pages/Profil.jsx';
+import Admin from './pages/Admin.jsx';
+import Client from './pages/Client.jsx';
+import Panier from "./pages/Panier.jsx";
+import ValidationCommande from "./pages/ValidationCommande";
+import GestionUtilisateurs from './pages/GestionUtilisateurs.jsx';
+import GestionCommandes from './pages/GestionCommandes.jsx';
+import GestionPizzas from './pages/GestionPizzas.jsx';
+import CatalogueClient from "./pages/CatalogueClient.jsx";
+import PersonnaliserPizza from "./pages/PersonnaliserPizza.jsx";
+import OptionsPersonnalisation from './pages/OptionsPersonnalisation.jsx';
 
 // Frontend protection
 function ProtectedRoute({ children, allowedRole }) {
@@ -107,6 +111,14 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+        path="/panier"
+        element={
+        <ProtectedRoute allowedRole="CLIENT">
+        <Panier />
+        </ProtectedRoute>
+      }
+      />
 
         {/* Espace client - Protégé */}
         <Route
@@ -117,6 +129,31 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+         path="/catalogue"
+         element={
+         <ProtectedRoute allowedRole="CLIENT">
+         <CatalogueClient />
+         </ProtectedRoute>
+        }
+        />
+        <Route
+    path="/personnaliser/:idPizza"
+    element={
+        <ProtectedRoute allowedRole="CLIENT">
+            <PersonnaliserPizza />
+        </ProtectedRoute>
+    }
+/>
+<Route
+  path="/validation-commande"
+  element={
+    <ProtectedRoute role="CLIENT">
+      <ValidationCommande />
+    </ProtectedRoute>
+  }
+/>
+       
 
         {/* Redirection si la page n'existe pas */}
         <Route path="*" element={<Navigate to="/" replace />} />

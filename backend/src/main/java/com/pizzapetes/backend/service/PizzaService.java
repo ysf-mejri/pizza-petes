@@ -43,7 +43,16 @@ public class PizzaService {
                 .map(this::toResponse)
                 .toList();
     }
-
+    // Afficher uniquement les pizzas disponibles pour les clients
+@Transactional(readOnly = true)
+public List<PizzaResponse> getCatalogueClient() {
+    return pizzaRepository.findAll()
+            .stream()
+            .filter(Pizza::isDisponible)
+            .map(this::toResponse)
+            .toList();
+}
+    
     // Ajouter une pizza
     @Transactional
     public PizzaResponse ajouter(PizzaRequest request) {

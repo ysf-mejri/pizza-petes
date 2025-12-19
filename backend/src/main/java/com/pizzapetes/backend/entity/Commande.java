@@ -36,7 +36,16 @@ public class Commande {
 
     @Column(nullable = false)
     private BigDecimal total;
-
+    @Column(name = "adresse_livraison")
+    private String adresseLivraison;
+    @Column(name = "ville_livraison")
+    private String villeLivraison;
+    @Column(name = "telephone_livraison")
+    private String telephoneLivraison;
     @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL)
     private java.util.List<LigneCommande> lignes = new java.util.ArrayList<>();
+    public void ajouterLigne(LigneCommande ligne) {
+    lignes.add(ligne);
+    ligne.setCommande(this);
+}
 }

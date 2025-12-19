@@ -144,3 +144,36 @@ export const utilisateurAPI = {
       method: "PATCH",
     }),
 };
+
+// ======================================
+// GESTION DU PANIER (US09)
+// ======================================
+
+export const panierAPI = {
+  // Ajouter une pizza au panier
+  ajouter: (data) =>
+    request("/panier/ajouter", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  // Consulter le panier du client connecté
+  getAll: () => request("/panier"),
+};
+// ======================================
+// CATALOGUE CLIENT
+// ======================================
+
+export const catalogueAPI = {
+  getAll: () => request("/catalogue/pizzas"),
+};
+// ======================================
+// GESTION DES COMMANDES CLIENT (US08)
+// ======================================
+export const commandeAPI = {
+  creer: (data) =>
+    request("/commandes", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};

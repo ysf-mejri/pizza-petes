@@ -92,7 +92,13 @@ function Client() {
             <div className="client-service-emoji"><Pizza size={32} /></div>
             <h3>Personnaliser</h3>
             <p>Créez votre pizza idéale en choisissant vos ingrédients préférés.</p>
-            <button className="client-access-btn">Accéder</button>
+           <button
+  type="button"
+  className="client-access-btn"
+  onClick={() => navigate("/catalogue")}
+>
+  Accéder
+</button>
           </div>
 
           <div className="client-service-item">
@@ -123,13 +129,24 @@ function Client() {
       <div className="client-bottom-grid">
 
         <section className="client-card">
-          <div className="client-card-emoji"><ShoppingCart size={32} /></div>
-          <h2>Mon panier</h2>
-          <p className="client-section-description">
-            Retrouvez vos pizzas, gérez votre panier et validez votre commande.
-          </p>
-          <button className="client-access-btn">Accéder</button>
-        </section>
+  <div className="client-card-emoji">
+    <ShoppingCart size={32} />
+  </div>
+
+  <h2>Mon panier</h2>
+
+  <p className="client-section-description">
+    Retrouvez vos pizzas, gérez votre panier et validez votre commande.
+  </p>
+
+  <button
+    type="button"
+    className="client-access-btn"
+    onClick={() => navigate("/panier")}
+  >
+    Accéder
+  </button>
+</section>
 
         <section className="client-card">
           <div className="client-card-emoji"><Package size={32} /></div>
