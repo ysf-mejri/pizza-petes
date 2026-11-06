@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deconnecter } from '../utils/deconnexion';
+import ConfirmLogout from './ConfirmLogout';
 import './GestionCommandes.css';
 import './GestionPizzas.css';
 
@@ -38,8 +39,15 @@ function GestionCommandes() {
 
     const [refreshKey, setRefreshKey] = useState(0);
 
-    // Déconnexion
+    // Confirmation de déconnexion
+    const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
     const handleLogout = () => {
+        setShowLogoutConfirm(true);
+    };
+
+    const confirmLogout = () => {
+        setShowLogoutConfirm(false);
         deconnecter();
         navigate('/login');
     };
@@ -346,6 +354,14 @@ function GestionCommandes() {
     return (
         <div className="admin-orders-page">
 
+            {/* Modal de confirmation de déconnexion */}
+            {showLogoutConfirm && (
+                <ConfirmLogout
+                    onConfirm={confirmLogout}
+                    onCancel={() => setShowLogoutConfirm(false)}
+                />
+            )}
+
             {/* HEADER */}
             <header className="pizzas-admin-header">
                 <div className="pizzas-admin-brand">
@@ -371,10 +387,10 @@ function GestionCommandes() {
 
                 <button
                     type="button"
-                    className="retour-button"
-                    onClick={() => navigate('/admin')}
+                    className="back-button"
+                    onClick={() => window.history.back()}
                 >
-                    ← Retour à l'espace administratif
+                    ← Retour
                 </button>
 
                 <div className="admin-orders-header">

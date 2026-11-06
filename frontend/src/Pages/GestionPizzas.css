@@ -64,26 +64,24 @@
   padding: 35px 6%;
 }
 
-/* BOUTON RETOUR */
-.gestion-pizzas-page .retour-button {
-  display: inline-block;
+/* BOUTON RETOUR - MÊME STYLE QUE GESTION UTILISATEURS */
+.back-button {
   margin-bottom: 20px;
   padding: 9px 16px;
-  background: white;
-  color: #d62828;
-  border: 1px solid #d62828;
-  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: 0.2s;
 }
 
-.gestion-pizzas-page .retour-button:hover {
+.back-button:hover {
+  background-color: var(--color-primary);
   color: white;
-  background: #a61e1e;
-  transform: translateY(-2px);
 }
 
 /* TITRE ET DESCRIPTION */
@@ -536,4 +534,3 @@
   border-radius: 8px;
   font-size: 14px;
 }
-   

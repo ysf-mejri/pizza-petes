@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "./GestionUtilisateurs.css";
 import axios from "axios";
 import { deconnecter } from "../utils/deconnexion";
+import ConfirmLogout from "./ConfirmLogout";
 
 function GestionUtilisateurs() {
   const navigate = useNavigate();
@@ -12,6 +13,19 @@ function GestionUtilisateurs() {
   const [recherche, setRecherche] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Confirmation de déconnexion
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
+    deconnecter();
+    navigate("/login");
+  };
 
   // US-16 : Modification des utilisateurs
   const [selectedUser, setSelectedUser] = useState(null);
@@ -29,11 +43,6 @@ function GestionUtilisateurs() {
 
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
-
-  const handleLogout = () => {
-    deconnecter();
-    navigate("/login");
-  };
 
   // Récupérer les utilisateurs
   useEffect(() => {
@@ -288,6 +297,14 @@ function GestionUtilisateurs() {
 
   return (
     <div className="users-page">
+
+      {/* MODAL DE CONFIRMATION DE DÉCONNEXION */}
+      {showLogoutConfirm && (
+        <ConfirmLogout
+          onConfirm={confirmLogout}
+          onCancel={() => setShowLogoutConfirm(false)}
+        />
+      )}
 
       {/* HEADER */}
       <header className="users-header-bar">

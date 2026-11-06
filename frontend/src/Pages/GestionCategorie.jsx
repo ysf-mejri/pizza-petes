@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { tailleAPI, pateAPI, garnitureAPI } from "../services/api";
 import { deconnecter } from "../utils/deconnexion";
 import OptionFormModal from "./OptionFormModal";
+import ConfirmLogout from "./ConfirmLogout";
 import "./GestionCategorie.css";
 
 const configurations = {
@@ -94,6 +95,8 @@ function GestionCategorie({ categorie, onRetour }) {
   const navigate = useNavigate();
   const config = configurations[categorie];
 
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
   const [options, setOptions] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
@@ -101,11 +104,19 @@ function GestionCategorie({ categorie, onRetour }) {
   const [optionEnModification, setOptionEnModification] = useState(null);
   const [operationEnCours, setOperationEnCours] = useState(false);
 
+  // Ouvrir la fenêtre de confirmation
   const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  // Déconnexion uniquement après confirmation
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
     deconnecter();
     navigate("/login");
   };
 
+  // Charger les options de la catégorie
   const chargerOptions = async () => {
     if (!config) return;
 
@@ -194,6 +205,14 @@ function GestionCategorie({ categorie, onRetour }) {
 
   return (
     <div className="categorie-admin-page">
+
+      {/* Fenêtre de confirmation */}
+      {showLogoutConfirm && (
+        <ConfirmLogout
+          onConfirm={confirmLogout}
+          onCancel={() => setShowLogoutConfirm(false)}
+        />
+      )}
 
       {/* En-tête administratif */}
       <header className="categorie-admin-header">

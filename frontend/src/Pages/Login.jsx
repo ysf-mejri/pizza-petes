@@ -68,13 +68,21 @@ function Login() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", data.role);
 
-      alert(`Connexion réussie ! Vous êtes connecté(e) en tant que ${data.role}.`);
-
-      // Redirection selon le rôle
+      // Préparer la notification après la redirection
       if (data.role === "ADMIN") {
+        sessionStorage.setItem(
+          "welcomeToast",
+          "Bienvenue dans votre espace administrateur ! 🍕"
+        );
         window.location.href = "/admin";
+
       } else if (data.role === "CLIENT") {
+        sessionStorage.setItem(
+          "welcomeToast",
+          "Bienvenue dans votre espace client ! 🍕"
+        );
         window.location.href = "/client";
+
       } else {
         setServerError("Rôle utilisateur inconnu.");
       }

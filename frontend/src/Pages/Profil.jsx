@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import './Profil.css';
 
 function Profil() {
@@ -254,9 +255,10 @@ function Profil() {
 
         </div>
 
-        <span className="profil-account-label">
+        {/* Bouton Mon compte */}
+        <Link to="/client" className="profil-account-label">
           Mon compte
-        </span>
+        </Link>
 
       </header>
 

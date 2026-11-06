@@ -1,4 +1,5 @@
 
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import {
@@ -9,18 +10,39 @@ import {
 } from 'lucide-react';
 
 import { deconnecter } from '../utils/deconnexion';
+import Toast from './Toast';
+import ConfirmLogout from './ConfirmLogout';
 import './Admin.css';
 
 function Admin() {
   const navigate = useNavigate();
 
+  // Affichage de la fenêtre de confirmation
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
   const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  // Confirmer la déconnexion
+  const confirmLogout = () => {
     deconnecter();
     navigate('/login');
   };
 
   return (
     <div className="admin-page">
+
+      {/* FENÊTRE DE CONFIRMATION DE DÉCONNEXION */}
+      {showLogoutConfirm && (
+        <ConfirmLogout
+          onConfirm={confirmLogout}
+          onCancel={() => setShowLogoutConfirm(false)}
+        />
+      )}
+
+      {/* NOTIFICATION */}
+      <Toast />
 
       {/* HEADER */}
       <header className="admin-header">

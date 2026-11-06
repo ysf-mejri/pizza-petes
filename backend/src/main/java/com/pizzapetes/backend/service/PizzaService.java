@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.service;
 
 import com.pizzapetes.backend.dto.PizzaRequest;
@@ -20,12 +21,27 @@ public class PizzaService {
         this.pizzaRepository = pizzaRepository;
     }
 
+    // Afficher le catalogue
     public List<PizzaResponse> getCatalogue() {
         return pizzaRepository.findAll().stream()
                 .map(this::toResponse)
                 .toList();
     }
 
+    // Ajouter une pizza
+    @Transactional
+    public PizzaResponse ajouter(PizzaRequest request) {
+        Pizza pizza = new Pizza();
+
+        pizza.setNom(request.getNom());
+        pizza.setDescription(request.getDescription());
+        pizza.setPrixBase(request.getPrixBase());
+        pizza.setDisponible(request.getDisponible());
+
+        return toResponse(pizzaRepository.save(pizza));
+    }
+
+    // Modifier une pizza
     @Transactional
     public PizzaResponse modifier(Long id, PizzaRequest request) {
         Pizza pizza = pizzaRepository.findById(id)
@@ -40,9 +56,14 @@ public class PizzaService {
         return toResponse(pizzaRepository.save(pizza));
     }
 
+    // Convertir une entité Pizza en réponse
     private PizzaResponse toResponse(Pizza p) {
         return new PizzaResponse(
-                p.getIdPizza(), p.getNom(), p.getDescription(),
-                p.getPrixBase(), p.isDisponible());
+                p.getIdPizza(),
+                p.getNom(),
+                p.getDescription(),
+                p.getPrixBase(),
+                p.isDisponible()
+        );
     }
 }

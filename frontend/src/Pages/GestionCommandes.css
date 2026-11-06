@@ -13,6 +13,29 @@
 }
 
 /* =====================================
+   BOUTON RETOUR
+===================================== */
+
+.back-button {
+    margin-bottom: 20px;
+    padding: 9px 16px;
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.back-button:hover {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+/* =====================================
    HEADER
 ===================================== */
 

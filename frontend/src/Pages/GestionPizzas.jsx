@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { deconnecter } from "../utils/deconnexion";
+import ConfirmLogout from "./ConfirmLogout";
 import "./GestionPizzas.css";
 
 function GestionPizzas() {
@@ -11,6 +12,19 @@ function GestionPizzas() {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const [succes, setSucces] = useState("");
+
+  // Confirmation de déconnexion
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
+    deconnecter();
+    navigate("/login");
+  };
 
   // Garnitures
   const [garnitures, setGarnitures] = useState([]);
@@ -52,11 +66,6 @@ function GestionPizzas() {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     };
-  };
-
-  const handleLogout = () => {
-    deconnecter();
-    navigate("/login");
   };
 
   // US-22 : Charger le catalogue
@@ -325,6 +334,15 @@ function GestionPizzas() {
 
   return (
     <div className="pizzas-admin-page">
+
+      {/* Confirmation de déconnexion */}
+      {showLogoutConfirm && (
+        <ConfirmLogout
+          onConfirm={confirmLogout}
+          onCancel={() => setShowLogoutConfirm(false)}
+        />
+      )}
+
       {/* HEADER */}
       <header className="pizzas-admin-header">
         <div className="pizzas-admin-brand">
@@ -349,10 +367,10 @@ function GestionPizzas() {
       <main className="gestion-pizzas-page">
         <button
           type="button"
-          className="retour-button"
-          onClick={() => navigate("/admin")}
+          className="back-button"
+          onClick={() => window.history.back()}
         >
-          ← Retour à l'espace administratif
+          ← Retour
         </button>
 
         <div className="gestion-pizzas-header">
