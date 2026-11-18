@@ -1,0 +1,80 @@
+.inscription-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fff4e8;
+  padding: 30px;
+}
+
+.inscription-card {
+  width: 100%;
+  max-width: 450px;
+  background: white;
+  padding: 35px;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.inscription-card h1 {
+  color: #c0392b;
+  text-align: center;
+}
+
+.inscription-card h2 {
+  text-align: center;
+  color: #333;
+}
+
+.inscription-card p {
+  text-align: center;
+  color: #666;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #c0392b;
+}
+
+.inscription-card button {
+  width: 100%;
+  padding: 13px;
+  background-color: #c0392b;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.inscription-card button:hover {
+  background-color: #922b21;
+}
+
+.login-link {
+  margin-top: 20px;
+}
+
+.login-link a {
+  color: #c0392b;
+  text-decoration: none;
+  font-weight: bold;
+}
