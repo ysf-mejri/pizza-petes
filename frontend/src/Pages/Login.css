@@ -1,0 +1,4 @@
+.login-card {
+  max-width: 420px;
+  margin: var(--space-5) auto;
+}

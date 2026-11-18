@@ -1,9 +1,7 @@
+import Login from './Pages/login'
+
 function App() {
-  return (
-    <div className="container">
-      <h1>Pizza Pete's</h1>
-    </div>
-  )
+  return <Login />
 }
 
 export default App
