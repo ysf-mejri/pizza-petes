@@ -1,0 +1,91 @@
+
+.users-page {
+  width: 100%;
+}
+
+.users-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.users-heading h2 {
+  margin-bottom: var(--space-1);
+}
+
+.users-heading p {
+  color: var(--color-muted);
+}
+
+.users-count {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.users-card {
+  overflow: hidden;
+}
+
+.users-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.users-table {
+  min-width: 650px;
+}
+
+.user-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-active {
+  background: #e5f5eb;
+  color: var(--color-success);
+}
+
+.status-inactive {
+  background: #fdeaea;
+  color: var(--color-danger);
+}
+
+.user-action-btn {
+  font-size: 0.9rem;
+  padding: 7px 12px;
+}
+
+.deactivate-btn {
+  background: var(--color-danger);
+}
+
+.activate-btn {
+  background: var(--color-success);
+}
+
+.user-action-btn:hover {
+  opacity: 0.85;
+}
+
+.users-empty {
+  text-align: center;
+  padding: var(--space-4);
+  color: var(--color-muted);
+}
+
+@media (max-width: 600px) {
+  .users-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

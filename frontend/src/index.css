@@ -1,108 +1,14 @@
 
-:root {
-  /* Couleurs Pizza Pete's */
-  --text: #6b5548;
-  --text-h: #30251f;
-  --bg: #fffaf4;
-  --border: #eadfd3;
-
-  --accent: #c83b2d;
-  --accent-bg: rgba(200, 59, 45, 0.10);
-  --accent-border: rgba(200, 59, 45, 0.45);
-
-  --social-bg: #fff4e6;
-
-  --shadow: 0 10px 25px rgba(70, 40, 20, 0.08);
-
-  --sans: 'Segoe UI', Roboto, Arial, sans-serif;
-  --heading: 'Segoe UI', Roboto, Arial, sans-serif;
-  --mono: Consolas, monospace;
-
-  font-family: var(--sans);
-  font-size: 16px;
-  line-height: 1.5;
-  letter-spacing: 0.2px;
-
-  color: var(--text);
-  background: var(--bg);
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  color-scheme: light;
-}
-
-/* Mode sombre */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #e3d2c4;
-    --text-h: #fff4e6;
-    --bg: #211a16;
-    --border: #49372d;
-
-    --accent: #f0784b;
-    --accent-bg: rgba(240, 120, 75, 0.14);
-    --accent-border: rgba(240, 120, 75, 0.5);
-
-    --social-bg: #30241e;
-    --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-
-    color-scheme: dark;
-  }
-}
-
-/* Reset général */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+html {
+  min-width: 320px;
+  min-height: 100%;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
-  font-family: var(--sans);
-  background: var(--bg);
 }
 
 #root {
-  width: 100%;
   min-height: 100vh;
-  margin: 0 auto;
-}
-
-/* Titres */
-h1, h2, h3 {
-  color: var(--text-h);
-  font-family: var(--heading);
-}
-
-h1 {
-  font-size: 32px;
-  font-weight: 750;
-}
-
-h2 {
-  font-size: 26px;
-  font-weight: 700;
-}
-
-h3 {
-  font-size: 20px;
-  font-weight: 650;
-}
-
-p {
-  line-height: 1.6;
-}
-
-button {
-  font-family: var(--sans);
-}
-
-@media (max-width: 700px) {
-  h1 { font-size: 25px; }
-  h2 { font-size: 22px; }
 }
