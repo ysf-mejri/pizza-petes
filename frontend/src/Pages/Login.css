@@ -1,4 +1,78 @@
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
 .login-card {
+  width: 100%;
   max-width: 420px;
+  padding: var(--space-5);
   margin: var(--space-5) auto;
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: var(--space-5);
+}
+
+.login-brand h1 {
+  color: var(--color-primary);
+  margin-bottom: var(--space-2);
+}
+
+.login-brand p {
+  color: var(--color-muted);
+}
+
+.login-heading {
+  margin-bottom: var(--space-4);
+}
+
+.login-heading h2 {
+  margin-bottom: var(--space-2);
+}
+
+.login-heading p {
+  color: var(--color-muted);
+}
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper input {
+  padding-right: 65px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
+.register-link {
+  text-align: center;
+  margin-top: var(--space-4);
+  color: var(--color-muted);
+}
+
+.register-link a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
 }
