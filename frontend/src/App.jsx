@@ -1,9 +1,8 @@
+import Profile from './components/Profile';
 function App() {
   return (
-    <div className="container">
-      <h1>Pizza Pete's</h1>
-    </div>
-  )
+    <Profile />
+  );
 }
 
-export default App
+export default App;
