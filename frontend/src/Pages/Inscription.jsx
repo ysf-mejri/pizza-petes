@@ -2,10 +2,10 @@
 // Importation de useState pour gérer les champs du formulaire
 import { useState } from 'react';
 
-// Importation du fichier CSS
+// Importation du fichier CSS pour le design de la page
 import './Inscription.css';
 
-// Importation de la photo depuis le dossier Images
+// Importation de l'image utilisée comme arrière-plan
 import pizzaImage from '../Images/PizzaIncrit.png';
 
 function Inscription() {
@@ -15,18 +15,25 @@ function Inscription() {
   const [prenom, setPrenom] = useState('');
   const [adresse, setAdresse] = useState('');
   const [ville, setVille] = useState('');
+
+  // Nouveau champ pour le numéro de téléphone
+  const [telephone, setTelephone] = useState('');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
 
-  // États pour afficher les messages de résultat
+  // États permettant d'afficher les messages de résultat
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
 
   // Fonction exécutée lors de l'envoi du formulaire
   const handleSubmit = async (e) => {
+
+    // Empêche le rechargement automatique de la page
     e.preventDefault();
 
+    // Réinitialisation des anciens messages
     setMessage('');
     setMessageType('');
 
@@ -38,71 +45,78 @@ function Inscription() {
     }
 
     try {
-      // Envoi des informations vers le backend Spring Boot
+
+      // Envoi des informations du formulaire vers le backend Spring Boot
       const response = await fetch(
         'http://localhost:8080/api/auth/register',
         {
+          // Méthode HTTP utilisée pour l'inscription
           method: 'POST',
 
+          // Indication que les données envoyées sont au format JSON
           headers: {
             'Content-Type': 'application/json',
           },
 
-          // Conversion des données en JSON
+          // Conversion des informations du formulaire en JSON
           body: JSON.stringify({
             nom,
             prenom,
             adresse,
             ville,
+            telephone, // Nouveau champ téléphone
             email,
             password,
           }),
         }
       );
 
-      // Récupération de la réponse du serveur
+      // Récupération de la réponse retournée par le serveur
       const data = await response.text();
 
       // Vérification du résultat de l'inscription
       if (response.ok) {
 
+        // Affichage du message de succès
         setMessage('Compte créé avec succès !');
         setMessageType('success');
 
-        // Réinitialisation des champs après inscription
+        // Réinitialisation de tous les champs après inscription
         setNom('');
         setPrenom('');
         setAdresse('');
         setVille('');
+        setTelephone('');
         setEmail('');
         setPassword('');
         setConfirmation('');
 
       } else {
 
-        // Affichage du message d'erreur du serveur
+        // Affichage du message d'erreur retourné par le backend
         setMessage(data || 'Une erreur est survenue.');
         setMessageType('error');
       }
 
-    } catch (error) {
+    } catch {
 
-      // Gestion des erreurs de connexion avec le backend
+      // Gestion des erreurs de connexion avec le serveur
       setMessage('Impossible de contacter le serveur.');
       setMessageType('error');
     }
   };
 
   return (
+
     // Conteneur principal de la page
     <div className="inscription-container">
 
-      {/* Organisation de la page en deux parties */}
+      {/* Organisation de la page en deux colonnes */}
       <div className="inscription-layout">
 
-        {/* ==============================
+        {/* =====================================
              PARTIE GAUCHE : PRÉSENTATION
-        ============================== */}
+        ====================================== */}
 
         <section
           className="inscription-visual"
@@ -124,6 +138,7 @@ function Inscription() {
 
             <h1>Pizza Pete's</h1>
 
+            {/* Ligne décorative */}
             <div className="visual-line"></div>
 
             <h2>Le goût du bonheur !</h2>
@@ -138,9 +153,9 @@ function Inscription() {
 
         </section>
 
-        {/* ==============================
+        {/* =====================================
              PARTIE DROITE : FORMULAIRE
-        ============================== */}
+        ====================================== */}
 
         <section className="inscription-card">
 
@@ -162,6 +177,7 @@ function Inscription() {
 
             {/* Champ Nom */}
             <div className="form-group">
+
               <label htmlFor="nom">Nom</label>
 
               <input
@@ -172,10 +188,12 @@ function Inscription() {
                 placeholder="Entrez votre nom"
                 required
               />
+
             </div>
 
             {/* Champ Prénom */}
             <div className="form-group">
+
               <label htmlFor="prenom">Prénom</label>
 
               <input
@@ -186,10 +204,12 @@ function Inscription() {
                 placeholder="Entrez votre prénom"
                 required
               />
+
             </div>
 
             {/* Champ Adresse */}
             <div className="form-group">
+
               <label htmlFor="adresse">Adresse</label>
 
               <input
@@ -199,10 +219,12 @@ function Inscription() {
                 onChange={(e) => setAdresse(e.target.value)}
                 placeholder="Entrez votre adresse"
               />
+
             </div>
 
             {/* Champ Ville avec suggestions et saisie libre */}
             <div className="form-group">
+
               <label htmlFor="ville">Ville</label>
 
               <input
@@ -225,10 +247,28 @@ function Inscription() {
                 <option value="Nabeul" />
                 <option value="Monastir" />
               </datalist>
+
+            </div>
+
+            {/* Nouveau champ Téléphone (facultatif) */}
+            <div className="form-group">
+
+              <label htmlFor="telephone">Téléphone</label>
+
+              <input
+                id="telephone"
+                type="tel"
+                value={telephone}
+                onChange={(e) => setTelephone(e.target.value)}
+                placeholder="Exemple : +216 12 345 678"
+                autoComplete="tel"
+              />
+
             </div>
 
             {/* Champ Adresse e-mail */}
             <div className="form-group">
+
               <label htmlFor="email">Adresse e-mail</label>
 
               <input
@@ -239,10 +279,12 @@ function Inscription() {
                 placeholder="exemple@email.com"
                 required
               />
+
             </div>
 
             {/* Champ Mot de passe */}
             <div className="form-group">
+
               <label htmlFor="password">Mot de passe</label>
 
               <input
@@ -253,10 +295,12 @@ function Inscription() {
                 placeholder="Entrez votre mot de passe"
                 required
               />
+
             </div>
 
             {/* Champ Confirmation du mot de passe */}
             <div className="form-group">
+
               <label htmlFor="confirmation">
                 Confirmer le mot de passe
               </label>
@@ -269,6 +313,7 @@ function Inscription() {
                 placeholder="Confirmez votre mot de passe"
                 required
               />
+
             </div>
 
             {/* Bouton de création du compte */}
@@ -279,7 +324,7 @@ function Inscription() {
               Créer mon compte
             </button>
 
-            {/* Affichage du message de succès ou d'erreur */}
+            {/* Affichage des messages de succès ou d'erreur */}
             {message && (
               <p className={`form-message ${messageType}`}>
                 {message}
@@ -302,5 +347,5 @@ function Inscription() {
   );
 }
 
-// Exportation du composant pour son utilisation dans l'application
+// Exportation du composant pour son utilisation dans App.jsx
 export default Inscription;

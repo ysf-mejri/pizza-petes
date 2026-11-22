@@ -1,9 +1,11 @@
-import Inscription from './Pages/Inscription';
 
+import Inscription from './Pages/Inscription';
+import Profil from './Pages/Profil';
 function App() {
   return (
     <div>
-      <Inscription />
+      <Inscription/>
+      <Profil/>
     </div>
   );
 }
