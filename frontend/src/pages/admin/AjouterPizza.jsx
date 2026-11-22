@@ -1,17 +1,38 @@
 import { useState } from "react";
+import { validatePizza } from "../../utils/validatePizza";
 
 const FORM_VIDE = { nom: "", description: "", prix: "", ingredients: "" };
 
 export default function AjouterPizza() {
   const [form, setForm] = useState(FORM_VIDE);
+  const [erreurs, setErreurs] = useState({});
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+    setErreurs({ ...erreurs, [name]: undefined }); // efface l'erreur du champ modifié
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log("Données du formulaire :", form); // temporaire (ST-23.2)
+    const resultat = validatePizza(form);
+    setErreurs(resultat);
+
+    if (Object.keys(resultat).length > 0) return; // il y a des erreurs : on s'arrête
+
+    // Données prêtes pour l'API (ST-23.2)
+    const pizza = {
+      nom: form.nom.trim(),
+      description: form.description.trim(),
+      prix: Number(form.prix),
+      ingredients: form.ingredients.split(",").map((i) => i.trim()).filter(Boolean),
+    };
+    console.log("Pizza valide :", pizza);
+  };
+
+  const handleCancel = () => {
+    setForm(FORM_VIDE);
+    setErreurs({});
   };
 
   return (
@@ -19,7 +40,7 @@ export default function AjouterPizza() {
       <div className="card">
         <h2>Ajouter une pizza au catalogue</h2>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label htmlFor="nom">Nom de la pizza *</label>
             <input
@@ -27,6 +48,7 @@ export default function AjouterPizza() {
               placeholder="Ex : Margherita"
               value={form.nom} onChange={handleChange}
             />
+            {erreurs.nom && <p className="error-text">{erreurs.nom}</p>}
           </div>
 
           <div className="form-group">
@@ -36,15 +58,17 @@ export default function AjouterPizza() {
               placeholder="Ex : Pizza classique à la tomate et mozzarella"
               value={form.description} onChange={handleChange}
             />
+            {erreurs.description && <p className="error-text">{erreurs.description}</p>}
           </div>
 
           <div className="form-group">
             <label htmlFor="prix">Prix (TND) *</label>
             <input
-              id="prix" name="prix" type="number" step="0.01" min="0" className="input"
+              id="prix" name="prix" type="number" step="0.01" className="input"
               placeholder="Ex : 12.50"
               value={form.prix} onChange={handleChange}
             />
+            {erreurs.prix && <p className="error-text">{erreurs.prix}</p>}
           </div>
 
           <div className="form-group">
@@ -54,10 +78,11 @@ export default function AjouterPizza() {
               placeholder="Ex : tomate, mozzarella, basilic"
               value={form.ingredients} onChange={handleChange}
             />
+            {erreurs.ingredients && <p className="error-text">{erreurs.ingredients}</p>}
           </div>
 
           <div className="form-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => setForm(FORM_VIDE)}>
+            <button type="button" className="btn btn-secondary" onClick={handleCancel}>
               Annuler
             </button>
             <button type="submit" className="btn">
