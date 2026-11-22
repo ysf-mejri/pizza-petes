@@ -8,6 +8,7 @@ function Profile() {
     prenom: 'Moemen',
     email: 'moemen@example.com',
     adresse: 'Rue de Bizerte',
+    telephone:'',
     ville: 'Bizerte'
   };
 
@@ -49,7 +50,12 @@ function Profile() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'Email invalide';
     }
-
+    
+    if (!formData.telephone.trim()) {
+      newErrors.telephone = 'Le numéro de téléphone est obligatoire';
+    } else if (!/^(?:\+216)?[2459]\d{7}$/.test(formData.telephone.replace(/\s/g, ''))) {
+      newErrors.telephone = 'Numéro de téléphone invalide';
+    }
     return newErrors;
   };
 
@@ -87,6 +93,7 @@ function Profile() {
     { name: 'prenom', label: 'Prénom', placeholder: 'Votre prénom' },
     { name: 'email', label: 'Adresse email', placeholder: 'exemple@email.com', type: 'email' },
     { name: 'adresse', label: 'Adresse', placeholder: 'Votre adresse' },
+    { name: 'telephone', label: 'Numéro de téléphone', placeholder: '+216 XX XXX XXX', type: 'tel' },
     { name: 'ville', label: 'Ville', placeholder: 'Votre ville' }
   ];
 
