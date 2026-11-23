@@ -1,7 +1,8 @@
-import Profile from './components/Profile';
+import AdminUsers from './components/AdminUsers';
+
 function App() {
   return (
-    <Profile />
+    <AdminUsers />
   );
 }
 
