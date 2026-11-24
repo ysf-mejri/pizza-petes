@@ -13,40 +13,35 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = {
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://localhost:5175"
 })
 public class ProfilController {
 
-    // Service responsable de la gestion des utilisateurs
     private final UtilisateurService utilisateurService;
 
-    // Injection du service
     public ProfilController(UtilisateurService utilisateurService) {
         this.utilisateurService = utilisateurService;
     }
 
-    // ==========================================
-    // RECUPERATION DU PROFIL CLIENT CONNECTE
-    // ==========================================
-
+    // Récupération du profil de l'utilisateur connecté
     @GetMapping("/profil")
     public ResponseEntity<?> recupererProfil(Principal principal) {
 
         try {
-            // Récupération de l'email du client authentifié
             String email = principal.getName();
 
             Utilisateur utilisateur =
                     utilisateurService.recupererProfil(email);
 
-            // Préparation des informations du profil
             ProfilResponse profil = new ProfilResponse(
                 utilisateur.getNom(),
                 utilisateur.getPrenom(),
                 utilisateur.getEmail(),
                 utilisateur.getTelephone(),
                 utilisateur.getAdresse(),
-                utilisateur.getVille()
+                utilisateur.getVille(),
+                utilisateur.getRole().name()
             );
 
             return ResponseEntity.ok(profil);
@@ -56,20 +51,15 @@ public class ProfilController {
         }
     }
 
-    // ==========================================
-    // MODIFICATION DU PROFIL CLIENT CONNECTE
-    // ==========================================
-
+    // Modification du profil de l'utilisateur connecté
     @PutMapping("/profil")
     public ResponseEntity<?> modifierProfil(
             @RequestBody ModificationProfilRequest request,
             Principal principal) {
 
         try {
-            // L'email provient de l'identité authentifiée
             String email = principal.getName();
 
-            // Transmission des nouvelles informations au service
             Utilisateur utilisateur = utilisateurService.modifierProfil(
                 email,
                 request.getNom(),
@@ -79,14 +69,14 @@ public class ProfilController {
                 request.getVille()
             );
 
-            // Retour des informations mises à jour
             ProfilResponse profil = new ProfilResponse(
                 utilisateur.getNom(),
                 utilisateur.getPrenom(),
                 utilisateur.getEmail(),
                 utilisateur.getTelephone(),
                 utilisateur.getAdresse(),
-                utilisateur.getVille()
+                utilisateur.getVille(),
+                utilisateur.getRole().name()
             );
 
             return ResponseEntity.ok(profil);
@@ -96,10 +86,7 @@ public class ProfilController {
         }
     }
 
-    // ==========================================
-    // DONNEES RECUES POUR LA MODIFICATION
-    // ==========================================
-
+    // Données reçues pour la modification
     public static class ModificationProfilRequest {
 
         private String nom;
@@ -108,51 +95,23 @@ public class ProfilController {
         private String adresse;
         private String ville;
 
-        public String getNom() {
-            return nom;
-        }
+        public String getNom() { return nom; }
+        public void setNom(String nom) { this.nom = nom; }
 
-        public void setNom(String nom) {
-            this.nom = nom;
-        }
+        public String getPrenom() { return prenom; }
+        public void setPrenom(String prenom) { this.prenom = prenom; }
 
-        public String getPrenom() {
-            return prenom;
-        }
+        public String getTelephone() { return telephone; }
+        public void setTelephone(String telephone) { this.telephone = telephone; }
 
-        public void setPrenom(String prenom) {
-            this.prenom = prenom;
-        }
+        public String getAdresse() { return adresse; }
+        public void setAdresse(String adresse) { this.adresse = adresse; }
 
-        public String getTelephone() {
-            return telephone;
-        }
-
-        public void setTelephone(String telephone) {
-            this.telephone = telephone;
-        }
-
-        public String getAdresse() {
-            return adresse;
-        }
-
-        public void setAdresse(String adresse) {
-            this.adresse = adresse;
-        }
-
-        public String getVille() {
-            return ville;
-        }
-
-        public void setVille(String ville) {
-            this.ville = ville;
-        }
+        public String getVille() { return ville; }
+        public void setVille(String ville) { this.ville = ville; }
     }
 
-    // ==========================================
-    // REPONSE ENVOYEE AU FRONTEND POUR LE PROFIL
-    // ==========================================
-
+    // Réponse envoyée au frontend
     public static class ProfilResponse {
 
         private String nom;
@@ -161,6 +120,7 @@ public class ProfilController {
         private String telephone;
         private String adresse;
         private String ville;
+        private String role;
 
         public ProfilResponse(
                 String nom,
@@ -168,7 +128,8 @@ public class ProfilController {
                 String email,
                 String telephone,
                 String adresse,
-                String ville) {
+                String ville,
+                String role) {
 
             this.nom = nom;
             this.prenom = prenom;
@@ -176,30 +137,15 @@ public class ProfilController {
             this.telephone = telephone;
             this.adresse = adresse;
             this.ville = ville;
+            this.role = role;
         }
 
-        public String getNom() {
-            return nom;
-        }
-
-        public String getPrenom() {
-            return prenom;
-        }
-
-        public String getEmail() {
-            return email;
-        }
-
-        public String getTelephone() {
-            return telephone;
-        }
-
-        public String getAdresse() {
-            return adresse;
-        }
-
-        public String getVille() {
-            return ville;
-        }
+        public String getNom() { return nom; }
+        public String getPrenom() { return prenom; }
+        public String getEmail() { return email; }
+        public String getTelephone() { return telephone; }
+        public String getAdresse() { return adresse; }
+        public String getVille() { return ville; }
+        public String getRole() { return role; }
     }
 }

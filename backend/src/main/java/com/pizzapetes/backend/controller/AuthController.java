@@ -1,7 +1,9 @@
 
 package com.pizzapetes.backend.controller;
 
+import com.pizzapetes.backend.entity.Utilisateur;
 import com.pizzapetes.backend.service.UtilisateurService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,9 +26,17 @@ public class AuthController {
         String password = request.get("password");
 
         try {
+            // Générer le token après vérification des identifiants
             String token = utilisateurService.login(email, password);
 
-            return ResponseEntity.ok(Map.of("token", token));
+            // Récupérer les informations de l'utilisateur
+            Utilisateur utilisateur = utilisateurService.recupererProfil(email);
+
+            // Retourner le token et le rôle
+            return ResponseEntity.ok(Map.of(
+                    "token", token,
+                    "role", utilisateur.getRole().name()
+            ));
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(401)

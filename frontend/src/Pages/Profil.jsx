@@ -1,8 +1,5 @@
 
-// Importation de useState pour gérer les modifications du profil
-import { useState } from 'react';
-
-// Importation du fichier CSS
+import { useState, useEffect } from 'react';
 import './Profil.css';
 
 function Profil() {
@@ -23,41 +20,208 @@ function Profil() {
   // Informations temporaires du formulaire
   const [formData, setFormData] = useState(profil);
 
-  // Message de résultat
+  // Messages de résultat
   const [message, setMessage] = useState('');
 
-  // Fonction exécutée lors de la modification d'un champ
+  // États de chargement
+  const [chargement, setChargement] = useState(true);
+  const [enregistrement, setEnregistrement] = useState(false);
+
+  // ==========================================
+  // RECUPERATION DU PROFIL DEPUIS LE BACKEND
+  // ==========================================
+
+  useEffect(() => {
+
+    const chargerProfil = async () => {
+
+      // Récupération du token JWT
+      const token = localStorage.getItem('token');
+
+      if (!token) {
+        setMessage('Veuillez vous connecter pour consulter votre profil.');
+        setChargement(false);
+        return;
+      }
+
+      try {
+
+        const response = await fetch(
+          'http://localhost:8080/api/auth/profil',
+          {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            throw new Error('Session expirée. Veuillez vous reconnecter.');
+          }
+
+          throw new Error('Impossible de récupérer votre profil.');
+        }
+
+        const donnees = await response.json();
+
+        // Mise à jour des informations du profil
+        setProfil(donnees);
+        setFormData(donnees);
+
+      } catch (error) {
+
+        setMessage(error.message);
+
+      } finally {
+
+        setChargement(false);
+
+      }
+    };
+
+    chargerProfil();
+
+  }, []);
+
+  // ==========================================
+  // MODIFICATION DES CHAMPS
+  // ==========================================
+
   const handleChange = (e) => {
+
     const { name, value } = e.target;
 
-    setFormData({
-      ...formData,
+    setFormData((ancienFormData) => ({
+      ...ancienFormData,
       [name]: value
-    });
+    }));
+
+    setMessage('');
   };
 
-  // Fonction permettant d'activer le mode modification
+  // ==========================================
+  // ACTIVATION DU MODE MODIFICATION
+  // ==========================================
+
   const handleModifier = () => {
-    setFormData(profil);
+
+    setFormData({ ...profil });
     setMessage('');
     setModeModification(true);
+
   };
 
-  // Fonction permettant d'enregistrer les modifications localement
-  const handleEnregistrer = (e) => {
+  // ==========================================
+  // ENREGISTREMENT DU PROFIL DANS POSTGRESQL
+  // ==========================================
+
+  const handleEnregistrer = async (e) => {
+
     e.preventDefault();
 
-    setProfil(formData);
-    setModeModification(false);
+    // Vérification du nom
+    if (!formData.nom.trim()) {
+      setMessage('Veuillez saisir votre nom.');
+      return;
+    }
 
-    setMessage('Modifications appliquées à l’affichage.');
+    // Vérification du prénom
+    if (!formData.prenom.trim()) {
+      setMessage('Veuillez saisir votre prénom.');
+      return;
+    }
+
+    // Vérification du numéro de téléphone
+    const telephone = formData.telephone.trim();
+
+    if (telephone && !/^\d{8}$/.test(telephone)) {
+      setMessage('Le numéro de téléphone doit contenir exactement 8 chiffres.');
+      return;
+    }
+
+    // Récupération du token JWT
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      setMessage('Votre session a expiré. Veuillez vous reconnecter.');
+      return;
+    }
+
+    // Préparation des informations à envoyer
+    const profilModifie = {
+      nom: formData.nom.trim(),
+      prenom: formData.prenom.trim(),
+      telephone: telephone,
+      adresse: formData.adresse.trim(),
+      ville: formData.ville.trim()
+    };
+
+    try {
+
+      setEnregistrement(true);
+      setMessage('');
+
+      const response = await fetch(
+        'http://localhost:8080/api/auth/profil',
+        {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(profilModifie)
+        }
+      );
+
+      if (!response.ok) {
+
+        if (response.status === 401) {
+          throw new Error('Session expirée. Veuillez vous reconnecter.');
+        }
+
+        const erreur = await response.text();
+
+        throw new Error(
+          erreur || 'Erreur lors de la modification du profil.'
+        );
+      }
+
+      // Récupération des données actualisées depuis le backend
+      const donnees = await response.json();
+
+      // Mise à jour du profil affiché
+      setProfil(donnees);
+      setFormData(donnees);
+
+      // Fermeture du mode modification
+      setModeModification(false);
+
+      setMessage('Votre profil a été modifié avec succès !');
+
+    } catch (error) {
+
+      setMessage(error.message);
+
+    } finally {
+
+      setEnregistrement(false);
+
+    }
   };
 
-  // Fonction permettant d'annuler les modifications
+  // ==========================================
+  // ANNULATION DES MODIFICATIONS
+  // ==========================================
+
   const handleAnnuler = () => {
-    setFormData(profil);
+
+    setFormData({ ...profil });
     setModeModification(false);
     setMessage('');
+
   };
 
   return (
@@ -65,29 +229,20 @@ function Profil() {
     // Conteneur principal de la page
     <main className="profil-page">
 
-      {/* =====================================
-          HEADER : LOGO ET PRÉSENTATION
-      ====================================== */}
-
+      {/* HEADER : LOGO ET PRÉSENTATION */}
       <header className="profil-header">
 
-        {/* Partie gauche : grand logo et présentation */}
         <div className="profil-brand">
 
-          {/* Emplacement du logo Pizza Pete's */}
           <div className="profil-logo-slot">
-
             <img
               src="/Logo.jpg"
               alt="Logo Pizza Pete's"
               className="profil-logo-image"
             />
-
           </div>
 
-          {/* Slogan et présentation de la pizzeria */}
           <div className="profil-brand-text">
-
             <h3>Une envie ? Une pizza !</h3>
 
             <p>
@@ -95,22 +250,17 @@ function Profil() {
             </p>
 
             <span>Espace client</span>
-
           </div>
 
         </div>
 
-        {/* Partie droite : Mon compte */}
         <span className="profil-account-label">
           Mon compte
         </span>
 
       </header>
 
-      {/* =====================================
-          INTRODUCTION DE LA PAGE
-      ====================================== */}
-
+      {/* INTRODUCTION DE LA PAGE */}
       <section className="profil-intro">
 
         <span className="profil-eyebrow">
@@ -125,24 +275,16 @@ function Profil() {
 
       </section>
 
-      {/* =====================================
-          CONTENU PRINCIPAL : DEUX CARTES
-      ====================================== */}
-
+      {/* CONTENU PRINCIPAL : DEUX CARTES */}
       <section className="profil-content">
 
-        {/* =====================================
-            CARTE GAUCHE : BIENVENUE
-        ====================================== */}
-
+        {/* CARTE GAUCHE : BIENVENUE */}
         <aside className="profil-summary">
 
-          {/* Nom de la pizzeria dans la carte */}
           <div className="profil-summary-brand">
             Pizza Pete's
           </div>
 
-          {/* Ligne décorative orange */}
           <div className="profil-summary-line"></div>
 
           <h2>Bienvenue !</h2>
@@ -155,20 +297,15 @@ function Profil() {
             et gardez votre profil à jour.
           </p>
 
-          {/* Rôle du client */}
           <span className="profil-role">
             Client
           </span>
 
         </aside>
 
-        {/* =====================================
-            CARTE DROITE : INFORMATIONS
-        ====================================== */}
-
+        {/* CARTE DROITE : INFORMATIONS */}
         <section className="profil-details">
 
-          {/* En-tête des informations personnelles */}
           <div className="profil-details-header">
 
             <div>
@@ -180,11 +317,12 @@ function Profil() {
             </div>
 
             {/* Bouton de modification */}
-            {!modeModification && (
+            {!modeModification && !chargement && (
               <button
                 type="button"
                 className="profil-edit-button"
                 onClick={handleModifier}
+                disabled={chargement || !profil.email}
               >
                 Modifier mes informations
               </button>
@@ -192,156 +330,167 @@ function Profil() {
 
           </div>
 
+          {/* Message de chargement */}
+          {chargement && (
+            <p>Chargement de votre profil...</p>
+          )}
+
           {/* Formulaire des informations personnelles */}
-          <form onSubmit={handleEnregistrer}>
+          {!chargement && (
+            <form onSubmit={handleEnregistrer}>
 
-            <div className="profil-info-grid">
+              <div className="profil-info-grid">
 
-              {/* Champ Nom */}
-              <div className="profil-info-item">
+                {/* Champ Nom */}
+                <div className="profil-info-item">
 
-                <label htmlFor="nom">Nom</label>
+                  <label htmlFor="nom">Nom</label>
 
-                {modeModification ? (
-                  <input
-                    id="nom"
-                    type="text"
-                    name="nom"
-                    value={formData.nom}
-                    onChange={handleChange}
-                    placeholder="Entrez votre nom"
-                  />
-                ) : (
-                  <p>{profil.nom || '—'}</p>
-                )}
+                  {modeModification ? (
+                    <input
+                      id="nom"
+                      type="text"
+                      name="nom"
+                      value={formData.nom || ''}
+                      onChange={handleChange}
+                      placeholder="Entrez votre nom"
+                      required
+                    />
+                  ) : (
+                    <p>{profil.nom || '—'}</p>
+                  )}
 
-              </div>
+                </div>
 
-              {/* Champ Prénom */}
-              <div className="profil-info-item">
+                {/* Champ Prénom */}
+                <div className="profil-info-item">
 
-                <label htmlFor="prenom">Prénom</label>
+                  <label htmlFor="prenom">Prénom</label>
 
-                {modeModification ? (
-                  <input
-                    id="prenom"
-                    type="text"
-                    name="prenom"
-                    value={formData.prenom}
-                    onChange={handleChange}
-                    placeholder="Entrez votre prénom"
-                  />
-                ) : (
-                  <p>{profil.prenom || '—'}</p>
-                )}
+                  {modeModification ? (
+                    <input
+                      id="prenom"
+                      type="text"
+                      name="prenom"
+                      value={formData.prenom || ''}
+                      onChange={handleChange}
+                      placeholder="Entrez votre prénom"
+                      required
+                    />
+                  ) : (
+                    <p>{profil.prenom || '—'}</p>
+                  )}
 
-              </div>
+                </div>
 
-              {/* Champ Adresse e-mail */}
-              <div className="profil-info-item">
+                {/* Champ Adresse e-mail */}
+                <div className="profil-info-item">
 
-                <label htmlFor="email">Adresse e-mail</label>
+                  <label htmlFor="email">Adresse e-mail</label>
 
-                {modeModification ? (
-                  <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Entrez votre e-mail"
-                  />
-                ) : (
-                  <p>{profil.email || '—'}</p>
-                )}
+                  {modeModification ? (
+                    <input
+                      id="email"
+                      type="email"
+                      name="email"
+                      value={formData.email || ''}
+                      readOnly
+                    />
+                  ) : (
+                    <p>{profil.email || '—'}</p>
+                  )}
 
-              </div>
+                </div>
 
-              {/* Champ Téléphone */}
-              <div className="profil-info-item">
+                {/* Champ Téléphone */}
+                <div className="profil-info-item">
 
-                <label htmlFor="telephone">Téléphone</label>
+                  <label htmlFor="telephone">Téléphone</label>
 
-                {modeModification ? (
-                  <input
-                    id="telephone"
-                    type="tel"
-                    name="telephone"
-                    value={formData.telephone}
-                    onChange={handleChange}
-                    placeholder="Entrez votre téléphone"
-                  />
-                ) : (
-                  <p>{profil.telephone || '—'}</p>
-                )}
+                  {modeModification ? (
+                    <input
+                      id="telephone"
+                      type="tel"
+                      name="telephone"
+                      value={formData.telephone || ''}
+                      onChange={handleChange}
+                      placeholder="Entrez votre téléphone"
+                      maxLength={8}
+                    />
+                  ) : (
+                    <p>{profil.telephone || '—'}</p>
+                  )}
 
-              </div>
+                </div>
 
-              {/* Champ Adresse */}
-              <div className="profil-info-item">
+                {/* Champ Adresse */}
+                <div className="profil-info-item">
 
-                <label htmlFor="adresse">Adresse</label>
+                  <label htmlFor="adresse">Adresse</label>
 
-                {modeModification ? (
-                  <input
-                    id="adresse"
-                    type="text"
-                    name="adresse"
-                    value={formData.adresse}
-                    onChange={handleChange}
-                    placeholder="Entrez votre adresse"
-                  />
-                ) : (
-                  <p>{profil.adresse || '—'}</p>
-                )}
+                  {modeModification ? (
+                    <input
+                      id="adresse"
+                      type="text"
+                      name="adresse"
+                      value={formData.adresse || ''}
+                      onChange={handleChange}
+                      placeholder="Entrez votre adresse"
+                    />
+                  ) : (
+                    <p>{profil.adresse || '—'}</p>
+                  )}
 
-              </div>
+                </div>
 
-              {/* Champ Ville */}
-              <div className="profil-info-item">
+                {/* Champ Ville */}
+                <div className="profil-info-item">
 
-                <label htmlFor="ville">Ville</label>
+                  <label htmlFor="ville">Ville</label>
 
-                {modeModification ? (
-                  <input
-                    id="ville"
-                    type="text"
-                    name="ville"
-                    value={formData.ville}
-                    onChange={handleChange}
-                    placeholder="Entrez votre ville"
-                  />
-                ) : (
-                  <p>{profil.ville || '—'}</p>
-                )}
+                  {modeModification ? (
+                    <input
+                      id="ville"
+                      type="text"
+                      name="ville"
+                      value={formData.ville || ''}
+                      onChange={handleChange}
+                      placeholder="Entrez votre ville"
+                    />
+                  ) : (
+                    <p>{profil.ville || '—'}</p>
+                  )}
 
-              </div>
-
-            </div>
-
-            {/* Boutons Enregistrer et Annuler */}
-            {modeModification && (
-              <div className="profil-actions">
-
-                <button
-                  type="submit"
-                  className="profil-save-button"
-                >
-                  Enregistrer
-                </button>
-
-                <button
-                  type="button"
-                  className="profil-cancel-button"
-                  onClick={handleAnnuler}
-                >
-                  Annuler
-                </button>
+                </div>
 
               </div>
-            )}
 
-          </form>
+              {/* Boutons Enregistrer et Annuler */}
+              {modeModification && (
+                <div className="profil-actions">
+
+                  <button
+                    type="submit"
+                    className="profil-save-button"
+                    disabled={enregistrement}
+                  >
+                    {enregistrement ? 'Enregistrement...' : 'Enregistrer'}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="profil-cancel-button"
+                    onClick={handleAnnuler}
+                    disabled={enregistrement}
+                  >
+                    Annuler
+                  </button>
+
+                </div>
+              )}
+
+            </form>
+          )}
 
           {/* Message informatif */}
           <div className="profil-information">
@@ -353,7 +502,7 @@ function Profil() {
 
           {/* Affichage du message de résultat */}
           {message && (
-            <p className="profil-message">
+            <p className="profil-message" role="status">
               {message}
             </p>
           )}
@@ -362,10 +511,7 @@ function Profil() {
 
       </section>
 
-      {/* =====================================
-          PIED DE PAGE
-      ====================================== */}
-
+      {/* PIED DE PAGE */}
       <footer className="profil-footer">
         Pizza Pete's - Tous droits réservés
       </footer>
