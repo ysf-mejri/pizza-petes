@@ -1,105 +1,168 @@
 
-import { useState } from 'react';
-import './Login.css';
+import { useState } from "react";
+import "./Login.css";
+import pizzaImage from "../Images/PizzaIncrit.png";
 
 function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const validate = () => {
     const newErrors = {};
 
     if (!email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/^\S+@\S+\.\S+$/.test(email)) {
-      newErrors.email = 'Invalid email format';
+      newErrors.email = "Please enter a valid email";
     }
 
-    if (!password) {
-      newErrors.password = 'Password is required';
+    if (!password.trim()) {
+      newErrors.password = "Password is required";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setServerError("");
 
     if (!validate()) return;
 
-    // ST-02.2: Connect to Spring Boot authentication API
-    console.log('Login attempt', { email });
+    try {
+      setLoading(true);
+
+      const response = await fetch("http://localhost:8080/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password: password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setServerError(data.error || "Login failed. Please try again.");
+        return;
+      }
+
+      // Save the JWT token for authenticated requests
+      localStorage.setItem("token", data.token);
+
+      alert("Login successful!");
+
+    } catch (error) {
+      setServerError("Unable to connect to the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="container login-page">
-      <div className="card login-card">
-        <div className="login-brand">
-          <h1>Pizza Pete's</h1>
-          <p>Welcome back!</p>
-        </div>
+    <div className="login-container">
+      <div className="login-layout">
 
-        <div className="login-heading">
-          <h2>Sign in to your account</h2>
-          <p>Enter your details to continue.</p>
-        </div>
+        {/* LEFT SIDE: PIZZA IMAGE */}
+        <section
+          className="login-visual"
+          style={{
+            backgroundImage: `linear-gradient(
+              rgba(100, 0, 0, 0.35),
+              rgba(100, 0, 0, 0.35)
+            ), url("${pizzaImage}")`,
+          }}
+        >
+        </section>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-group">
-            <label htmlFor="email">Email address</label>
-            <input
-              id="email"
-              className="input"
-              type="email"
-              placeholder="example@email.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-            />
-            {errors.email && (
-              <p className="error-text">{errors.email}</p>
-            )}
+        {/* RIGHT SIDE: LOGIN FORM */}
+        <section className="card login-card">
+
+          <div className="login-heading">
+            <h1>Pizza Pete's</h1>
+            <h2>Welcome Back!</h2>
+            <p>Login to enjoy your favorite pizzas.</p>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
+          <form onSubmit={handleSubmit}>
 
-            <div className="password-wrapper">
+            {/* EMAIL */}
+            <div className="form-group">
+              <label htmlFor="email">Email Address</label>
+
               <input
-                id="password"
+                id="email"
+                type="email"
                 className="input"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
 
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
+              {errors.email && (
+                <span className="error-text">{errors.email}</span>
+              )}
             </div>
 
-            {errors.password && (
-              <p className="error-text">{errors.password}</p>
+            {/* PASSWORD */}
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+
+              <div className="password-wrapper">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  className="input"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              {errors.password && (
+                <span className="error-text">{errors.password}</span>
+              )}
+            </div>
+
+            {/* SERVER ERROR */}
+            {serverError && (
+              <p className="error-text">{serverError}</p>
             )}
+
+            {/* LOGIN BUTTON */}
+            <button
+              type="submit"
+              className="btn login-submit"
+              disabled={loading}
+            >
+              {loading ? "Logging in..." : "Login"}
+            </button>
+
+          </form>
+
+          <div className="register-link">
+            <p>
+              Don't have an account? <a href="/register">Sign up</a>
+            </p>
           </div>
 
-          <button className="btn login-submit" type="submit">
-            Log In
-          </button>
-        </form>
-
-        <p className="register-link">
-          Don't have an account? <a href="/register">Create one</a>
-        </p>
+        </section>
       </div>
     </div>
   );
