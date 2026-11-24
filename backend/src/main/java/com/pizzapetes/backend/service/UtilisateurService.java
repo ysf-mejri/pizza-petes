@@ -17,13 +17,18 @@ public class UtilisateurService {
     // Outil de hachage des mots de passe
     private final PasswordEncoder passwordEncoder;
 
+    // Service pour gérer les tokens JWT
+    private final JwtService jwtService;
+
     // Constructeur avec injection des dépendances
     public UtilisateurService(
             UtilisateurRepository utilisateurRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
 
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     // ==========================================
@@ -39,60 +44,49 @@ public class UtilisateurService {
             String ville,
             String telephone) {
 
-        // Vérification des champs obligatoires
         if (nom == null || nom.isBlank()
                 || prenom == null || prenom.isBlank()
                 || email == null || email.isBlank()
                 || password == null || password.isBlank()) {
 
             throw new IllegalArgumentException(
-                "Le nom, le prénom, l'email et le mot de passe sont obligatoires."
+                    "Le nom, le prénom, l'email et le mot de passe sont obligatoires."
             );
         }
 
-        // Nettoyage des informations
         nom = nom.trim();
         prenom = prenom.trim();
         email = email.trim().toLowerCase();
 
-        // Nettoyage de l'adresse
         if (adresse != null) {
             adresse = adresse.trim();
-
             if (adresse.isBlank()) {
                 adresse = null;
             }
         }
 
-        // Nettoyage de la ville
         if (ville != null) {
             ville = ville.trim();
-
             if (ville.isBlank()) {
                 ville = null;
             }
         }
 
-        // Nettoyage du téléphone
         if (telephone != null) {
             telephone = telephone.trim();
-
             if (telephone.isBlank()) {
                 telephone = null;
             }
         }
 
-        // Vérification de l'existence de l'email
         if (utilisateurRepository.existsByEmail(email)) {
             throw new IllegalArgumentException(
-                "Cet email est déjà utilisé."
+                    "Cet email est déjà utilisé."
             );
         }
 
-        // Création de l'utilisateur
         Utilisateur utilisateur = new Utilisateur();
 
-        // Affectation des informations personnelles
         utilisateur.setNom(nom);
         utilisateur.setPrenom(prenom);
         utilisateur.setEmail(email);
@@ -100,19 +94,128 @@ public class UtilisateurService {
         utilisateur.setVille(ville);
         utilisateur.setTelephone(telephone);
 
-        // Hachage du mot de passe
         utilisateur.setPassword(
-            passwordEncoder.encode(password)
+                passwordEncoder.encode(password)
         );
 
-        // Attribution du rôle CLIENT
         utilisateur.setRole(Role.CLIENT);
-
-        // Activation du compte
         utilisateur.setActif(true);
 
-        // Enregistrement dans PostgreSQL
         return utilisateurRepository.save(utilisateur);
     }
 
+    // ==========================================
+    // RECUPERATION DU PROFIL CLIENT
+    // ==========================================
+
+    public Utilisateur recupererProfil(String email) {
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'email est obligatoire."
+            );
+        }
+
+        email = email.trim().toLowerCase();
+
+        return utilisateurRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+    }
+
+    // ==========================================
+    // MODIFICATION DU PROFIL CLIENT
+    // ==========================================
+
+    public Utilisateur modifierProfil(
+            String email,
+            String nom,
+            String prenom,
+            String telephone,
+            String adresse,
+            String ville) {
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'email est obligatoire."
+            );
+        }
+
+        Utilisateur utilisateur = recupererProfil(email);
+
+        if (nom == null || nom.isBlank()
+                || prenom == null || prenom.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Le nom et le prénom sont obligatoires."
+            );
+        }
+
+        utilisateur.setNom(nom.trim());
+        utilisateur.setPrenom(prenom.trim());
+
+        utilisateur.setTelephone(
+                telephone == null || telephone.isBlank()
+                        ? null
+                        : telephone.trim()
+        );
+
+        utilisateur.setAdresse(
+                adresse == null || adresse.isBlank()
+                        ? null
+                        : adresse.trim()
+        );
+
+        utilisateur.setVille(
+                ville == null || ville.isBlank()
+                        ? null
+                        : ville.trim()
+        );
+
+        return utilisateurRepository.save(utilisateur);
+    }
+
+    // ==========================================
+    // AUTHENTIFICATION
+    // ==========================================
+
+    public Utilisateur authentifier(String email, String password) {
+
+        if (email == null || email.isBlank()
+                || password == null || password.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "L'email et le mot de passe sont obligatoires."
+            );
+        }
+
+        Utilisateur utilisateur = utilisateurRepository
+                .findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Email ou mot de passe incorrect."
+                ));
+
+        if (!utilisateur.isActif()) {
+            throw new IllegalArgumentException(
+                    "Ce compte est désactivé."
+            );
+        }
+
+        if (!passwordEncoder.matches(
+                password, utilisateur.getPassword())) {
+
+            throw new IllegalArgumentException(
+                    "Email ou mot de passe incorrect."
+            );
+        }
+
+        return utilisateur;
+    }
+    public String login(String email, String password) {
+        Utilisateur utilisateur = authentifier(email, password);
+        return jwtService.generateToken(utilisateur.getEmail());
+    }
 }
