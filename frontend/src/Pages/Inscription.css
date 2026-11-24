@@ -1,0 +1,335 @@
+
+/* =========================================
+   1. CONTENEUR PRINCIPAL DE LA PAGE
+========================================= */
+
+.inscription-container {
+  min-height: 100vh;
+  padding: 30px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: var(--color-bg);
+  font-family: var(--font-main);
+}
+
+/* =========================================
+   2. ORGANISATION EN DEUX COLONNES
+========================================= */
+
+.inscription-layout {
+  width: 100%;
+  max-width: 1250px;
+  min-height: 750px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  background: var(--color-surface);
+  border-radius: 25px;
+  overflow: hidden;
+
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+}
+
+/* =========================================
+   3. PARTIE GAUCHE : IMAGE ET PRÉSENTATION
+========================================= */
+
+.inscription-visual {
+  background-color: #8b0000;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 45px;
+  color: white;
+  min-height: 750px;
+}
+
+/* Organisation du texte sur l'image */
+.visual-content {
+  width: 100%;
+  text-align: center;
+}
+
+/* Nom de la pizzeria */
+.visual-content h1 {
+  color: white;
+  font-size: 3.5rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+/* Ligne décorative orange */
+.visual-line {
+  width: 180px;
+  height: 5px;
+
+  background: var(--color-accent);
+  border-radius: 10px;
+
+  margin: 15px auto;
+}
+
+/* Slogan de la pizzeria */
+.visual-content h2 {
+  color: #ffc04a;
+  font-size: 1.8rem;
+  margin-bottom: 25px;
+}
+
+/* Texte descriptif */
+.visual-content p {
+  color: white;
+  font-size: 1.15rem;
+  line-height: 1.8;
+}
+
+/* =========================================
+   4. PARTIE DROITE : FORMULAIRE
+========================================= */
+
+.inscription-card {
+  width: 100%;
+  padding: 35px 45px;
+
+  background: var(--color-surface);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* =========================================
+   5. EN-TÊTE DU FORMULAIRE
+========================================= */
+
+.form-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* Titre Créer un compte */
+.form-header h2 {
+  color: var(--color-primary);
+  font-size: 2.3rem;
+  margin-bottom: 10px;
+}
+
+/* Description sous le titre */
+.form-header p {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+/* Petite ligne orange sous la description */
+.form-line {
+  width: 100px;
+  height: 5px;
+
+  background: var(--color-accent);
+  border-radius: 10px;
+
+  margin: 20px auto 0;
+}
+
+/* =========================================
+   6. CHAMPS DU FORMULAIRE
+========================================= */
+
+/* Espacement entre les champs */
+.inscription-card .form-group {
+  margin-bottom: 15px;
+}
+
+/* Style des étiquettes */
+.inscription-card .form-group label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Style des zones de saisie */
+.inscription-card .form-group input {
+  width: 100%;
+  padding: 12px 15px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  background: white;
+  color: var(--color-text);
+
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+
+  transition: 0.3s;
+}
+
+/* Couleur du texte indicatif */
+.inscription-card .form-group input::placeholder {
+  color: #999;
+}
+
+/* Apparence du champ lorsqu'il est sélectionné */
+.inscription-card .form-group input:focus {
+  outline: none;
+
+  border-color: var(--color-accent);
+
+  box-shadow: 0 0 0 3px rgba(244, 163, 0, 0.15);
+}
+
+/* =========================================
+   7. BOUTON DE CRÉATION DU COMPTE
+========================================= */
+
+.inscription-button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+
+  background: var(--color-primary);
+  color: white;
+
+  border: none;
+  border-radius: 30px;
+
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: bold;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+/* Effet au passage de la souris */
+.inscription-button:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   8. MESSAGES DE SUCCÈS ET D'ERREUR
+========================================= */
+
+.form-message {
+  margin-top: 15px;
+  padding: 10px;
+
+  border-radius: 8px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* Message de succès */
+.form-message.success {
+  color: var(--color-success);
+  background: #e8f7ed;
+}
+
+/* Message d'erreur */
+.form-message.error {
+  color: var(--color-danger);
+  background: #fdeaea;
+}
+
+/* =========================================
+   9. LIEN VERS LA CONNEXION
+========================================= */
+
+.login-link {
+  margin-top: 20px;
+
+  text-align: center;
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+/* Apparence du lien */
+.login-link a {
+  color: var(--color-primary);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* Effet au passage de la souris */
+.login-link a:hover {
+  color: var(--color-primary-dark);
+}
+
+/* =========================================
+   10. ADAPTATION POUR LES TABLETTES
+========================================= */
+
+@media (max-width: 1000px) {
+
+  .inscription-layout {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+
+  .inscription-card {
+    padding: 30px 25px;
+  }
+
+  .visual-content h1 {
+    font-size: 2.5rem;
+  }
+}
+
+/* =========================================
+   11. ADAPTATION POUR LES TÉLÉPHONES
+========================================= */
+
+@media (max-width: 750px) {
+
+  /* Réduction des marges extérieures */
+  .inscription-container {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  /* Passage des deux colonnes à une seule */
+  .inscription-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  /* Réduction de la hauteur de l'image */
+  .inscription-visual {
+    min-height: 250px;
+    padding: 25px;
+  }
+
+  /* Réduction du titre */
+  .visual-content h1 {
+    font-size: 2.3rem;
+  }
+
+  .visual-content h2 {
+    font-size: 1.4rem;
+  }
+
+  .visual-content p {
+    font-size: 1rem;
+  }
+
+  /* Adaptation des dimensions du formulaire */
+  .inscription-card {
+    padding: 30px 22px;
+  }
+
+  .form-header h2 {
+    font-size: 1.8rem;
+  }
+}
