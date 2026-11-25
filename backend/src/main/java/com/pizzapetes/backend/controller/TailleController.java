@@ -38,11 +38,14 @@ public class TailleController {
 
     // UPDATE : modifier une taille
     @PutMapping("/{id}")
-    public Taille updateTaille(@PathVariable Long id,
-                               @RequestBody Taille taille) {
+    public Taille updateTaille(
+            @PathVariable Long id,
+            @RequestBody Taille taille) {
+
         Taille tailleExistante = tailleService.getTailleById(id);
 
         tailleExistante.setNom(taille.getNom());
+        tailleExistante.setDiametre(taille.getDiametre());
         tailleExistante.setSupplement(taille.getSupplement());
 
         return tailleService.saveTaille(tailleExistante);
@@ -54,4 +57,3 @@ public class TailleController {
         tailleService.deleteTaille(id);
     }
 }
-

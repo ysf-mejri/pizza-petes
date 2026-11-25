@@ -1,23 +1,15 @@
 
 package com.pizzapetes.backend.config;
 
-import com.pizzapetes.backend.security.JwtAuthenticationFilter;
-import com.pizzapetes.backend.service.CustomUserDetailsService;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
+import org.springframework.http.HttpMethod;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -27,62 +19,36 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final CustomUserDetailsService userDetailsService;
 
-    public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter,
-            CustomUserDetailsService userDetailsService) {
-
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-        this.userDetailsService = userDetailsService;
     }
 
-    // Encoder les mots de passe
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
-    // Vérifier les identifiants des utilisateurs
-    @Bean
-    public DaoAuthenticationProvider authenticationProvider() {
-
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider(userDetailsService);
-
-        provider.setPasswordEncoder(passwordEncoder());
-
-        return provider;
-    }
-
-    // Gestionnaire d'authentification
-    @Bean
-    public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration configuration)
-            throws Exception {
-
-        return configuration.getAuthenticationManager();
-    }
-
-    // Autoriser les requêtes venant de React
+    // Configuration CORS pour le frontend React
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:3000")
+                List.of(
+                        "http://localhost:5173",
+                        "http://localhost:5174",
+                        "http://localhost:5175",
+                        "http://localhost:3000"
+                )
         );
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
         );
 
         configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type")
+                List.of("Authorization", "Content-Type", "Accept")
         );
 
         configuration.setAllowCredentials(false);
+
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
@@ -99,40 +65,60 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            // Activer CORS
             .cors(cors ->
-                cors.configurationSource(corsConfigurationSource())
+                    cors.configurationSource(corsConfigurationSource())
             )
 
             .csrf(csrf -> csrf.disable())
 
+            // Authentification JWT sans session
             .sessionManagement(session ->
-                session.sessionCreationPolicy(
-                    SessionCreationPolicy.STATELESS
-                )
+                    session.sessionCreationPolicy(
+                            SessionCreationPolicy.STATELESS
+                    )
             )
-
-            .authenticationProvider(authenticationProvider())
 
             .authorizeHttpRequests(auth -> auth
 
-                // Connexion et inscription accessibles
-                .requestMatchers("/api/auth/**").permitAll()
+                // Autoriser les requêtes CORS
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Gestion des options réservée à ADMIN
+                // Inscription et connexion publiques
                 .requestMatchers(
-                    "/api/tailles/**",
-                    "/api/pates/**",
-                    "/api/garnitures/**"
+                        HttpMethod.POST,
+                        "/api/auth/register",
+                        "/api/auth/login"
+                ).permitAll()
+
+                // Profil réservé au client connecté
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/auth/profil"
+                ).hasRole("CLIENT")
+
+                .requestMatchers(
+                        HttpMethod.PUT,
+                        "/api/auth/profil"
+                ).hasRole("CLIENT")
+
+                // Gestion des utilisateurs et administration
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                // Gestion des tailles, pâtes et garnitures
+                .requestMatchers(
+                        "/api/tailles/**",
+                        "/api/pates/**",
+                        "/api/garnitures/**"
                 ).hasRole("ADMIN")
 
-                // Les autres API nécessitent une authentification
+                // Toutes les autres routes nécessitent une authentification
                 .anyRequest().authenticated()
             )
 
+            // Filtre JWT avant le filtre d'authentification standard
             .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
+                    jwtAuthenticationFilter,
+                    UsernamePasswordAuthenticationFilter.class
             );
 
         return http.build();

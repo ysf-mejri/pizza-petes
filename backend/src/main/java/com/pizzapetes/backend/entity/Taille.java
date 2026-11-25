@@ -16,6 +16,9 @@ public class Taille {
     @Column(nullable = false)
     private String nom;
 
+    @Column(nullable = false, precision = 5, scale = 2)
+    private BigDecimal diametre;
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal supplement;
 
@@ -32,6 +35,14 @@ public class Taille {
 
     public void setNom(String nom) {
         this.nom = nom;
+    }
+
+    public BigDecimal getDiametre() {
+        return diametre;
+    }
+
+    public void setDiametre(BigDecimal diametre) {
+        this.diametre = diametre;
     }
 
     public BigDecimal getSupplement() {
