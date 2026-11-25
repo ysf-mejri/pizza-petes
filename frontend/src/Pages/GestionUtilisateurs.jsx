@@ -1,0 +1,143 @@
+
+import React, { useEffect, useState } from "react";
+import "./GestionUtilisateurs.css";
+import axios from "axios";
+
+function GestionUtilisateurs() {
+  const [utilisateurs, setUtilisateurs] = useState([]);
+  const [recherche, setRecherche] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const recupererUtilisateurs = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        const response = await axios.get(
+          "http://localhost:8080/api/utilisateurs",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        setUtilisateurs(response.data);
+      } catch (err) {
+        console.error("Erreur API:", err.response || err);
+
+        if (err.response?.status === 401) {
+          setError("Session expirée ou authentification invalide. Veuillez vous reconnecter.");
+        } else if (err.response?.status === 403) {
+          setError("Accès refusé : seuls les administrateurs peuvent consulter cette page.");
+        } else {
+          setError(
+            `Erreur ${err.response?.status || ""}: ${
+              err.response?.data?.message || err.message
+            }`
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    recupererUtilisateurs();
+  }, []);
+
+  const utilisateursFiltres = utilisateurs.filter((user) => {
+  const terme = recherche.trim().toLowerCase();
+
+  const nom = (user.nom || "").toLowerCase();
+  const prenom = (user.prenom || "").toLowerCase();
+  const email = (user.email || "").toLowerCase();
+
+  return (
+    nom.includes(terme) ||
+    prenom.includes(terme) ||
+    email.includes(terme) ||
+    `${prenom} ${nom}`.includes(terme)
+  );
+});
+  return (
+    <div className="users-container">
+      <div className="users-page-header">
+        <h1 className="users-title">Gestion des utilisateurs</h1>
+        <div className="users-title-line"></div>
+        <p>Consultez et gérez les utilisateurs de Pizza Pete's.</p>
+      </div>
+
+      <div className="users-card">
+        <div className="users-header">
+          <div>
+            <h2>Liste des utilisateurs</h2>
+            <p>Retrouvez les informations des utilisateurs inscrits.</p>
+          </div>
+
+          <input
+            type="text"
+            className="users-search"
+            placeholder="Rechercher un utilisateur..."
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+          />
+        </div>
+
+        {loading ? (
+          <p>Chargement des utilisateurs...</p>
+        ) : error ? (
+          <p className="error-text">{error}</p>
+        ) : (
+          <div className="users-table-container">
+            <table className="users-table">
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                  <th>Prénom</th>
+                  <th>Email</th>
+                  <th>Rôle</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {utilisateursFiltres.length > 0 ? (
+                  utilisateursFiltres.map((user) => (
+                    <tr key={user.idUtilisateur}>
+                      <td>{user.nom}</td>
+                      <td>{user.prenom}</td>
+                      <td>{user.email}</td>
+                      <td>
+                        <span className="role-badge">
+                          {user.role}
+                        </span>
+                      </td>
+                      <td>
+                        <span
+                          className={`status-badge ${
+                            user.actif ? "active" : "inactive"
+                          }`}
+                        >
+                          {user.actif ? "Actif" : "Inactif"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="5" style={{ textAlign: "center" }}>
+                      Aucun utilisateur trouvé.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default GestionUtilisateurs;

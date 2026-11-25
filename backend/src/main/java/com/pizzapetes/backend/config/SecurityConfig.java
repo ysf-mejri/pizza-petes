@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend.config;
 
 import org.springframework.context.annotation.Bean;
@@ -29,8 +28,10 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173",
-                        "http://localhost:5175")
+                List.of(
+                        "http://localhost:5173",
+                        "http://localhost:5175"
+                )
         );
 
         configuration.setAllowedMethods(
@@ -58,9 +59,19 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
+
+                        // Only ADMIN can access the users list
+                        .requestMatchers(HttpMethod.GET, "/api/utilisateurs")
+                        .hasRole("ADMIN")
+
+                        // Allow CORS preflight requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Public authentication endpoints
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+
+                        // All other requests require authentication
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

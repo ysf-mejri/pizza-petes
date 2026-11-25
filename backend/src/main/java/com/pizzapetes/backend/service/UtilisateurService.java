@@ -218,4 +218,12 @@ public class UtilisateurService {
         Utilisateur utilisateur = authentifier(email, password);
         return jwtService.generateToken(utilisateur.getEmail());
     }
+
+    // ==========================================
+    // RECUPERATION DE TOUS LES UTILISATEURS
+    // ==========================================
+
+    public java.util.List<Utilisateur> recupererTousLesUtilisateurs() {
+        return utilisateurRepository.findAll();
+    }
 }
