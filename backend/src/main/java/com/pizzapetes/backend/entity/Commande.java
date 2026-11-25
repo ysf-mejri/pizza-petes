@@ -36,4 +36,7 @@ public class Commande {
 
     @Column(nullable = false)
     private BigDecimal total;
+
+    @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL)
+    private java.util.List<LigneCommande> lignes = new java.util.ArrayList<>();
 }
