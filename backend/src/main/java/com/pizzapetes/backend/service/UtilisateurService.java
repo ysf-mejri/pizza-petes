@@ -1,13 +1,3 @@
-/*
- * Cette classe contient la logique métier de l'inscription.
- *
- * Elle vérifie les informations saisies par l'utilisateur,
- * contrôle si l'email existe déjà, sécurise le mot de passe
- * avec un hachage, attribue le rôle CLIENT et active le compte.
- *
- * Enfin, elle enregistre le nouvel utilisateur dans PostgreSQL
- * à travers le Repository.
- */
 
 package com.pizzapetes.backend.service;
 
@@ -17,98 +7,227 @@ import com.pizzapetes.backend.repository.UtilisateurRepository;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 public class UtilisateurService {
 
-    // Repository utilisé pour communiquer avec PostgreSQL
+    // Repository pour communiquer avec PostgreSQL
     private final UtilisateurRepository utilisateurRepository;
 
-    // Outil utilisé pour sécuriser les mots de passe
+    // Outil de hachage des mots de passe
     private final PasswordEncoder passwordEncoder;
 
-    // Constructeur : Spring injecte automatiquement les dépendances
+    // Service pour gérer les tokens JWT
+    private final JwtService jwtService;
+
+    // Constructeur avec injection des dépendances
     public UtilisateurService(
             UtilisateurRepository utilisateurRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
 
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
-    // Méthode permettant d'inscrire un nouvel utilisateur
+    // ==========================================
+    // INSCRIPTION D'UN NOUVEL UTILISATEUR
+    // ==========================================
+
     public Utilisateur inscrire(
             String nom,
             String prenom,
             String email,
             String password,
             String adresse,
-            String ville) {
+            String ville,
+            String telephone) {
 
-        // Vérification des champs obligatoires
-        // L'adresse et la ville restent facultatives
         if (nom == null || nom.isBlank()
                 || prenom == null || prenom.isBlank()
                 || email == null || email.isBlank()
                 || password == null || password.isBlank()) {
 
             throw new IllegalArgumentException(
-                "Le nom, le prénom, l'email et le mot de passe sont obligatoires."
+                    "Le nom, le prénom, l'email et le mot de passe sont obligatoires."
             );
         }
 
-        // Nettoyage des espaces et normalisation des informations
         nom = nom.trim();
         prenom = prenom.trim();
         email = email.trim().toLowerCase();
 
-        // Nettoyage de l'adresse si elle est renseignée
         if (adresse != null) {
             adresse = adresse.trim();
-
             if (adresse.isBlank()) {
                 adresse = null;
             }
         }
 
-        // Nettoyage de la ville si elle est renseignée
         if (ville != null) {
             ville = ville.trim();
-
             if (ville.isBlank()) {
                 ville = null;
             }
         }
 
-        // Vérification si l'email existe déjà dans la base
+        if (telephone != null) {
+            telephone = telephone.trim();
+            if (telephone.isBlank()) {
+                telephone = null;
+            }
+        }
+
         if (utilisateurRepository.existsByEmail(email)) {
             throw new IllegalArgumentException(
-                "Cet email est déjà utilisé."
+                    "Cet email est déjà utilisé."
             );
         }
 
-        // Création d'un nouvel objet Utilisateur
         Utilisateur utilisateur = new Utilisateur();
 
-        // Affectation des informations personnelles
         utilisateur.setNom(nom);
         utilisateur.setPrenom(prenom);
         utilisateur.setEmail(email);
-
-        // Hachage du mot de passe avant son enregistrement
-        utilisateur.setPassword(passwordEncoder.encode(password));
-
-        // Enregistrement de l'adresse et de la ville
         utilisateur.setAdresse(adresse);
         utilisateur.setVille(ville);
+        utilisateur.setTelephone(telephone);
 
-        // Attribution automatique du rôle CLIENT
+        utilisateur.setPassword(
+                passwordEncoder.encode(password)
+        );
+
         utilisateur.setRole(Role.CLIENT);
-
-        // Activation automatique du compte
         utilisateur.setActif(true);
 
-        // Enregistrement de l'utilisateur dans PostgreSQL
         return utilisateurRepository.save(utilisateur);
     }
+
+    // ==========================================
+    // RECUPERATION DU PROFIL CLIENT
+    // ==========================================
+
+    public Utilisateur recupererProfil(String email) {
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'email est obligatoire."
+            );
+        }
+
+        email = email.trim().toLowerCase();
+
+        return utilisateurRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+    }
+
+    // ==========================================
+    // MODIFICATION DU PROFIL CLIENT
+    // ==========================================
+
+    public Utilisateur modifierProfil(
+            String email,
+            String nom,
+            String prenom,
+            String telephone,
+            String adresse,
+            String ville) {
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(
+                    "L'email est obligatoire."
+            );
+        }
+
+        Utilisateur utilisateur = recupererProfil(email);
+
+        if (nom == null || nom.isBlank()
+                || prenom == null || prenom.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Le nom et le prénom sont obligatoires."
+            );
+        }
+
+        utilisateur.setNom(nom.trim());
+        utilisateur.setPrenom(prenom.trim());
+
+        utilisateur.setTelephone(
+                telephone == null || telephone.isBlank()
+                        ? null
+                        : telephone.trim()
+        );
+
+        utilisateur.setAdresse(
+                adresse == null || adresse.isBlank()
+                        ? null
+                        : adresse.trim()
+        );
+
+        utilisateur.setVille(
+                ville == null || ville.isBlank()
+                        ? null
+                        : ville.trim()
+        );
+
+        return utilisateurRepository.save(utilisateur);
+    }
+
+    // ==========================================
+    // AUTHENTIFICATION
+    // ==========================================
+
+    public Utilisateur authentifier(String email, String password) {
+
+        if (email == null || email.isBlank()
+                || password == null || password.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "L'email et le mot de passe sont obligatoires."
+            );
+        }
+
+        Utilisateur utilisateur = utilisateurRepository
+                .findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Email ou mot de passe incorrect."
+                ));
+
+        if (!utilisateur.isActif()) {
+            throw new IllegalArgumentException(
+                    "Ce compte est désactivé."
+            );
+        }
+
+        if (!passwordEncoder.matches(
+                password, utilisateur.getPassword())) {
+
+            throw new IllegalArgumentException(
+                    "Email ou mot de passe incorrect."
+            );
+        }
+
+        return utilisateur;
+    }
+    public String login(String email, String password) {
+        Utilisateur utilisateur = authentifier(email, password);
+        return jwtService.generateToken(utilisateur.getEmail());
+    }
+    public List<Utilisateur> getAllUtilisateurs() {
+        return utilisateurRepository.findAll();
+    }
+
+    public Utilisateur changerStatut(Long id, boolean actif) {
+        Utilisateur utilisateur = utilisateurRepository.findById(id).orElseThrow(() ->
+        new IllegalArgumentException("Utilisateur introuvable."));
+        utilisateur.setActif(actif);
+
+    return utilisateurRepository.save(utilisateur);
+}
 }

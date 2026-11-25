@@ -1,11 +1,14 @@
 
 import { useState } from 'react';
-import GestionUtilisateurs from './components/GestionUtilisateurs';
-import OptionsPersonnalisation from './components/OptionsPersonnalisation';
+import GestionUtilisateurs from './Pages/GestionUtilisateurs';
+import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
+import Login from './Pages/Login';
+import Inscription from './Pages/Inscription';
+import Profil from './Pages/Profil';
 import './App.css';
 
 function App() {
-  const [pageActive, setPageActive] = useState('utilisateurs');
+  const [pageActive, setPageActive] = useState('login');
 
   return (
     <div className="app-container">
@@ -16,6 +19,27 @@ function App() {
         </div>
 
         <nav className="app-nav">
+          <button
+            className={pageActive === 'login' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setPageActive('login')}
+          >
+            Connexion
+          </button>
+
+          <button
+            className={pageActive === 'inscription' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setPageActive('inscription')}
+          >
+            Inscription
+          </button>
+
+          <button
+            className={pageActive === 'profil' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setPageActive('profil')}
+          >
+            Profil
+          </button>
+
           <button
             className={pageActive === 'utilisateurs' ? 'nav-btn active' : 'nav-btn'}
             onClick={() => setPageActive('utilisateurs')}
@@ -33,11 +57,11 @@ function App() {
       </header>
 
       <main className="app-main">
-        {pageActive === 'utilisateurs' ? (
-          <GestionUtilisateurs />
-        ) : (
-          <OptionsPersonnalisation />
-        )}
+        {pageActive === 'login' && <Login />}
+        {pageActive === 'inscription' && <Inscription />}
+        {pageActive === 'profil' && <Profil />}
+        {pageActive === 'utilisateurs' && <GestionUtilisateurs />}
+        {pageActive === 'options' && <OptionsPersonnalisation />}
       </main>
     </div>
   );

@@ -7,41 +7,55 @@ import jakarta.persistence.*;
 @Table(name = "utilisateurs")
 public class Utilisateur {
 
+    // Identifiant unique
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_utilisateur")
-    private Long id;
+    @Column(name = "id")
+    private Long idUtilisateur;
 
+    // Nom
     @Column(nullable = false)
     private String nom;
 
+    // Prénom
     @Column(nullable = false)
     private String prenom;
 
+    // Adresse email
     @Column(nullable = false, unique = true)
     private String email;
 
+    // Mot de passe haché
     @Column(nullable = false)
     private String password;
 
+    // Rôle : CLIENT ou ADMIN
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
 
+    // Statut du compte
     @Column(nullable = false)
     private boolean actif = true;
 
+    // Adresse
     @Column(nullable = true)
     private String adresse;
 
+    // Ville
     @Column(nullable = true)
     private String ville;
 
+    // Téléphone (facultatif)
+    @Column(name = "telephone", nullable = true, length = 20)
+    private String telephone;
+
+    // Constructeur vide obligatoire pour JPA
     public Utilisateur() {
     }
 
-    public Long getId() {
-        return id;
+    public Long getIdUtilisateur() {
+        return idUtilisateur;
     }
 
     public String getNom() {
@@ -106,5 +120,13 @@ public class Utilisateur {
 
     public void setVille(String ville) {
         this.ville = ville;
+    }
+
+    public String getTelephone() {
+        return telephone;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
     }
 }

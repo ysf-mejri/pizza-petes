@@ -1,0 +1,236 @@
+
+.users-page {
+  width: 100%;
+}
+
+/* En-tête */
+.users-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.users-heading h2 {
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
+}
+
+.users-heading p {
+  color: var(--color-muted);
+}
+
+.users-count {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Statistiques */
+.users-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stat-label {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.stat-card strong {
+  font-size: 1.7rem;
+  color: var(--color-text);
+}
+
+.stat-card .stat-success {
+  color: var(--color-success);
+}
+
+.stat-card .stat-danger {
+  color: var(--color-danger);
+}
+
+/* Recherche et filtres */
+.users-filters {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.users-search {
+  flex: 1;
+  min-width: 220px;
+}
+
+.users-filters input,
+.users-filters select {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 11px 14px;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.users-filters input:focus,
+.users-filters select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(214, 40, 40, 0.1);
+}
+
+/* Tableau */
+.users-card {
+  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.users-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.users-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+}
+
+.users-table th {
+  background: var(--color-primary);
+  color: white;
+  padding: 15px 18px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.users-table td {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.users-table tbody tr:hover {
+  background: var(--color-bg);
+}
+
+.user-name {
+  font-weight: 600;
+}
+
+/* Badges de statut */
+.user-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: 50px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-active {
+  background: #e5f5eb;
+  color: var(--color-success);
+}
+
+.status-inactive {
+  background: #fdeaea;
+  color: var(--color-danger);
+}
+
+/* Boutons */
+.user-action-btn {
+  font-size: 0.9rem;
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius);
+  color: white;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.deactivate-btn {
+  background: var(--color-danger);
+}
+
+.activate-btn {
+  background: var(--color-success);
+}
+
+.user-action-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+/* État vide */
+.users-empty {
+  text-align: center;
+  padding: 55px 20px !important;
+  color: var(--color-muted) !important;
+}
+
+.users-empty .empty-icon {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.users-empty strong {
+  display: block;
+  color: var(--color-text);
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.users-empty p {
+  color: var(--color-muted);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .users-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .users-filters {
+    flex-direction: column;
+  }
+
+  .users-search {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .users-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
