@@ -45,7 +45,7 @@ public class TailleController {
         Taille tailleExistante = tailleService.getTailleById(id);
 
         tailleExistante.setNom(taille.getNom());
-        tailleExistante.setDiametre(taille.getDiametre());
+    
         tailleExistante.setSupplement(taille.getSupplement());
 
         return tailleService.saveTaille(tailleExistante);
