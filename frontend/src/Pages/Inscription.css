@@ -1,22 +1,85 @@
+/* =========================================
+   1. PAGE PRINCIPALE
+========================================= */
+
+.inscription-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+  font-family: var(--font-main);
+}
 
 /* =========================================
-   1. CONTENEUR PRINCIPAL DE LA PAGE
+   2. HEADER
+========================================= */
+
+.inscription-header {
+  height: 80px;
+  flex-shrink: 0;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 0 6%;
+  box-sizing: border-box;
+
+  background-color: #fff8f0;
+  border-bottom: 2px solid var(--color-primary);
+}
+
+/* Logo */
+.inscription-logo {
+  width: 145px;
+  height: 72px;
+  object-fit: contain;
+}
+/* Lien Accueil */
+.inscription-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  text-decoration: none;
+  color: var(--color-primary);
+
+  font-weight: bold;
+
+  padding: 8px 18px;
+
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+
+  transition: 0.3s;
+}
+
+/* Effet au passage de la souris */
+.inscription-home-link:hover {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+/* =========================================
+   3. CONTENEUR PRINCIPAL
 ========================================= */
 
 .inscription-container {
-  min-height: 100vh;
+  width: 100%;
+  flex: 1;
+
   padding: 30px;
+  box-sizing: border-box;
 
   display: flex;
   justify-content: center;
   align-items: center;
 
   background: var(--color-bg);
-  font-family: var(--font-main);
 }
 
 /* =========================================
-   2. ORGANISATION EN DEUX COLONNES
+   4. ORGANISATION EN DEUX COLONNES
 ========================================= */
 
 .inscription-layout {
@@ -35,7 +98,7 @@
 }
 
 /* =========================================
-   3. PARTIE GAUCHE : IMAGE ET PRÉSENTATION
+   5. PARTIE GAUCHE : IMAGE ET PRÉSENTATION
 ========================================= */
 
 .inscription-visual {
@@ -54,13 +117,13 @@
 }
 
 /* Organisation du texte sur l'image */
-.visual-content {
+.inscription-visual .visual-content {
   width: 100%;
   text-align: center;
 }
 
 /* Nom de la pizzeria */
-.visual-content h1 {
+.inscription-visual .visual-content h1 {
   color: white;
   font-size: 3.5rem;
   font-weight: 800;
@@ -68,7 +131,7 @@
 }
 
 /* Ligne décorative orange */
-.visual-line {
+.inscription-visual .visual-line {
   width: 180px;
   height: 5px;
 
@@ -79,26 +142,27 @@
 }
 
 /* Slogan de la pizzeria */
-.visual-content h2 {
+.inscription-visual .visual-content h2 {
   color: #ffc04a;
   font-size: 1.8rem;
   margin-bottom: 25px;
 }
 
 /* Texte descriptif */
-.visual-content p {
+.inscription-visual .visual-content p {
   color: white;
   font-size: 1.15rem;
   line-height: 1.8;
 }
 
 /* =========================================
-   4. PARTIE DROITE : FORMULAIRE
+   6. PARTIE DROITE : FORMULAIRE
 ========================================= */
 
 .inscription-card {
   width: 100%;
   padding: 35px 45px;
+  box-sizing: border-box;
 
   background: var(--color-surface);
 
@@ -108,7 +172,7 @@
 }
 
 /* =========================================
-   5. EN-TÊTE DU FORMULAIRE
+   7. EN-TÊTE DU FORMULAIRE
 ========================================= */
 
 .form-header {
@@ -141,7 +205,7 @@
 }
 
 /* =========================================
-   6. CHAMPS DU FORMULAIRE
+   8. CHAMPS DU FORMULAIRE
 ========================================= */
 
 /* Espacement entre les champs */
@@ -152,7 +216,6 @@
 /* Style des étiquettes */
 .inscription-card .form-group label {
   display: block;
-
   margin-bottom: 7px;
 
   font-weight: 600;
@@ -163,6 +226,7 @@
 .inscription-card .form-group input {
   width: 100%;
   padding: 12px 15px;
+  box-sizing: border-box;
 
   border: 1px solid var(--color-border);
   border-radius: 10px;
@@ -191,7 +255,7 @@
 }
 
 /* =========================================
-   7. BOUTON DE CRÉATION DU COMPTE
+   9. BOUTON DE CRÉATION DU COMPTE
 ========================================= */
 
 .inscription-button {
@@ -220,7 +284,7 @@
 }
 
 /* =========================================
-   8. MESSAGES DE SUCCÈS ET D'ERREUR
+   10. MESSAGES DE SUCCÈS ET D'ERREUR
 ========================================= */
 
 .form-message {
@@ -245,7 +309,7 @@
 }
 
 /* =========================================
-   9. LIEN VERS LA CONNEXION
+   11. LIEN VERS LA CONNEXION
 ========================================= */
 
 .login-link {
@@ -269,7 +333,27 @@
 }
 
 /* =========================================
-   10. ADAPTATION POUR LES TABLETTES
+   12. FOOTER
+========================================= */
+
+.inscription-footer {
+  background-color: var(--color-primary);
+  color: white;
+
+  text-align: center;
+  padding: 15px;
+
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.inscription-footer p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+/* =========================================
+   13. ADAPTATION POUR LES TABLETTES
 ========================================= */
 
 @media (max-width: 1000px) {
@@ -282,16 +366,31 @@
     padding: 30px 25px;
   }
 
-  .visual-content h1 {
+  .inscription-visual .visual-content h1 {
     font-size: 2.5rem;
   }
 }
 
 /* =========================================
-   11. ADAPTATION POUR LES TÉLÉPHONES
+   14. ADAPTATION POUR LES TÉLÉPHONES
 ========================================= */
 
 @media (max-width: 750px) {
+
+  /* Adaptation du header */
+  .inscription-header {
+    height: 70px;
+    padding: 0 15px;
+  }
+
+  .inscription-logo {
+    width: 100px;
+    height: 55px;
+  }
+
+  .inscription-home-link {
+    padding: 7px 12px;
+  }
 
   /* Réduction des marges extérieures */
   .inscription-container {
@@ -312,15 +411,15 @@
   }
 
   /* Réduction du titre */
-  .visual-content h1 {
+  .inscription-visual .visual-content h1 {
     font-size: 2.3rem;
   }
 
-  .visual-content h2 {
+  .inscription-visual .visual-content h2 {
     font-size: 1.4rem;
   }
 
-  .visual-content p {
+  .inscription-visual .visual-content p {
     font-size: 1rem;
   }
 
