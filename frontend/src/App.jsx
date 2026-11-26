@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
+import CataloguePage from './Pages/CataloguePage';
 import Login from './Pages/Login';
 import Inscription from './Pages/Inscription';
 import Profil from './Pages/Profil';
@@ -53,6 +54,13 @@ function App() {
           >
             Personnalisation des pizzas
           </button>
+
+          <button
+            className={pageActive === 'catalogue' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setPageActive('catalogue')}
+          >
+            Catalogue des pizzas
+          </button>
         </nav>
       </header>
 
@@ -62,6 +70,7 @@ function App() {
         {pageActive === 'profil' && <Profil />}
         {pageActive === 'utilisateurs' && <GestionUtilisateurs />}
         {pageActive === 'options' && <OptionsPersonnalisation />}
+        {pageActive === 'catalogue' && <CataloguePage />}
       </main>
     </div>
   );
