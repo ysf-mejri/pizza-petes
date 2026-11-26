@@ -1,4 +1,4 @@
-import AdminUsers from './components/AdminUsers';
+import AdminUsers from './Pages/AdminUsers';
 
 function App() {
   return (
