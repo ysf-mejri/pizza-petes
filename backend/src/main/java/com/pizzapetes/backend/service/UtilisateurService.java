@@ -5,7 +5,7 @@ import com.pizzapetes.backend.entity.Utilisateur;
 import com.pizzapetes.backend.repository.UtilisateurRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.util.List;
 
 @Service
 public class UtilisateurService {
@@ -16,6 +16,12 @@ public class UtilisateurService {
         this.utilisateurRepository = utilisateurRepository;
     }
 
+    // Récupérer tous les utilisateurs
+    public List<Utilisateur> listerUtilisateurs() {
+        return utilisateurRepository.findAll();
+    }
+
+    // Modifier un utilisateur
     public Utilisateur modifierUtilisateur(Long id, Utilisateur nouvellesInformations) {
 
         Utilisateur utilisateur = utilisateurRepository.findById(id)

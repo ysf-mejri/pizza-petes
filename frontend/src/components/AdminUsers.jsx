@@ -1,51 +1,65 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './AdminUsers.css';
 
-function AdminUsers() {
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      nom: 'Souli',
-      prenom: 'Moemen',
-      email: 'moemen@gmail.com',
-      telephone: '22123456',
-      role: 'Client',
-      adresse: 'Rue de Tunis',
-      ville: 'Bizerte',
-      statut: 'Actif',
-    },
-    {
-      id: 2,
-      nom: 'Ben Ali',
-      prenom: 'Ahmed',
-      email: 'ahmed@gmail.com',
-      telephone: '98123456',
-      role: 'Client',
-      adresse: 'Avenue Habib Bourguiba',
-      ville: 'Tunis',
-      statut: 'Actif',
-    },
-    {
-      id: 3,
-      nom: 'Trabelsi',
-      prenom: 'Sarra',
-      email: 'sarra@gmail.com',
-      telephone: '55123456',
-      role: 'Client',
-      adresse: 'Rue de Marseille',
-      ville: 'Sousse',
-      statut: 'Inactif',
-    },
-  ]);
+const API_URL = 'http://localhost:8081/api/utilisateurs';
 
+function AdminUsers() {
+  const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+
+  // Convertir les données du Backend vers le format du Frontend
+  const convertirUtilisateur = (user) => ({
+    id: user.idUtilisateur,
+    nom: user.nom || '',
+    prenom: user.prenom || '',
+    email: user.email || '',
+    telephone: user.telephone || '',
+    role: user.role === 'ADMIN' ? 'Admin' : 'Client',
+    adresse: user.adresse || '',
+    ville: user.ville || '',
+    statut: user.actif ? 'Actif' : 'Inactif',
+  });
+
+  // Récupérer les utilisateurs depuis PostgreSQL
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      setMessage('');
+
+      const response = await fetch(API_URL);
+
+      if (!response.ok) {
+        throw new Error('Impossible de récupérer les utilisateurs.');
+      }
+
+      const data = await response.json();
+
+      setUsers(data.map(convertirUtilisateur));
+    } catch (error) {
+      setMessage(
+        'Erreur de connexion au Backend. Vérifiez que Spring Boot est démarré.'
+      );
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Charger les utilisateurs au démarrage
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   // Ouvrir le formulaire de modification
   const handleEdit = (user) => {
     setSelectedUser({ ...user });
     setErrors({});
+    setMessage('');
   };
 
   // Modifier les champs
@@ -63,29 +77,45 @@ function AdminUsers() {
     }));
   };
 
+  // Normaliser le téléphone
+  const normaliserTelephone = (telephone) => {
+    let phone = telephone.replace(/[\s-]/g, '');
+
+    if (phone.startsWith('+216')) {
+      phone = phone.substring(4);
+    }
+
+    return phone;
+  };
+
   // Validation des champs
   const validateForm = () => {
     const newErrors = {};
 
-    // Validation Email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const email = selectedUser.email.trim();
 
+    if (!selectedUser.nom.trim()) {
+      newErrors.nom = 'Le nom est obligatoire.';
+    }
+
+    if (!selectedUser.prenom.trim()) {
+      newErrors.prenom = 'Le prénom est obligatoire.';
+    }
+
     if (!email) {
-      newErrors.email = 'L email est obligatoire.';
+      newErrors.email = "L'email est obligatoire.";
     } else if (!emailRegex.test(email)) {
       newErrors.email = 'Veuillez saisir une adresse email valide.';
     }
 
-    // Validation Téléphone tunisien
-    const phone = selectedUser.telephone.replace(/[\s-]/g, '');
-    const phoneRegex = /^(?:\+216)?[0-9]{8}$/;
+    const phone = normaliserTelephone(selectedUser.telephone);
 
     if (!phone) {
       newErrors.telephone = 'Le numéro de téléphone est obligatoire.';
-    } else if (!phoneRegex.test(phone)) {
+    } else if (!/^[0-9]{8}$/.test(phone)) {
       newErrors.telephone =
-        'Le numéro doit contenir 8 chiffres (avec +216 si nécessaire).';
+        'Le numéro doit contenir exactement 8 chiffres.';
     }
 
     setErrors(newErrors);
@@ -93,28 +123,59 @@ function AdminUsers() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Enregistrer les modifications
-  const handleSave = (e) => {
+  // Enregistrer les modifications dans PostgreSQL
+  const handleSave = async (e) => {
     e.preventDefault();
 
     if (!validateForm()) {
       return;
     }
 
-    const updatedUser = {
-      ...selectedUser,
-      email: selectedUser.email.trim(),
-      telephone: selectedUser.telephone.trim(),
-    };
+    try {
+      setSaving(true);
+      setMessage('');
 
-    setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id === updatedUser.id ? updatedUser : user
-      )
-    );
+      const updatedData = {
+        nom: selectedUser.nom.trim(),
+        prenom: selectedUser.prenom.trim(),
+        email: selectedUser.email.trim(),
+        telephone: normaliserTelephone(selectedUser.telephone),
+        adresse: selectedUser.adresse.trim(),
+        ville: selectedUser.ville.trim(),
+        role: selectedUser.role === 'Admin' ? 'ADMIN' : 'CLIENT',
+        actif: selectedUser.statut === 'Actif',
+      };
 
-    setSelectedUser(null);
-    setErrors({});
+      const response = await fetch(`${API_URL}/${selectedUser.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updatedData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+
+        throw new Error(
+          errorData?.detail ||
+          errorData?.message ||
+          'Erreur lors de la modification.'
+        );
+      }
+
+      // Recharger les données depuis le Backend
+      await fetchUsers();
+
+      setSelectedUser(null);
+      setErrors({});
+      setMessage('Les modifications ont été enregistrées avec succès.');
+    } catch (error) {
+      setMessage(error.message);
+      console.error(error);
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Annuler la modification
@@ -131,6 +192,13 @@ function AdminUsers() {
         <h1>Gestion des utilisateurs</h1>
         <p>Administration et modification des comptes utilisateurs</p>
       </div>
+
+      {/* MESSAGE */}
+      {message && (
+        <div className="field-error" role="alert">
+          {message}
+        </div>
+      )}
 
       {/* USERS TABLE */}
       <div className="users-card">
@@ -155,34 +223,44 @@ function AdminUsers() {
             </thead>
 
             <tbody>
-              {users.map((user) => (
-                <tr key={user.id}>
-                  <td>{user.prenom} {user.nom}</td>
-                  <td>{user.email}</td>
-                  <td>{user.telephone}</td>
-                  <td>{user.role}</td>
-
-                  <td>
-                    <span
-                      className={`status-badge ${
-                        user.statut === 'Actif' ? 'active' : 'inactive'
-                      }`}
-                    >
-                      {user.statut}
-                    </span>
-                  </td>
-
-                  <td>
-                    <button
-                      type="button"
-                      className="edit-button"
-                      onClick={() => handleEdit(user)}
-                    >
-                      Modifier
-                    </button>
-                  </td>
+              {loading ? (
+                <tr>
+                  <td colSpan="6">Chargement des utilisateurs...</td>
                 </tr>
-              ))}
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan="6">Aucun utilisateur trouvé.</td>
+                </tr>
+              ) : (
+                users.map((user) => (
+                  <tr key={user.id}>
+                    <td>{user.prenom} {user.nom}</td>
+                    <td>{user.email}</td>
+                    <td>{user.telephone}</td>
+                    <td>{user.role}</td>
+
+                    <td>
+                      <span
+                        className={`status-badge ${
+                          user.statut === 'Actif' ? 'active' : 'inactive'
+                        }`}
+                      >
+                        {user.statut}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        type="button"
+                        className="edit-button"
+                        onClick={() => handleEdit(user)}
+                      >
+                        Modifier
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
 
           </table>
@@ -211,6 +289,9 @@ function AdminUsers() {
                   onChange={handleChange}
                   required
                 />
+                {errors.nom && (
+                  <span className="field-error">{errors.nom}</span>
+                )}
               </div>
 
               {/* PRENOM */}
@@ -224,6 +305,9 @@ function AdminUsers() {
                   onChange={handleChange}
                   required
                 />
+                {errors.prenom && (
+                  <span className="field-error">{errors.prenom}</span>
+                )}
               </div>
 
               {/* EMAIL */}
@@ -323,12 +407,19 @@ function AdminUsers() {
                 type="button"
                 className="cancel-button"
                 onClick={handleCancel}
+                disabled={saving}
               >
                 Annuler
               </button>
 
-              <button type="submit" className="save-button">
-                Enregistrer les modifications
+              <button
+                type="submit"
+                className="save-button"
+                disabled={saving}
+              >
+                {saving
+                  ? 'Enregistrement...'
+                  : 'Enregistrer les modifications'}
               </button>
 
             </div>
