@@ -4,6 +4,7 @@ package com.pizzapetes.backend.controller;
 import com.pizzapetes.backend.entity.Utilisateur;
 import com.pizzapetes.backend.service.UtilisateurService;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,5 +24,12 @@ public class UtilisateurController {
     @GetMapping
     public List<Utilisateur> recupererTousLesUtilisateurs() {
         return utilisateurService.recupererTousLesUtilisateurs();
+    }
+
+    // Supprimer un utilisateur
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> supprimerUtilisateur(@PathVariable Long id) {
+        utilisateurService.supprimerUtilisateur(id);
+        return ResponseEntity.noContent().build();
     }
 }

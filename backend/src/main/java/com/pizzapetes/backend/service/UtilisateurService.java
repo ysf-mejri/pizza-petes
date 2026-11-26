@@ -226,4 +226,20 @@ public class UtilisateurService {
     public java.util.List<Utilisateur> recupererTousLesUtilisateurs() {
         return utilisateurRepository.findAll();
     }
+
+    // ==========================================
+// SUPPRESSION D'UN UTILISATEUR (ADMIN)
+// ==========================================
+
+    public void supprimerUtilisateur(Long id) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+
+        utilisateurRepository.delete(utilisateur);
+    }
 }

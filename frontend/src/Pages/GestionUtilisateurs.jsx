@@ -46,6 +46,35 @@ function GestionUtilisateurs() {
     recupererUtilisateurs();
   }, []);
 
+  // Supprimer un utilisateur
+  const supprimerUtilisateur = async (id) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.delete(
+        `http://localhost:8080/api/utilisateurs/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setUtilisateurs((prev) =>
+        prev.filter((user) => user.idUtilisateur !== id)
+      );
+
+      alert("Utilisateur supprimé avec succès.");
+    } catch (err) {
+      console.error("Erreur suppression :", err.response || err);
+
+      alert(
+        err.response?.data?.message ||
+        "Erreur lors de la suppression de l'utilisateur."
+      );
+    }
+  };
+
   const utilisateursFiltres = utilisateurs.filter((user) => {
     const terme = recherche.trim().toLowerCase();
     const nom = (user.nom || "").toLowerCase();
@@ -137,7 +166,19 @@ function GestionUtilisateurs() {
                           {user.actif ? "Désactiver" : "Activer"}
                         </button>
 
-                        <button className="delete-button" type="button">
+                        <button
+                          className="delete-button"
+                          type="button"
+                          onClick={() => {
+                            const confirmation = window.confirm(
+                              `Voulez-vous vraiment supprimer le compte de ${user.prenom} ${user.nom} ?`
+                            );
+
+                            if (confirmation) {
+                              supprimerUtilisateur(user.idUtilisateur);
+                            }
+                          }}
+                        >
                           Supprimer
                         </button>
                       </td>
