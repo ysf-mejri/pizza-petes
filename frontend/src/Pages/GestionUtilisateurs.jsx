@@ -28,9 +28,13 @@ function GestionUtilisateurs() {
         console.error("Erreur API:", err.response || err);
 
         if (err.response?.status === 401) {
-          setError("Session expirée ou authentification invalide. Veuillez vous reconnecter.");
+          setError(
+            "Session expirée ou authentification invalide. Veuillez vous reconnecter."
+          );
         } else if (err.response?.status === 403) {
-          setError("Accès refusé : seuls les administrateurs peuvent consulter cette page.");
+          setError(
+            "Accès refusé : seuls les administrateurs peuvent consulter cette page."
+          );
         } else {
           setError(
             `Erreur ${err.response?.status || ""}: ${
@@ -70,7 +74,44 @@ function GestionUtilisateurs() {
 
       alert(
         err.response?.data?.message ||
-        "Erreur lors de la suppression de l'utilisateur."
+          "Erreur lors de la suppression de l'utilisateur."
+      );
+    }
+  };
+
+  // Activer ou désactiver un utilisateur
+  const changerStatut = async (id, actif) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.patch(
+        `http://localhost:8080/api/utilisateurs/${id}/statut`,
+        null,
+        {
+          params: { actif },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setUtilisateurs((prev) =>
+        prev.map((user) =>
+          user.idUtilisateur === id
+            ? { ...user, actif }
+            : user
+        )
+      );
+
+      alert(
+        `Utilisateur ${actif ? "activé" : "désactivé"} avec succès.`
+      );
+    } catch (err) {
+      console.error("Erreur changement statut :", err.response || err);
+
+      alert(
+        err.response?.data?.message ||
+          "Erreur lors du changement de statut."
       );
     }
   };
@@ -92,7 +133,10 @@ function GestionUtilisateurs() {
   return (
     <div className="users-container">
       <div className="users-page-header">
-        <button className="back-button" onClick={() => window.history.back()}>
+        <button
+          className="back-button"
+          onClick={() => window.history.back()}
+        >
           ← Retour
         </button>
 
@@ -143,7 +187,9 @@ function GestionUtilisateurs() {
                       <td>{user.prenom}</td>
                       <td>{user.email}</td>
                       <td>
-                        <span className="role-badge">{user.role}</span>
+                        <span className="role-badge">
+                          {user.role}
+                        </span>
                       </td>
                       <td>
                         <span
@@ -155,13 +201,22 @@ function GestionUtilisateurs() {
                         </span>
                       </td>
                       <td className="users-actions">
-                        <button className="edit-button" type="button">
+                        <button
+                          className="edit-button"
+                          type="button"
+                        >
                           Modifier
                         </button>
 
                         <button
                           className="toggle-button"
                           type="button"
+                          onClick={() =>
+                            changerStatut(
+                              user.idUtilisateur,
+                              !user.actif
+                            )
+                          }
                         >
                           {user.actif ? "Désactiver" : "Activer"}
                         </button>

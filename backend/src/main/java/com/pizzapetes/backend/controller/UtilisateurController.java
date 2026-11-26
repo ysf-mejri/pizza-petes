@@ -26,7 +26,16 @@ public class UtilisateurController {
         return utilisateurService.recupererTousLesUtilisateurs();
     }
 
-    // Supprimer un utilisateur
+    // Activer ou désactiver un utilisateur (US-17)
+    @PatchMapping("/{id}/statut")
+    public Utilisateur changerStatut(
+            @PathVariable Long id,
+            @RequestParam boolean actif) {
+
+        return utilisateurService.changerStatut(id, actif);
+    }
+
+    // Supprimer un utilisateur (US-18)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimerUtilisateur(@PathVariable Long id) {
         utilisateurService.supprimerUtilisateur(id);

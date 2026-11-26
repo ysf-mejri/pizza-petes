@@ -8,19 +8,15 @@ import com.pizzapetes.backend.repository.UtilisateurRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class UtilisateurService {
 
-    // Repository pour communiquer avec PostgreSQL
     private final UtilisateurRepository utilisateurRepository;
-
-    // Outil de hachage des mots de passe
     private final PasswordEncoder passwordEncoder;
-
-    // Service pour gérer les tokens JWT
     private final JwtService jwtService;
 
-    // Constructeur avec injection des dépendances
     public UtilisateurService(
             UtilisateurRepository utilisateurRepository,
             PasswordEncoder passwordEncoder,
@@ -31,10 +27,7 @@ public class UtilisateurService {
         this.jwtService = jwtService;
     }
 
-    // ==========================================
     // INSCRIPTION D'UN NOUVEL UTILISATEUR
-    // ==========================================
-
     public Utilisateur inscrire(
             String nom,
             String prenom,
@@ -60,29 +53,21 @@ public class UtilisateurService {
 
         if (adresse != null) {
             adresse = adresse.trim();
-            if (adresse.isBlank()) {
-                adresse = null;
-            }
+            if (adresse.isBlank()) adresse = null;
         }
 
         if (ville != null) {
             ville = ville.trim();
-            if (ville.isBlank()) {
-                ville = null;
-            }
+            if (ville.isBlank()) ville = null;
         }
 
         if (telephone != null) {
             telephone = telephone.trim();
-            if (telephone.isBlank()) {
-                telephone = null;
-            }
+            if (telephone.isBlank()) telephone = null;
         }
 
         if (utilisateurRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException(
-                    "Cet email est déjà utilisé."
-            );
+            throw new IllegalArgumentException("Cet email est déjà utilisé.");
         }
 
         Utilisateur utilisateur = new Utilisateur();
@@ -93,43 +78,29 @@ public class UtilisateurService {
         utilisateur.setAdresse(adresse);
         utilisateur.setVille(ville);
         utilisateur.setTelephone(telephone);
-
-        utilisateur.setPassword(
-                passwordEncoder.encode(password)
-        );
-
+        utilisateur.setPassword(passwordEncoder.encode(password));
         utilisateur.setRole(Role.CLIENT);
         utilisateur.setActif(true);
 
         return utilisateurRepository.save(utilisateur);
     }
 
-    // ==========================================
     // RECUPERATION DU PROFIL CLIENT
-    // ==========================================
-
     public Utilisateur recupererProfil(String email) {
 
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException(
-                    "L'email est obligatoire."
-            );
+            throw new IllegalArgumentException("L'email est obligatoire.");
         }
 
         email = email.trim().toLowerCase();
 
         return utilisateurRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Utilisateur introuvable."
-                        )
+                        new IllegalArgumentException("Utilisateur introuvable.")
                 );
     }
 
-    // ==========================================
     // MODIFICATION DU PROFIL CLIENT
-    // ==========================================
-
     public Utilisateur modifierProfil(
             String email,
             String nom,
@@ -139,9 +110,7 @@ public class UtilisateurService {
             String ville) {
 
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException(
-                    "L'email est obligatoire."
-            );
+            throw new IllegalArgumentException("L'email est obligatoire.");
         }
 
         Utilisateur utilisateur = recupererProfil(email);
@@ -159,29 +128,23 @@ public class UtilisateurService {
 
         utilisateur.setTelephone(
                 telephone == null || telephone.isBlank()
-                        ? null
-                        : telephone.trim()
+                        ? null : telephone.trim()
         );
 
         utilisateur.setAdresse(
                 adresse == null || adresse.isBlank()
-                        ? null
-                        : adresse.trim()
+                        ? null : adresse.trim()
         );
 
         utilisateur.setVille(
                 ville == null || ville.isBlank()
-                        ? null
-                        : ville.trim()
+                        ? null : ville.trim()
         );
 
         return utilisateurRepository.save(utilisateur);
     }
 
-    // ==========================================
     // AUTHENTIFICATION
-    // ==========================================
-
     public Utilisateur authentifier(String email, String password) {
 
         if (email == null || email.isBlank()
@@ -199,14 +162,10 @@ public class UtilisateurService {
                 ));
 
         if (!utilisateur.isActif()) {
-            throw new IllegalArgumentException(
-                    "Ce compte est désactivé."
-            );
+            throw new IllegalArgumentException("Ce compte est désactivé.");
         }
 
-        if (!passwordEncoder.matches(
-                password, utilisateur.getPassword())) {
-
+        if (!passwordEncoder.matches(password, utilisateur.getPassword())) {
             throw new IllegalArgumentException(
                     "Email ou mot de passe incorrect."
             );
@@ -214,30 +173,41 @@ public class UtilisateurService {
 
         return utilisateur;
     }
+
     public String login(String email, String password) {
         Utilisateur utilisateur = authentifier(email, password);
         return jwtService.generateToken(utilisateur.getEmail());
     }
 
-    // ==========================================
     // RECUPERATION DE TOUS LES UTILISATEURS
-    // ==========================================
-
-    public java.util.List<Utilisateur> recupererTousLesUtilisateurs() {
+    public List<Utilisateur> recupererTousLesUtilisateurs() {
         return utilisateurRepository.findAll();
     }
 
-    // ==========================================
-// SUPPRESSION D'UN UTILISATEUR (ADMIN)
-// ==========================================
+    // MÉTHODE UTILISÉE PAR LE CONTROLEUR ADMIN D'INES
+    public List<Utilisateur> getAllUtilisateurs() {
+        return utilisateurRepository.findAll();
+    }
 
+    // ACTIVER / DESACTIVER UN UTILISATEUR (US-17)
+    public Utilisateur changerStatut(Long id, boolean actif) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Utilisateur introuvable.")
+                );
+
+        utilisateur.setActif(actif);
+
+        return utilisateurRepository.save(utilisateur);
+    }
+
+    // SUPPRIMER UN UTILISATEUR (US-18)
     public void supprimerUtilisateur(Long id) {
 
         Utilisateur utilisateur = utilisateurRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Utilisateur introuvable."
-                        )
+                        new IllegalArgumentException("Utilisateur introuvable.")
                 );
 
         utilisateurRepository.delete(utilisateur);
