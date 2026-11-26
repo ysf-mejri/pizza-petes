@@ -10,8 +10,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = {
-    "http://localhost:5173",
-    "http://localhost:5175"
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175"
 })
 public class InscriptionController {
 
@@ -32,13 +33,13 @@ public class InscriptionController {
 
         try {
             utilisateurService.inscrire(
-                request.getNom(),
-                request.getPrenom(),
-                request.getEmail(),
-                request.getPassword(),
-                request.getAdresse(),
-                request.getVille(),
-                request.getTelephone()
+                    request.getNom(),
+                    request.getPrenom(),
+                    request.getEmail(),
+                    request.getPassword(),
+                    request.getAdresse(),
+                    request.getVille(),
+                    request.getTelephone()
             );
 
             return ResponseEntity.status(HttpStatus.CREATED)

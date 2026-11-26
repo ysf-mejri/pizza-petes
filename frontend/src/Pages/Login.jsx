@@ -1,9 +1,12 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
+
 import "./Login.css";
 import pizzaImage from "../Images/PizzaIncrit.png";
 
 function Login() {
+  // États pour gérer les champs du formulaire
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -11,23 +14,25 @@ function Login() {
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Validation des champs
   const validate = () => {
     const newErrors = {};
 
     if (!email.trim()) {
-      newErrors.email = "Email is required";
+      newErrors.email = "L'adresse e-mail est obligatoire.";
     } else if (!/^\S+@\S+\.\S+$/.test(email)) {
-      newErrors.email = "Please enter a valid email";
+      newErrors.email = "Veuillez saisir une adresse e-mail valide.";
     }
 
     if (!password.trim()) {
-      newErrors.password = "Password is required";
+      newErrors.password = "Le mot de passe est obligatoire.";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  // Envoi du formulaire
   const handleSubmit = async (e) => {
     e.preventDefault();
     setServerError("");
@@ -37,6 +42,7 @@ function Login() {
     try {
       setLoading(true);
 
+      // Envoi des informations au backend
       const response = await fetch("http://localhost:8080/api/auth/login", {
         method: "POST",
         headers: {
@@ -50,129 +56,163 @@ function Login() {
 
       const data = await response.json();
 
+      // Vérification de la réponse
       if (!response.ok) {
-        setServerError(data.error || "Login failed. Please try again.");
+        setServerError(
+          data.error || "Échec de la connexion. Veuillez réessayer."
+        );
         return;
       }
 
-      // Save the JWT token for authenticated requests
+      // Enregistrement du token et du rôle
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", data.role);
 
-      alert(`Login successful! You are logged in as ${data.role}.`);
+      alert(`Connexion réussie ! Vous êtes connecté(e) en tant que ${data.role}.`);
 
+      // Redirection selon le rôle
       if (data.role === "ADMIN") {
-        window.location.href = "/";
+        window.location.href = "/admin";
       } else if (data.role === "CLIENT") {
-        window.location.href = "/";
+        window.location.href = "/client";
       } else {
-        setServerError("Unknown user role.");
+        setServerError("Rôle utilisateur inconnu.");
       }
 
     } catch (error) {
-      setServerError("Unable to connect to the server. Please try again.");
+      setServerError(
+        "Impossible de contacter le serveur. Veuillez réessayer."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="login-container">
-      <div className="login-layout">
+    <div className="login-page">
 
-        {/* LEFT SIDE: PIZZA IMAGE */}
-        <section
-          className="login-visual"
-          style={{
-            backgroundImage: `linear-gradient(
-              rgba(100, 0, 0, 0.35),
-              rgba(100, 0, 0, 0.35)
-            ), url("${pizzaImage}")`,
-          }}
-        >
-        </section>
+      {/* HEADER */}
+      <header className="login-header">
+        <img
+          src="/Logo.jpg"
+          alt="Logo Pizza Pete's"
+          className="login-logo"
+        />
 
-        {/* RIGHT SIDE: LOGIN FORM */}
-        <section className="card login-card">
+        <Link to="/" className="login-home-link">
+          Accueil
+        </Link>
+      </header>
 
-          <div className="login-heading">
-            <h1>Pizza Pete's</h1>
-            <h2>Welcome Back!</h2>
-            <p>Login to enjoy your favorite pizzas.</p>
-          </div>
+      {/* SECTION LOGIN */}
+      <div className="login-container">
+        <div className="login-layout">
 
-          <form onSubmit={handleSubmit}>
+          {/* PARTIE GAUCHE : IMAGE DE PIZZA */}
+          <section
+            className="login-visual"
+            style={{
+              backgroundImage: `linear-gradient(
+                rgba(100, 0, 0, 0.35),
+                rgba(100, 0, 0, 0.35)
+              ), url("${pizzaImage}")`,
+            }}
+          >
+          </section>
 
-            {/* EMAIL */}
-            <div className="form-group">
-              <label htmlFor="email">Email Address</label>
+          {/* PARTIE DROITE : FORMULAIRE */}
+          <section className="card login-card">
 
-              <input
-                id="email"
-                type="email"
-                className="input"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-
-              {errors.email && (
-                <span className="error-text">{errors.email}</span>
-              )}
+            <div className="login-heading">
+              <h1>Pizza Pete's</h1>
+              <h2>Bienvenue !</h2>
+              <p>
+                Connectez-vous pour profiter de vos pizzas préférées.
+              </p>
             </div>
 
-            {/* PASSWORD */}
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
+            <form onSubmit={handleSubmit}>
 
-              <div className="password-wrapper">
+              {/* ADRESSE E-MAIL */}
+              <div className="form-group">
+                <label htmlFor="email">Adresse e-mail</label>
+
                 <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
+                  id="email"
+                  type="email"
                   className="input"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Saisissez votre adresse e-mail"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
 
-                <button
-                  type="button"
-                  className="password-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? "Hide" : "Show"}
-                </button>
+                {errors.email && (
+                  <span className="error-text">{errors.email}</span>
+                )}
               </div>
 
-              {errors.password && (
-                <span className="error-text">{errors.password}</span>
+              {/* MOT DE PASSE */}
+              <div className="form-group">
+                <label htmlFor="password">Mot de passe</label>
+
+                <div className="password-wrapper">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    className="input"
+                    placeholder="Saisissez votre mot de passe"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? "Masquer" : "Afficher"}
+                  </button>
+                </div>
+
+                {errors.password && (
+                  <span className="error-text">{errors.password}</span>
+                )}
+              </div>
+
+              {/* ERREUR SERVEUR */}
+              {serverError && (
+                <p className="error-text">{serverError}</p>
               )}
+
+              {/* BOUTON */}
+              <button
+                type="submit"
+                className="btn login-submit"
+                disabled={loading}
+              >
+                {loading ? "Connexion en cours..." : "Se connecter"}
+              </button>
+
+            </form>
+
+            {/* LIEN INSCRIPTION */}
+            <div className="register-link">
+              <p>
+                Vous n'avez pas de compte ?
+                <Link to="/inscription"> Créer un compte</Link>
+              </p>
             </div>
 
-            {/* SERVER ERROR */}
-            {serverError && (
-              <p className="error-text">{serverError}</p>
-            )}
-
-            {/* LOGIN BUTTON */}
-            <button
-              type="submit"
-              className="btn login-submit"
-              disabled={loading}
-            >
-              {loading ? "Logging in..." : "Login"}
-            </button>
-
-          </form>
-
-          <div className="register-link">
-            <p>
-              Don't have an account? <a href="/register">Sign up</a>
-            </p>
-          </div>
-
-        </section>
+          </section>
+        </div>
       </div>
+
+      {/* FOOTER */}
+      <footer className="home-footer">
+        <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
+        <p>Contact : pizzapetes@gmail.com</p>
+      </footer>
+
     </div>
   );
 }

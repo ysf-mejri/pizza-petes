@@ -2,6 +2,9 @@
 // Importation de useState pour gérer les champs du formulaire
 import { useState } from 'react';
 
+// Importation de Link pour la navigation entre les pages
+import { Link } from 'react-router-dom';
+
 // Importation du fichier CSS pour le design de la page
 import './Inscription.css';
 
@@ -15,10 +18,7 @@ function Inscription() {
   const [prenom, setPrenom] = useState('');
   const [adresse, setAdresse] = useState('');
   const [ville, setVille] = useState('');
-
-  // Nouveau champ pour le numéro de téléphone
   const [telephone, setTelephone] = useState('');
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -53,7 +53,7 @@ function Inscription() {
           // Méthode HTTP utilisée pour l'inscription
           method: 'POST',
 
-          // Indication que les données envoyées sont au format JSON
+          // Indication que les données sont au format JSON
           headers: {
             'Content-Type': 'application/json',
           },
@@ -64,7 +64,7 @@ function Inscription() {
             prenom,
             adresse,
             ville,
-            telephone, // Nouveau champ téléphone
+            telephone,
             email,
             password,
           }),
@@ -108,240 +108,263 @@ function Inscription() {
 
   return (
 
-    // Conteneur principal de la page
-    <div className="inscription-container">
+    // Conteneur principal de toute la page
+    <div className="inscription-page">
 
-      {/* Organisation de la page en deux colonnes */}
-      <div className="inscription-layout">
+      {/* HEADER */}
+      <header className="inscription-header">
 
-        {/* =====================================
-             PARTIE GAUCHE : PRÉSENTATION
-        ====================================== */}
+        {/* Logo de la plateforme */}
+        <img
+          src="/Logo.jpg"
+          alt="Logo Pizza Pete's"
+          className="inscription-logo"
+        />
 
-        <section
-          className="inscription-visual"
+        {/* Lien vers la page d'accueil */}
+        <Link to="/" className="inscription-home-link">
+          Accueil
+        </Link>
 
-          // Application de l'image comme arrière-plan
-          style={{
-            backgroundImage: `
-              linear-gradient(
-                rgba(100, 0, 0, 0.35),
-                rgba(100, 0, 0, 0.35)
-              ),
-              url(${pizzaImage})
-            `,
-          }}
-        >
+      </header>
 
-          {/* Texte de présentation de la pizzeria */}
-          <div className="visual-content">
+      {/* CONTENU PRINCIPAL */}
+      <main className="inscription-container">
 
-            <h1>Pizza Pete's</h1>
+        {/* Organisation de la page en deux colonnes */}
+        <div className="inscription-layout">
 
-            {/* Ligne décorative */}
-            <div className="visual-line"></div>
+          {/* PARTIE GAUCHE : PRÉSENTATION */}
+          <section
+            className="inscription-visual"
+            style={{
+              backgroundImage: `
+                linear-gradient(
+                  rgba(100, 0, 0, 0.35),
+                  rgba(100, 0, 0, 0.35)
+                ),
+                url(${pizzaImage})
+              `,
+            }}
+          >
 
-            <h2>Le goût du bonheur !</h2>
+            {/* Texte de présentation de la pizzeria */}
+            <div className="visual-content">
 
-            <p>
-              Des pizzas délicieuses,
-              <br />
-              préparées avec passion.
-            </p>
+              <h1>Pizza Pete's</h1>
 
-          </div>
+              {/* Ligne décorative */}
+              <div className="visual-line"></div>
 
-        </section>
+              <h2>Le goût du bonheur !</h2>
 
-        {/* =====================================
-             PARTIE DROITE : FORMULAIRE
-        ====================================== */}
-
-        <section className="inscription-card">
-
-          {/* Titre et description du formulaire */}
-          <div className="form-header">
-
-            <h2>Créer un compte</h2>
-
-            <p>
-              Rejoignez-nous et profitez de nos délicieuses pizzas !
-            </p>
-
-            <div className="form-line"></div>
-
-          </div>
-
-          {/* Formulaire d'inscription */}
-          <form onSubmit={handleSubmit}>
-
-            {/* Champ Nom */}
-            <div className="form-group">
-
-              <label htmlFor="nom">Nom</label>
-
-              <input
-                id="nom"
-                type="text"
-                value={nom}
-                onChange={(e) => setNom(e.target.value)}
-                placeholder="Entrez votre nom"
-                required
-              />
-
-            </div>
-
-            {/* Champ Prénom */}
-            <div className="form-group">
-
-              <label htmlFor="prenom">Prénom</label>
-
-              <input
-                id="prenom"
-                type="text"
-                value={prenom}
-                onChange={(e) => setPrenom(e.target.value)}
-                placeholder="Entrez votre prénom"
-                required
-              />
-
-            </div>
-
-            {/* Champ Adresse */}
-            <div className="form-group">
-
-              <label htmlFor="adresse">Adresse</label>
-
-              <input
-                id="adresse"
-                type="text"
-                value={adresse}
-                onChange={(e) => setAdresse(e.target.value)}
-                placeholder="Entrez votre adresse"
-              />
-
-            </div>
-
-            {/* Champ Ville avec suggestions et saisie libre */}
-            <div className="form-group">
-
-              <label htmlFor="ville">Ville</label>
-
-              <input
-                id="ville"
-                type="text"
-                list="villes"
-                value={ville}
-                onChange={(e) => setVille(e.target.value)}
-                placeholder="Choisissez ou écrivez votre ville"
-                required
-              />
-
-              {/* Liste des villes proposées */}
-              <datalist id="villes">
-                <option value="Tunis" />
-                <option value="Ariana" />
-                <option value="Bizerte" />
-                <option value="Sfax" />
-                <option value="Sousse" />
-                <option value="Nabeul" />
-                <option value="Monastir" />
-              </datalist>
-
-            </div>
-
-            {/* Nouveau champ Téléphone (facultatif) */}
-            <div className="form-group">
-
-              <label htmlFor="telephone">Téléphone</label>
-
-              <input
-                id="telephone"
-                type="tel"
-                value={telephone}
-                onChange={(e) => setTelephone(e.target.value)}
-                placeholder="Exemple : +216 12 345 678"
-                autoComplete="tel"
-              />
-
-            </div>
-
-            {/* Champ Adresse e-mail */}
-            <div className="form-group">
-
-              <label htmlFor="email">Adresse e-mail</label>
-
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="exemple@email.com"
-                required
-              />
-
-            </div>
-
-            {/* Champ Mot de passe */}
-            <div className="form-group">
-
-              <label htmlFor="password">Mot de passe</label>
-
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Entrez votre mot de passe"
-                required
-              />
-
-            </div>
-
-            {/* Champ Confirmation du mot de passe */}
-            <div className="form-group">
-
-              <label htmlFor="confirmation">
-                Confirmer le mot de passe
-              </label>
-
-              <input
-                id="confirmation"
-                type="password"
-                value={confirmation}
-                onChange={(e) => setConfirmation(e.target.value)}
-                placeholder="Confirmez votre mot de passe"
-                required
-              />
-
-            </div>
-
-            {/* Bouton de création du compte */}
-            <button
-              type="submit"
-              className="inscription-button"
-            >
-              Créer mon compte
-            </button>
-
-            {/* Affichage des messages de succès ou d'erreur */}
-            {message && (
-              <p className={`form-message ${messageType}`}>
-                {message}
+              <p>
+                Des pizzas délicieuses,
+                <br />
+                préparées avec passion.
               </p>
-            )}
 
-          </form>
+            </div>
 
-          {/* Lien vers la page de connexion */}
-          <p className="login-link">
-            Déjà un compte ?
-            <a href="#"> Se connecter</a>
-          </p>
+          </section>
 
-        </section>
+          {/* PARTIE DROITE : FORMULAIRE */}
+          <section className="inscription-card">
 
-      </div>
+            {/* Titre et description du formulaire */}
+            <div className="form-header">
+
+              <h2>Créer un compte</h2>
+
+              <p>
+                Rejoignez-nous et profitez de nos délicieuses pizzas !
+              </p>
+
+              <div className="form-line"></div>
+
+            </div>
+
+            {/* Formulaire d'inscription */}
+            <form onSubmit={handleSubmit}>
+
+              {/* Champ Nom */}
+              <div className="form-group">
+
+                <label htmlFor="nom">Nom</label>
+
+                <input
+                  id="nom"
+                  type="text"
+                  value={nom}
+                  onChange={(e) => setNom(e.target.value)}
+                  placeholder="Entrez votre nom"
+                  required
+                />
+
+              </div>
+
+              {/* Champ Prénom */}
+              <div className="form-group">
+
+                <label htmlFor="prenom">Prénom</label>
+
+                <input
+                  id="prenom"
+                  type="text"
+                  value={prenom}
+                  onChange={(e) => setPrenom(e.target.value)}
+                  placeholder="Entrez votre prénom"
+                  required
+                />
+
+              </div>
+
+              {/* Champ Adresse */}
+              <div className="form-group">
+
+                <label htmlFor="adresse">Adresse</label>
+
+                <input
+                  id="adresse"
+                  type="text"
+                  value={adresse}
+                  onChange={(e) => setAdresse(e.target.value)}
+                  placeholder="Entrez votre adresse"
+                />
+
+              </div>
+
+              {/* Champ Ville avec suggestions et saisie libre */}
+              <div className="form-group">
+
+                <label htmlFor="ville">Ville</label>
+
+                <input
+                  id="ville"
+                  type="text"
+                  list="villes"
+                  value={ville}
+                  onChange={(e) => setVille(e.target.value)}
+                  placeholder="Choisissez ou écrivez votre ville"
+                  required
+                />
+
+                {/* Liste des villes proposées */}
+                <datalist id="villes">
+                  <option value="Tunis" />
+                  <option value="Ariana" />
+                  <option value="Bizerte" />
+                  <option value="Sfax" />
+                  <option value="Sousse" />
+                  <option value="Nabeul" />
+                  <option value="Monastir" />
+                </datalist>
+
+              </div>
+
+              {/* Champ Téléphone */}
+              <div className="form-group">
+
+                <label htmlFor="telephone">Téléphone</label>
+
+                <input
+                  id="telephone"
+                  type="tel"
+                  value={telephone}
+                  onChange={(e) => setTelephone(e.target.value)}
+                  placeholder="Exemple : +216 12 345 678"
+                  autoComplete="tel"
+                />
+
+              </div>
+
+              {/* Champ Adresse e-mail */}
+              <div className="form-group">
+
+                <label htmlFor="email">Adresse e-mail</label>
+
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="exemple@email.com"
+                  required
+                />
+
+              </div>
+
+              {/* Champ Mot de passe */}
+              <div className="form-group">
+
+                <label htmlFor="password">Mot de passe</label>
+
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Entrez votre mot de passe"
+                  required
+                />
+
+              </div>
+
+              {/* Champ Confirmation du mot de passe */}
+              <div className="form-group">
+
+                <label htmlFor="confirmation">
+                  Confirmer le mot de passe
+                </label>
+
+                <input
+                  id="confirmation"
+                  type="password"
+                  value={confirmation}
+                  onChange={(e) => setConfirmation(e.target.value)}
+                  placeholder="Confirmez votre mot de passe"
+                  required
+                />
+
+              </div>
+
+              {/* Bouton de création du compte */}
+              <button
+                type="submit"
+                className="inscription-button"
+              >
+                Créer mon compte
+              </button>
+
+              {/* Affichage des messages de succès ou d'erreur */}
+              {message && (
+                <p className={`form-message ${messageType}`}>
+                  {message}
+                </p>
+              )}
+
+            </form>
+
+            {/* Lien vers la page de connexion */}
+            <p className="login-link">
+              Déjà un compte ?
+              <Link to="/login"> Se connecter</Link>
+            </p>
+
+          </section>
+
+        </div>
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="inscription-footer">
+
+        <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
+
+        <p>Contact : pizzapetes@gmail.com</p>
+
+      </footer>
 
     </div>
   );

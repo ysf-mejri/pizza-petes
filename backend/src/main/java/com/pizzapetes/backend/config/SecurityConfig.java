@@ -62,21 +62,16 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
 
-                        // Requêtes CORS
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // Inscription et connexion accessibles sans authentification
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
-                        // Profil réservé aux clients
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
-                        // Routes administrateur
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
-                        // Autres routes : utilisateur connecté obligatoire
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
