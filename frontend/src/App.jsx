@@ -1,11 +1,7 @@
-import Login from "./Pages/Login";
+import Login from './Pages/GestionUtilisateurs'
 
 function App() {
-  return (
-    <div>
-      <Login />
-    </div>
-  );
+  return <Login />
 }
 
-export default App;
+export default App
