@@ -1,9 +1,7 @@
+import CataloguePage from "./pages/CataloguePage";
+
 function App() {
-  return (
-    <div className="container">
-      <h1>Pizza Pete's</h1>
-    </div>
-  )
+  return <CataloguePage />;
 }
 
-export default App
+export default App;
