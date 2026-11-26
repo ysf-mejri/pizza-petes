@@ -1,0 +1,53 @@
+
+.home-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fff8f0;
+  font-family: "Poppins", sans-serif;
+}
+
+.home-content {
+  text-align: center;
+  padding: 40px;
+}
+
+.home-content h1 {
+  color: #d62828;
+  margin-bottom: 15px;
+}
+
+.home-content p {
+  color: #2b2b2b;
+  margin-bottom: 30px;
+}
+
+.home-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.home-button {
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.register-button {
+  background-color: #d62828;
+  color: white;
+}
+
+.login-button {
+  background-color: #f4a300;
+  color: #2b2b2b;
+}
+
+.home-button:hover {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}

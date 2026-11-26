@@ -17,13 +17,18 @@ public class UtilisateurService {
     // Outil de hachage des mots de passe
     private final PasswordEncoder passwordEncoder;
 
+    // Service de génération des tokens JWT
+    private final JwtService jwtService;
+
     // Constructeur avec injection des dépendances
     public UtilisateurService(
             UtilisateurRepository utilisateurRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
 
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     // ==========================================
@@ -46,7 +51,7 @@ public class UtilisateurService {
                 || password == null || password.isBlank()) {
 
             throw new IllegalArgumentException(
-                "Le nom, le prénom, l'email et le mot de passe sont obligatoires."
+                    "Le nom, le prénom, l'email et le mot de passe sont obligatoires."
             );
         }
 
@@ -85,7 +90,7 @@ public class UtilisateurService {
         // Vérification de l'existence de l'email
         if (utilisateurRepository.existsByEmail(email)) {
             throw new IllegalArgumentException(
-                "Cet email est déjà utilisé."
+                    "Cet email est déjà utilisé."
             );
         }
 
@@ -102,7 +107,7 @@ public class UtilisateurService {
 
         // Hachage du mot de passe
         utilisateur.setPassword(
-            passwordEncoder.encode(password)
+                passwordEncoder.encode(password)
         );
 
         // Attribution du rôle CLIENT
@@ -115,4 +120,49 @@ public class UtilisateurService {
         return utilisateurRepository.save(utilisateur);
     }
 
+    // ==========================================
+    // AUTHENTIFICATION
+    // ==========================================
+
+    public Utilisateur authentifier(String email, String password) {
+
+        if (email == null || email.isBlank()
+                || password == null || password.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "L'email et le mot de passe sont obligatoires."
+            );
+        }
+
+        Utilisateur utilisateur = utilisateurRepository
+                .findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Email ou mot de passe incorrect."
+                ));
+
+        if (!utilisateur.isActif()) {
+            throw new IllegalArgumentException(
+                    "Ce compte est désactivé."
+            );
+        }
+
+        if (!passwordEncoder.matches(
+                password, utilisateur.getPassword())) {
+
+            throw new IllegalArgumentException(
+                    "Email ou mot de passe incorrect."
+            );
+        }
+
+        return utilisateur;
+    }
+
+    // ==========================================
+    // GENERATION DU TOKEN JWT (US-02)
+    // ==========================================
+
+    public String login(String email, String password) {
+        Utilisateur utilisateur = authentifier(email, password);
+        return jwtService.generateToken(utilisateur.getEmail());
+    }
 }

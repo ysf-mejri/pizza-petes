@@ -1,9 +1,20 @@
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import Home from "./Pages/Home";
+import Login from "./Pages/Login";
+import Inscription from "./Pages/Inscription";
+
 function App() {
   return (
-    <div className="container">
-      <h1>Pizza Pete's</h1>
-    </div>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Inscription />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
