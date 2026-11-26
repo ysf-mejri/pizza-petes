@@ -57,8 +57,17 @@ function Login() {
 
       // Save the JWT token for authenticated requests
       localStorage.setItem("token", data.token);
+      localStorage.setItem("role", data.role);
 
-      alert("Login successful!");
+      alert(`Login successful! You are logged in as ${data.role}.`);
+
+      if (data.role === "ADMIN") {
+        window.location.href = "/";
+      } else if (data.role === "CLIENT") {
+        window.location.href = "/";
+      } else {
+        setServerError("Unknown user role.");
+      }
 
     } catch (error) {
       setServerError("Unable to connect to the server. Please try again.");

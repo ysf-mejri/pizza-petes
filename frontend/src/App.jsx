@@ -1,11 +1,9 @@
+import Login from "./Pages/Login";
 
-import Inscription from './Pages/Inscription';
-import Profil from './Pages/Profil';
 function App() {
   return (
     <div>
-      <Inscription/>
-      <Profil/>
+      <Login />
     </div>
   );
 }
