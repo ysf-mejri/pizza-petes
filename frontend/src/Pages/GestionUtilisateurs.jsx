@@ -47,22 +47,26 @@ function GestionUtilisateurs() {
   }, []);
 
   const utilisateursFiltres = utilisateurs.filter((user) => {
-  const terme = recherche.trim().toLowerCase();
+    const terme = recherche.trim().toLowerCase();
+    const nom = (user.nom || "").toLowerCase();
+    const prenom = (user.prenom || "").toLowerCase();
+    const email = (user.email || "").toLowerCase();
 
-  const nom = (user.nom || "").toLowerCase();
-  const prenom = (user.prenom || "").toLowerCase();
-  const email = (user.email || "").toLowerCase();
+    return (
+      nom.includes(terme) ||
+      prenom.includes(terme) ||
+      email.includes(terme) ||
+      `${prenom} ${nom}`.includes(terme)
+    );
+  });
 
-  return (
-    nom.includes(terme) ||
-    prenom.includes(terme) ||
-    email.includes(terme) ||
-    `${prenom} ${nom}`.includes(terme)
-  );
-});
   return (
     <div className="users-container">
       <div className="users-page-header">
+        <button className="back-button" onClick={() => window.history.back()}>
+          ← Retour
+        </button>
+
         <h1 className="users-title">Gestion des utilisateurs</h1>
         <div className="users-title-line"></div>
         <p>Consultez et gérez les utilisateurs de Pizza Pete's.</p>
@@ -98,6 +102,7 @@ function GestionUtilisateurs() {
                   <th>Email</th>
                   <th>Rôle</th>
                   <th>Statut</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
 
@@ -109,9 +114,7 @@ function GestionUtilisateurs() {
                       <td>{user.prenom}</td>
                       <td>{user.email}</td>
                       <td>
-                        <span className="role-badge">
-                          {user.role}
-                        </span>
+                        <span className="role-badge">{user.role}</span>
                       </td>
                       <td>
                         <span
@@ -122,11 +125,27 @@ function GestionUtilisateurs() {
                           {user.actif ? "Actif" : "Inactif"}
                         </span>
                       </td>
+                      <td className="users-actions">
+                        <button className="edit-button" type="button">
+                          Modifier
+                        </button>
+
+                        <button
+                          className="toggle-button"
+                          type="button"
+                        >
+                          {user.actif ? "Désactiver" : "Activer"}
+                        </button>
+
+                        <button className="delete-button" type="button">
+                          Supprimer
+                        </button>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" style={{ textAlign: "center" }}>
+                    <td colSpan="6" style={{ textAlign: "center" }}>
                       Aucun utilisateur trouvé.
                     </td>
                   </tr>

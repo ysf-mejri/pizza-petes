@@ -1,12 +1,12 @@
 
+/* Page */
+
 .users-container {
   min-height: 100vh;
   padding: 35px;
   background-color: var(--color-bg);
-  font-family: "Poppins", sans-serif;
+  font-family: var(--font-main);
 }
-
-/* Page title */
 
 .users-page-header {
   margin-bottom: 28px;
@@ -30,7 +30,27 @@
 .users-page-header p {
   color: var(--color-muted);
   font-size: 14px;
-  margin: 0;
+}
+
+/* Back button */
+
+.back-button {
+  margin-bottom: 20px;
+  padding: 9px 16px;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.back-button:hover {
+  background-color: var(--color-primary);
+  color: white;
 }
 
 /* Main card */
@@ -55,16 +75,15 @@
 .users-header h2 {
   color: var(--color-text);
   font-size: 20px;
-  margin: 0 0 6px;
+  margin-bottom: 6px;
 }
 
 .users-header p {
   color: var(--color-muted);
   font-size: 13px;
-  margin: 0;
 }
 
-/* Search input */
+/* Search */
 
 .users-search {
   width: 280px;
@@ -91,7 +110,9 @@
 
 .users-table {
   width: 100%;
+  min-width: 100%;
   border-collapse: collapse;
+  table-layout: auto;
 }
 
 .users-table th,
@@ -159,6 +180,62 @@
   color: var(--color-danger);
 }
 
+/* Action buttons */
+
+.users-table th:last-child,
+.users-table td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.users-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  min-width: unset;
+}
+
+.users-actions button {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+  white-space: nowrap;
+}
+
+.edit-button {
+  background-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.edit-button:hover {
+  background-color: #e09500;
+}
+
+.toggle-button {
+  background-color: var(--color-success);
+  color: white;
+}
+
+.toggle-button:hover {
+  opacity: 0.85;
+}
+
+.delete-button {
+  background-color: var(--color-danger);
+  color: white;
+}
+
+.delete-button:hover {
+  background-color: var(--color-primary-dark);
+}
+
 /* Responsive */
 
 @media (max-width: 700px) {
@@ -181,6 +258,6 @@
   }
 
   .users-table {
-    min-width: 650px;
+    min-width: 950px;
   }
 }
