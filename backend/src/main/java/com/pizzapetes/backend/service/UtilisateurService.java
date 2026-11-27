@@ -8,6 +8,8 @@ import com.pizzapetes.backend.repository.UtilisateurRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class UtilisateurService {
 
@@ -227,5 +229,47 @@ public class UtilisateurService {
         Utilisateur utilisateur = authentifier(email, password);
 
         return jwtService.generateToken(utilisateur.getEmail());
+    }
+
+    // ==========================================
+    // RECUPERATION DE TOUS LES UTILISATEURS
+    // ==========================================
+
+    public List<Utilisateur> recupererTousLesUtilisateurs() {
+        return utilisateurRepository.findAll();
+    }
+
+    // ==========================================
+    // SUPPRESSION D'UN UTILISATEUR (US-18)
+    // ==========================================
+
+    public void supprimerUtilisateur(Long id) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+
+        utilisateurRepository.delete(utilisateur);
+    }
+
+    // ==========================================
+    // ACTIVATION / DESACTIVATION (US-17)
+    // ==========================================
+
+    public Utilisateur changerStatut(Long id, boolean actif) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+
+        utilisateur.setActif(actif);
+
+        return utilisateurRepository.save(utilisateur);
     }
 }

@@ -12,6 +12,7 @@ import Inscription from './Pages/Inscription';
 import Profil from './Pages/Profil';
 import Admin from './Pages/Admin';
 import Client from './Pages/Client';
+import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 
 function App() {
   return (
@@ -33,6 +34,10 @@ function App() {
 
         {/* Espace administrateur */}
         <Route path="/admin" element={<Admin />} />
+        <Route
+          path="/admin/clients"
+          element={<GestionUtilisateurs />}
+        />
 
         {/* Espace client */}
         <Route path="/client" element={<Client />} />
