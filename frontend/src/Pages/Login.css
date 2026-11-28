@@ -1,0 +1,249 @@
+
+/* =========================================
+   1. PAGE PRINCIPALE
+========================================= */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+  font-family: var(--font-main);
+}
+
+/* =========================================
+   2. HEADER
+========================================= */
+
+.login-header {
+  height: 80px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 6%;
+  box-sizing: border-box;
+  background-color: #fff8f0;
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.login-logo {
+  width: 145px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.login-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--color-primary);
+  font-weight: bold;
+  padding: 8px 18px;
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.login-home-link:hover {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+/* =========================================
+   3. CONTENEUR PRINCIPAL
+========================================= */
+
+.login-container {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  box-sizing: border-box;
+}
+
+/* =========================================
+   4. ORGANISATION EN DEUX COLONNES
+========================================= */
+
+.login-layout {
+  width: 100%;
+  max-width: 1100px;
+  min-height: 600px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--color-surface);
+}
+
+/* =========================================
+   5. PARTIE GAUCHE : IMAGE
+========================================= */
+
+.login-visual {
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  color: white;
+  text-align: center;
+}
+
+.visual-content h1 {
+  font-size: 2.5rem;
+  margin-bottom: var(--space-3);
+}
+
+.visual-line {
+  width: 70px;
+  height: 4px;
+  background: var(--color-accent);
+  margin: var(--space-3) auto;
+  border-radius: 4px;
+}
+
+.visual-content h2 {
+  margin-bottom: var(--space-3);
+}
+
+.visual-content p {
+  line-height: 1.7;
+}
+
+/* =========================================
+   6. FORMULAIRE DE CONNEXION
+========================================= */
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-5);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.login-heading {
+  margin-bottom: var(--space-4);
+}
+
+.login-heading h1 {
+  color: var(--color-primary);
+  font-size: 2rem;
+  margin-bottom: var(--space-3);
+}
+
+.login-heading h2 {
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.login-heading p {
+  color: var(--color-muted);
+}
+
+/* =========================================
+   7. MOT DE PASSE
+========================================= */
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper input {
+  padding-right: 65px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* =========================================
+   8. BOUTON CONNEXION
+========================================= */
+
+.login-submit {
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
+/* =========================================
+   9. LIEN INSCRIPTION
+========================================= */
+
+.register-link {
+  text-align: center;
+  margin-top: var(--space-4);
+  color: var(--color-muted);
+}
+
+.register-link a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* =========================================
+   10. FOOTER
+========================================= */
+
+.home-footer {
+  background-color: var(--color-primary);
+  color: white;
+  text-align: center;
+  padding: 15px;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.home-footer p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+/* =========================================
+   11. RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .login-header {
+    height: 70px;
+    padding: 0 15px;
+  }
+
+  .login-logo {
+    width: 100px;
+    height: 55px;
+  }
+
+  .login-home-link {
+    padding: 7px 12px;
+  }
+
+  .login-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .login-visual {
+    min-height: 250px;
+  }
+
+  .login-card {
+    padding: var(--space-4);
+  }
+}
