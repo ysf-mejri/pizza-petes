@@ -59,4 +59,31 @@ public class CommandeService {
                 c.getTotal(),
                 lignes);
     }
+
+    // NOUVEAU : ST-21.2 et ST-21.3
+    // @Transactional sans readOnly : il remplace celui de la classe, sinon rien n'est enregistré
+    @Transactional
+    public CommandeResponse annuler(Long id) {
+        Commande c = commandeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Commande n° " + id + " introuvable."));
+
+        if (!RegleAnnulation.estAnnulable(c.getStatut())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Impossible d'annuler une commande « "
+                            + RegleAnnulation.libelle(c.getStatut()) + " ».");
+        }
+
+        c.setStatut(StatutCommande.ANNULEE);
+        Commande enregistree = commandeRepository.save(c);
+
+        return new CommandeResponse(
+                enregistree.getIdCommande(),
+                enregistree.getUtilisateur().getPrenom() + " " + enregistree.getUtilisateur().getNom(),
+                enregistree.getUtilisateur().getEmail(),
+                enregistree.getDateCommande(),
+                enregistree.getMethode().name(),
+                enregistree.getStatut().name(),
+                enregistree.getTotal());
+    }
 }

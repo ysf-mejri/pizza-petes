@@ -29,4 +29,10 @@ public class CommandeController {
     public ResponseEntity<CommandeDetailResponse> detail(@PathVariable Long id) {
         return ResponseEntity.ok(commandeService.getDetail(id));
     }
+
+    // NOUVEAU : ST-21.2
+    @PatchMapping("/{id}/annuler")
+    public ResponseEntity<CommandeResponse> annuler(@PathVariable Long id) {
+        return ResponseEntity.ok(commandeService.annuler(id));
+    }
 }
