@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend.controller;
 
 import com.pizzapetes.backend.entity.Utilisateur;
@@ -12,9 +11,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = {
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "http://localhost:5175"
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175"
 })
 public class ProfilController {
 
@@ -24,69 +23,64 @@ public class ProfilController {
         this.utilisateurService = utilisateurService;
     }
 
-    // Récupération du profil de l'utilisateur connecté
+    // CONSULTER LE PROFIL
+    // GET /api/auth/profil
     @GetMapping("/profil")
     public ResponseEntity<?> recupererProfil(Principal principal) {
 
         try {
-            String email = principal.getName();
-
             Utilisateur utilisateur =
-                    utilisateurService.recupererProfil(email);
+                    utilisateurService.recupererProfil(principal.getName());
 
-            ProfilResponse profil = new ProfilResponse(
-                utilisateur.getNom(),
-                utilisateur.getPrenom(),
-                utilisateur.getEmail(),
-                utilisateur.getTelephone(),
-                utilisateur.getAdresse(),
-                utilisateur.getVille(),
-                utilisateur.getRole().name()
-            );
-
-            return ResponseEntity.ok(profil);
+            return ResponseEntity.ok(new ProfilResponse(
+                    utilisateur.getNom(),
+                    utilisateur.getPrenom(),
+                    utilisateur.getEmail(),
+                    utilisateur.getTelephone(),
+                    utilisateur.getAdresse(),
+                    utilisateur.getVille(),
+                    utilisateur.getRole().name()
+            ));
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.notFound().build();
         }
     }
 
-    // Modification du profil de l'utilisateur connecté
+    // MODIFIER LE PROFIL
+    // PUT /api/auth/profil
     @PutMapping("/profil")
     public ResponseEntity<?> modifierProfil(
             @RequestBody ModificationProfilRequest request,
             Principal principal) {
 
         try {
-            String email = principal.getName();
+            Utilisateur utilisateur =
+                    utilisateurService.modifierProfil(
+                            principal.getName(),
+                            request.getNom(),
+                            request.getPrenom(),
+                            request.getTelephone(),
+                            request.getAdresse(),
+                            request.getVille()
+                    );
 
-            Utilisateur utilisateur = utilisateurService.modifierProfil(
-                email,
-                request.getNom(),
-                request.getPrenom(),
-                request.getTelephone(),
-                request.getAdresse(),
-                request.getVille()
-            );
-
-            ProfilResponse profil = new ProfilResponse(
-                utilisateur.getNom(),
-                utilisateur.getPrenom(),
-                utilisateur.getEmail(),
-                utilisateur.getTelephone(),
-                utilisateur.getAdresse(),
-                utilisateur.getVille(),
-                utilisateur.getRole().name()
-            );
-
-            return ResponseEntity.ok(profil);
+            return ResponseEntity.ok(new ProfilResponse(
+                    utilisateur.getNom(),
+                    utilisateur.getPrenom(),
+                    utilisateur.getEmail(),
+                    utilisateur.getTelephone(),
+                    utilisateur.getAdresse(),
+                    utilisateur.getVille(),
+                    utilisateur.getRole().name()
+            ));
 
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    // Données reçues pour la modification
+    // DONNEES RECUES POUR LA MODIFICATION
     public static class ModificationProfilRequest {
 
         private String nom;
@@ -111,7 +105,7 @@ public class ProfilController {
         public void setVille(String ville) { this.ville = ville; }
     }
 
-    // Réponse envoyée au frontend
+    // REPONSE ENVOYEE AU FRONTEND
     public static class ProfilResponse {
 
         private String nom;

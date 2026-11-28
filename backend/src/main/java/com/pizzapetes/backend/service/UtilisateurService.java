@@ -1,13 +1,9 @@
-
 package com.pizzapetes.backend.service;
-
 import com.pizzapetes.backend.entity.Role;
 import com.pizzapetes.backend.entity.Utilisateur;
 import com.pizzapetes.backend.repository.UtilisateurRepository;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
 @Service

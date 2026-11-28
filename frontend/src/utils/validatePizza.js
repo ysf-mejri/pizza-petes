@@ -1,4 +1,4 @@
-export function validatePizza({ nom, description, prix, ingredients }) {
+export function validatePizza({ nom, description, prix }) {
   const erreurs = {};
 
   const nomNet = (nom || "").trim();
@@ -13,14 +13,6 @@ export function validatePizza({ nom, description, prix, ingredients }) {
   const p = Number(prix);
   if (prix === "" || isNaN(p) || p <= 0) {
     erreurs.prix = "Le prix doit être un nombre supérieur à 0.";
-  }
-
-  const liste = (ingredients || "")
-    .split(",")
-    .map((i) => i.trim())
-    .filter(Boolean);
-  if (liste.length === 0) {
-    erreurs.ingredients = "Ajoutez au moins un ingrédient.";
   }
 
   return erreurs; // objet vide = formulaire valide
