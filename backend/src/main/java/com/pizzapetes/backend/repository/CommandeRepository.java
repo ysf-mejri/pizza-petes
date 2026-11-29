@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.repository;
 
 import com.pizzapetes.backend.entity.Commande;
@@ -11,14 +12,19 @@ import java.util.List;
 public interface CommandeRepository extends JpaRepository<Commande, Long> {
 
     @Query("""
-        SELECT c FROM Commande c JOIN c.utilisateur u
+        SELECT c FROM Commande c
+        JOIN c.utilisateur u
         WHERE (:statut IS NULL OR c.statut = :statut)
-          AND (:search IS NULL
-               OR LOWER(u.nom) LIKE LOWER(CONCAT('%', :search, '%'))
-               OR LOWER(u.prenom) LIKE LOWER(CONCAT('%', :search, '%'))
-               OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%')))
+          AND (
+              CAST(:search AS string) IS NULL
+              OR LOWER(u.nom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+              OR LOWER(u.prenom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+              OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+          )
         ORDER BY c.dateCommande DESC
         """)
-    List<Commande> rechercher(@Param("statut") StatutCommande statut,
-                              @Param("search") String search);
+    List<Commande> rechercher(
+            @Param("statut") StatutCommande statut,
+            @Param("search") String search
+    );
 }

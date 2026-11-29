@@ -92,6 +92,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 // Récupérer le rôle CLIENT ou ADMIN
                 String role = utilisateur.getRole().name();
 
+                System.out.println("EMAIL CONNECTE : " + email);
+                System.out.println("ROLE RECUPERE : " + role);
+                
                 SimpleGrantedAuthority authority =
                         new SimpleGrantedAuthority("ROLE_" + role);
 
