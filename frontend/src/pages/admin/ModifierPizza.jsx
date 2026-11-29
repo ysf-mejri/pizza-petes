@@ -1,126 +1,173 @@
-import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { apiFetch } from "../../utils/api.js";
 import { validatePizza } from "../../utils/validatePizza";
-
-// Données fictives : à remplacer par l'API de Nasralah (ST-24.2)
-const PIZZAS_MOCK = {
-  1: { id: 1, nom: "Margherita", description: "Pizza classique", prix: 12.5, ingredients: ["tomate", "mozzarella"] },
-  2: { id: 2, nom: "Reine", description: "Jambon et champignons", prix: 14, ingredients: ["tomate", "mozzarella", "jambon", "champignons"] },
-};
-
-// Transforme une pizza en valeurs de formulaire (tout en texte)
-const versFormulaire = (p) => ({
-  nom: p.nom,
-  description: p.description || "",
-  prix: String(p.prix),
-  ingredients: p.ingredients.join(", "),
-});
 
 export default function ModifierPizza() {
   const { id } = useParams();
-  const pizzaInitiale = PIZZAS_MOCK[id];
+  const navigate = useNavigate();
 
-  const [form, setForm] = useState(pizzaInitiale ? versFormulaire(pizzaInitiale) : null);
+  const [form, setForm] = useState({
+    nom: "",
+    description: "",
+    prix: "",
+  });
+
   const [erreurs, setErreurs] = useState({});
-  const [pizzaModifiee, setPizzaModifiee] = useState(null);
+  const [chargement, setChargement] = useState(true);
+  const [message, setMessage] = useState("");
+  const [erreurApi, setErreurApi] = useState("");
 
-  if (!pizzaInitiale) {
+  useEffect(() => {
+    const chargerPizza = async () => {
+      try {
+        const reponse = await apiFetch(`/api/admin/pizzas/${id}`);
+
+        if (!reponse.ok) {
+          setErreurApi(reponse.data.message || "Impossible de charger la pizza.");
+          return;
+        }
+
+        const pizza = reponse.data;
+
+        setForm({
+          nom: pizza.nom || "",
+          description: pizza.description || "",
+          prix: String(pizza.prix ?? pizza.prixBase ?? ""),
+        });
+      } catch (error) {
+        setErreurApi("Erreur de connexion au serveur.");
+      } finally {
+        setChargement(false);
+      }
+    };
+
+    chargerPizza();
+  }, [id]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((ancien) => ({ ...ancien, [name]: value }));
+    setErreurs((anciennes) => ({ ...anciennes, [name]: undefined }));
+    setMessage("");
+    setErreurApi("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const resultat = validatePizza(form);
+    setErreurs(resultat);
+
+    if (Object.keys(resultat).length > 0) return;
+
+    try {
+      setErreurApi("");
+      setMessage("");
+
+      const reponse = await apiFetch(`/api/admin/pizzas/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          nom: form.nom.trim(),
+          description: form.description.trim(),
+          prix: Number(form.prix),
+        }),
+      });
+
+      if (!reponse.ok) {
+        setErreurApi(
+          reponse.data.message || "La modification a échoué."
+        );
+        return;
+      }
+
+      setMessage("Pizza modifiée avec succès !");
+    } catch (error) {
+      setErreurApi("Erreur de connexion au serveur.");
+    }
+  };
+
+  if (chargement) {
+    return <div className="container"><p>Chargement de la pizza...</p></div>;
+  }
+
+  if (erreurApi && !form.nom) {
     return (
       <div className="container">
         <div className="card">
-          <h2>Pizza introuvable</h2>
-          <p>Aucune pizza ne porte le numéro {id}.</p>
+          <p className="error-text">{erreurApi}</p>
         </div>
       </div>
     );
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-    setErreurs({ ...erreurs, [name]: undefined });
-    setPizzaModifiee(null); // cache l'ancien message de succès
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const resultat = validatePizza(form);
-    setErreurs(resultat);
-    if (Object.keys(resultat).length > 0) return;
-
-    const pizza = {
-      id: pizzaInitiale.id,
-      nom: form.nom.trim(),
-      description: form.description.trim(),
-      prix: Number(form.prix),
-      ingredients: form.ingredients.split(",").map((i) => i.trim()).filter(Boolean),
-    };
-
-    // Plus tard (avec l'API de Nasralah) : PUT /api/admin/pizzas/:id
-    console.log("Pizza modifiée :", pizza);
-    setPizzaModifiee(pizza);
-  };
-
-  const handleCancel = () => {
-    setForm(versFormulaire(pizzaInitiale));
-    setErreurs({});
-    setPizzaModifiee(null);
-  };
-
   return (
     <div className="container">
       <div className="card">
-        <h2>Modifier la pizza n° {pizzaInitiale.id}</h2>
+        <h2>Modifier la pizza n° {id}</h2>
+
+        {erreurApi && <p className="error-text">{erreurApi}</p>}
+        {message && <p className="success-text">✅ {message}</p>}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label htmlFor="nom">Nom de la pizza *</label>
-            <input id="nom" name="nom" type="text" className="input"
-              value={form.nom} onChange={handleChange} />
+            <input
+              id="nom"
+              name="nom"
+              type="text"
+              className="input"
+              value={form.nom}
+              onChange={handleChange}
+            />
             {erreurs.nom && <p className="error-text">{erreurs.nom}</p>}
           </div>
 
           <div className="form-group">
             <label htmlFor="description">Description</label>
-            <textarea id="description" name="description" rows="3" className="input"
-              value={form.description} onChange={handleChange} />
-            {erreurs.description && <p className="error-text">{erreurs.description}</p>}
+            <textarea
+              id="description"
+              name="description"
+              rows="3"
+              className="input"
+              value={form.description}
+              onChange={handleChange}
+            />
+            {erreurs.description && (
+              <p className="error-text">{erreurs.description}</p>
+            )}
           </div>
 
           <div className="form-group">
             <label htmlFor="prix">Prix (TND) *</label>
-            <input id="prix" name="prix" type="number" step="0.01" className="input"
-              value={form.prix} onChange={handleChange} />
+            <input
+              id="prix"
+              name="prix"
+              type="number"
+              min="0.01"
+              step="0.01"
+              className="input"
+              value={form.prix}
+              onChange={handleChange}
+            />
             {erreurs.prix && <p className="error-text">{erreurs.prix}</p>}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="ingredients">Ingrédients * (séparés par des virgules)</label>
-            <input id="ingredients" name="ingredients" type="text" className="input"
-              value={form.ingredients} onChange={handleChange} />
-            {erreurs.ingredients && <p className="error-text">{erreurs.ingredients}</p>}
-          </div>
-
           <div className="form-actions">
-            <button type="button" className="btn btn-secondary" onClick={handleCancel}>
-              Réinitialiser
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => navigate(-1)}
+            >
+              Retour
             </button>
+
             <button type="submit" className="btn">
-              Enregistrer
+              Enregistrer les modifications
             </button>
           </div>
         </form>
       </div>
-
-      {pizzaModifiee && (
-        <div className="card" style={{ marginTop: "var(--space-4)" }}>
-          <p className="success-text">✅ Pizza modifiée avec succès</p>
-          <h3>{pizzaModifiee.nom}</h3>
-          <p>{pizzaModifiee.description || "Aucune description"}</p>
-          <p><strong>Prix :</strong> {pizzaModifiee.prix.toFixed(2)} TND</p>
-          <p><strong>Ingrédients :</strong> {pizzaModifiee.ingredients.join(", ")}</p>
-        </div>
-      )}
     </div>
   );
 }
