@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import PizzaCard from "../components/PizzaCard";
+import LogoutButton from "../components/LogoutButton";
 import "./CataloguePage.css";
 
 export default function CataloguePage() {
@@ -26,7 +27,10 @@ export default function CataloguePage() {
 
   return (
     <div className="catalogue">
-      <h1>Catalogue des pizzas</h1>
+      <div className="catalogue__top">
+        <h1>Catalogue des pizzas</h1>
+        <LogoutButton />
+      </div>
       {pizzas.length === 0 ? (
         <p>Aucune pizza pour le moment.</p>
       ) : (
