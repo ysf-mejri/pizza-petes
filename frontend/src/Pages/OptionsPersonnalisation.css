@@ -1,53 +1,173 @@
 
+/* ================================
+   PAGE OPTIONS PERSONNALISÉES
+================================ */
+
 .options-page {
   min-height: 100vh;
-  padding: 40px;
-  background: var(--color-bg, #fff8f0);
-  font-family: var(--font-main, "Poppins", sans-serif);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
 }
 
-.options-header {
+/* ================================
+   HEADER
+================================ */
+
+.options-header-bar {
+  height: 80px;
+  flex-shrink: 0;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  background-color: #fff8f0;
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.options-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.options-logo {
+  width: 145px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.options-header-brand h2 {
+  color: var(--color-primary);
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+}
+
+.options-logout {
+  padding: 8px 18px;
+  background: var(--color-primary);
+  color: white;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  font-family: var(--font-main);
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.options-logout:hover {
+  background: var(--color-primary-dark);
+}
+
+/* ================================
+   CONTENU PRINCIPAL
+================================ */
+
+.options-container {
+  width: 100%;
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 35px 6% 50px;
+  box-sizing: border-box;
+  flex: 1;
+}
+
+.options-page-header {
   margin-bottom: 35px;
 }
 
-.options-header h1 {
-  margin: 0 0 10px;
-  color: var(--color-primary, #d62828);
-  font-size: 30px;
-  font-weight: 700;
+/* ================================
+   BOUTON RETOUR
+   
+================================ */
+
+.options-back-button {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 9px 16px;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
 }
 
-.options-header p {
-  margin: 0;
-  color: var(--color-muted, #6b6b6b);
-  font-size: 15px;
+.options-back-button:hover {
+  background-color: var(--color-primary);
+  color: white;
 }
+
+/* ================================
+   TITRE DE LA PAGE
+================================ */
+
+.options-title {
+  color: var(--color-primary);
+  font-size: 30px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.options-title-line {
+  width: 65px;
+  height: 4px;
+  background-color: var(--color-accent);
+  border-radius: 5px;
+  margin-bottom: 12px;
+}
+
+.options-page-header p {
+  color: var(--color-muted);
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ================================
+   GRILLE DES CATÉGORIES
+================================ */
 
 .options-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 25px;
+  align-items: stretch;
 }
 
+/* ================================
+   CARTE CATÉGORIE
+================================ */
+
 .option-category-card {
-  overflow: hidden;
-  background: var(--color-surface, #ffffff);
-  border: 1px solid var(--color-border, #e5ddd3);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  box-shadow: var(--shadow, 0 2px 8px rgba(0, 0, 0, 0.08));
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .option-category-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+  transform: translateY(-5px);
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.12);
 }
 
+/* IMAGE */
+
 .option-card-image-container {
-  position: relative;
   width: 100%;
-  height: 190px;
+  height: 210px;
+  position: relative;
   overflow: hidden;
+  background-color: var(--color-bg);
 }
 
 .option-category-image {
@@ -64,51 +184,84 @@
 
 .option-card-number {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 6px 11px;
-  color: #ffffff;
-  background: var(--color-primary, #d62828);
+  right: 12px;
+  bottom: 12px;
+  background-color: var(--color-primary);
+  color: white;
+  padding: 6px 12px;
   border-radius: 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
+
+/* CONTENU DE LA CARTE */
 
 .option-card-content {
   padding: 22px;
 }
 
 .option-card-content h2 {
-  margin: 0 0 10px;
-  color: var(--color-text, #2b2b2b);
-  font-size: 21px;
+  color: var(--color-primary);
+  font-size: 22px;
+  margin: 0 0 12px;
+  font-weight: 700;
 }
 
 .option-card-content p {
-  min-height: 45px;
-  margin: 0 0 22px;
-  color: var(--color-muted, #6b6b6b);
+  color: var(--color-muted);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.7;
+  min-height: 48px;
+  margin: 0 0 20px;
 }
+
+/* BOUTON DE LA CARTE */
 
 .option-card-button {
   width: 100%;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 8px;
-  background: var(--color-primary, #d62828);
+  padding: 12px 15px;
+  background-color: var(--color-primary);
   color: white;
+  border: none;
+  border-radius: var(--radius);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .option-card-button:hover {
-  background: var(--color-primary-dark, #a61e1e);
+  background-color: var(--color-primary-dark);
 }
+
+.option-card-button span {
+  margin-left: 5px;
+}
+
+/* ================================
+   FOOTER
+================================ */
+
+.options-footer {
+  width: 100%;
+  background-color: var(--color-primary);
+  color: white;
+  text-align: center;
+  padding: 15px;
+  margin-top: auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.options-footer p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
 
 @media (max-width: 900px) {
   .options-grid {
@@ -116,16 +269,89 @@
   }
 }
 
-@media (max-width: 600px) {
-  .options-page {
-    padding: 22px 16px;
+@media (max-width: 700px) {
+  .options-header-bar {
+    height: 70px;
+    padding: 0 15px;
   }
 
-  .options-header h1 {
+  .options-header-brand {
+    gap: 10px;
+  }
+
+  .options-logo {
+    width: 115px;
+    height: 60px;
+  }
+
+  .options-header-brand h2 {
+    font-size: 17px;
+  }
+
+  .options-logout {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .options-container {
+    padding: 25px 15px;
+  }
+
+  .options-title {
     font-size: 25px;
   }
 
   .options-grid {
     grid-template-columns: 1fr;
   }
+
+  .option-card-image-container {
+    height: 220px;
+  }
+
+  .options-footer {
+    flex-direction: column;
+    text-align: center;
+  }
 }
+/* =====================================
+   BOUTONS
+===================================== */
+
+/* BOUTON MODIFIER */
+button.modifier-button {
+  background-color: var(--color-accent) !important;
+  color: var(--color-text) !important;
+  padding: 7px 10px !important;
+  border: none !important;
+  border-radius: var(--radius) !important;
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button.modifier-button:hover {
+  background-color: #e09500 !important;
+}
+
+/* BOUTON SUPPRIMER */
+button.supprimer-button {
+  background-color: var(--color-danger) !important;
+  color: white !important;
+  padding: 7px 10px !important;
+  border: none !important;
+  border-radius: var(--radius) !important;
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button.supprimer-button:hover {
+  background-color: var(--color-primary-dark) !important;
+}
+
+

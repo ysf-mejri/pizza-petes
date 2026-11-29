@@ -1,9 +1,10 @@
 
 import { useEffect, useState } from "react";
 import "./OptionFormModal.css";
-import pizzaModalImage from "../images/pizza-modal.jpg";
+
 function OptionFormModal({
   titre,
+  categorie,
   fields,
   initialData,
   onSave,
@@ -11,6 +12,23 @@ function OptionFormModal({
   loading,
 }) {
   const [formData, setFormData] = useState({});
+  const [erreurFormulaire, setErreurFormulaire] = useState("");
+
+  // Déterminer la catégorie concernée
+  const categorieTexte = String(categorie || titre || "").toLowerCase();
+
+  let description = "Renseignez les informations du nouvel élément.";
+
+  if (categorieTexte.includes("taille")) {
+    description = "Renseignez les informations de la nouvelle taille.";
+  } else if (
+    categorieTexte.includes("pâte") ||
+    categorieTexte.includes("pate")
+  ) {
+    description = "Renseignez les informations de la nouvelle pâte.";
+  } else if (categorieTexte.includes("garniture")) {
+    description = "Renseignez les informations de la nouvelle garniture.";
+  }
 
   useEffect(() => {
     const valeursInitiales = {};
@@ -26,6 +44,7 @@ function OptionFormModal({
     });
 
     setFormData(valeursInitiales);
+    setErreurFormulaire("");
   }, [fields, initialData]);
 
   const handleChange = (event) => {
@@ -35,10 +54,13 @@ function OptionFormModal({
       ...previous,
       [name]: type === "checkbox" ? checked : value,
     }));
+
+    setErreurFormulaire("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setErreurFormulaire("");
 
     const donnees = {};
 
@@ -53,12 +75,15 @@ function OptionFormModal({
           Number(value) < 0 ||
           !Number.isFinite(Number(value))
         ) {
+          setErreurFormulaire(
+            `Veuillez saisir un ${field.label.toLowerCase()} valide.`
+          );
           return;
         }
 
-        donnees[field.name] = Number(value);
-      } else {
         donnees[field.name] = String(value).trim();
+      } else {
+        donnees[field.name] = String(value ?? "").trim();
       }
     }
 
@@ -69,6 +94,9 @@ function OptionFormModal({
     );
 
     if (champTexteVide) {
+      setErreurFormulaire(
+        "Veuillez remplir tous les champs obligatoires."
+      );
       return;
     }
 
@@ -78,15 +106,19 @@ function OptionFormModal({
   return (
     <div
       className="option-modal-overlay"
-      onMouseDown={onClose}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !loading) {
+          onClose();
+        }
+      }}
     >
       <section
         className="option-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="option-modal-title"
-        onMouseDown={(event) => event.stopPropagation()}
       >
+        {/* HEADER */}
         <header className="option-modal-header">
           <div>
             <span className="option-modal-eyebrow">
@@ -95,9 +127,9 @@ function OptionFormModal({
 
             <h2 id="option-modal-title">{titre}</h2>
 
-            <p>
-              Renseignez les informations de cet élément.
-            </p>
+            <div className="option-modal-title-line"></div>
+
+            <p>{description}</p>
           </div>
 
           <button
@@ -111,13 +143,7 @@ function OptionFormModal({
           </button>
         </header>
 
-        {/* Image décorative de la fenêtre modale */}
-        <img
-          src={pizzaModalImage}
-          alt="Pizza fraîchement préparée"
-          className="option-modal-image"
-        />
-
+        {/* FORMULAIRE */}
         <form onSubmit={handleSubmit}>
           <div className="option-modal-fields">
             {fields.map((field) => (
@@ -133,7 +159,6 @@ function OptionFormModal({
                       checked={Boolean(formData[field.name])}
                       onChange={handleChange}
                     />
-
                     <span>{field.label}</span>
                   </label>
                 ) : (
@@ -150,14 +175,10 @@ function OptionFormModal({
                       onChange={handleChange}
                       placeholder={field.placeholder}
                       min={
-                        field.type === "number"
-                          ? "0"
-                          : undefined
+                        field.type === "number" ? "0" : undefined
                       }
                       step={
-                        field.type === "number"
-                          ? "0.01"
-                          : undefined
+                        field.type === "number" ? "0.01" : undefined
                       }
                       required
                     />
@@ -167,6 +188,14 @@ function OptionFormModal({
             ))}
           </div>
 
+          {/* MESSAGE D'ERREUR */}
+          {erreurFormulaire && (
+            <p className="option-form-error" role="alert">
+              {erreurFormulaire}
+            </p>
+          )}
+
+          {/* BOUTONS */}
           <footer className="option-modal-actions">
             <button
               type="button"
