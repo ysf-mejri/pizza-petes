@@ -1,479 +1,409 @@
 
 import { useEffect, useState } from 'react';
-import './AdminUsers.css';
+import './AdminOrders.css';
 
-const API_URL = 'http://localhost:8081/api/utilisateurs';
+const API_URL = 'http://localhost:8081/api/admin/commandes';
 
-// Transformer les données reçues du Backend
-function convertirUtilisateur(user) {
-    return {
-        id: user.id ?? user.idUtilisateur,
-        nom: user.nom ?? '',
-        prenom: user.prenom ?? '',
-        email: user.email ?? '',
-        telephone: user.telephone ?? '',
-        role: user.role ?? 'CLIENT',
-        adresse: user.adresse ?? '',
-        ville: user.ville ?? '',
-        actif: user.actif ?? user.statut === 'Actif'
-    };
-}
+const statuts = [
+    { value: '', label: 'Tous les statuts' },
+    { value: 'EN_ATTENTE', label: 'En attente' },
+    { value: 'EN_PREPARATION', label: 'En préparation' },
+    { value: 'PRETE', label: 'Prête' },
+    { value: 'LIVREE', label: 'Livrée' },
+    { value: 'ANNULEE', label: 'Annulée' }
+];
 
-function AdminUsers() {
-    const [users, setUsers] = useState([]);
-    const [selectedUser, setSelectedUser] = useState(null);
+function AdminOrders() {
+    const [commandes, setCommandes] = useState([]);
+    const [search, setSearch] = useState('');
+    const [statut, setStatut] = useState('');
 
-    const [formData, setFormData] = useState({
-        nom: '',
-        prenom: '',
-        email: '',
-        telephone: '',
-        role: 'CLIENT',
-        adresse: '',
-        ville: '',
-        actif: true
-    });
+    const [selectedOrder, setSelectedOrder] = useState(null);
 
-    const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
-    const [message, setMessage] = useState('');
-    const [messageType, setMessageType] = useState('');
+    const [detailsLoading, setDetailsLoading] = useState(false);
 
-    const getToken = () => localStorage.getItem('token');
+    const [error, setError] = useState('');
+    const [detailsError, setDetailsError] = useState('');
 
-    // Récupérer les utilisateurs depuis le Backend
-    const fetchUsers = async () => {
-        try {
-            setLoading(true);
-            setMessage('');
+    // Récupérer le token JWT
+    const getAuthHeaders = () => {
+        const token = localStorage.getItem('token');
 
-            const token = getToken();
+        if (!token) {
+            throw new Error('Session expirée. Veuillez vous reconnecter.');
+        }
 
-            if (!token) {
-                throw new Error('Vous devez vous connecter pour accéder à cette page.');
-            }
+        return {
+            Authorization: `Bearer ${token}`
+        };
+    };
 
-            const response = await fetch(API_URL, {
-                method: 'GET',
-                headers: {
-                    Authorization: `Bearer ${token}`
+    // Récupérer la liste des commandes
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const chargerCommandes = async () => {
+            try {
+                setLoading(true);
+                setError('');
+
+                const params = new URLSearchParams();
+
+                if (search.trim()) {
+                    params.append('search', search.trim());
                 }
-            });
 
-            if (!response.ok) {
-                if (response.status === 401 || response.status === 403) {
+                if (statut) {
+                    params.append('statut', statut);
+                }
+
+                const query = params.toString();
+                const url = query ? `${API_URL}?${query}` : API_URL;
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: getAuthHeaders(),
+                    signal: controller.signal
+                });
+
+                if (response.status === 401) {
+                    throw new Error('Session expirée. Veuillez vous reconnecter.');
+                }
+
+                if (response.status === 403) {
                     throw new Error('Accès refusé. Réservé aux administrateurs.');
                 }
 
-                throw new Error('Impossible de récupérer les utilisateurs.');
+                if (!response.ok) {
+                    throw new Error('Impossible de récupérer les commandes.');
+                }
+
+                const data = await response.json();
+                setCommandes(data);
+
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    setError(err.message || 'Erreur de connexion au Backend.');
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        chargerCommandes();
+
+        return () => controller.abort();
+    }, [search, statut]);
+
+    // Afficher les détails d'une commande
+    const afficherDetails = async (id) => {
+        try {
+            setDetailsLoading(true);
+            setDetailsError('');
+            setSelectedOrder(null);
+
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'GET',
+                headers: getAuthHeaders()
+            });
+
+            if (response.status === 401) {
+                throw new Error('Session expirée. Veuillez vous reconnecter.');
+            }
+
+            if (response.status === 403) {
+                throw new Error('Accès refusé. Réservé aux administrateurs.');
+            }
+
+            if (response.status === 404) {
+                throw new Error('Commande introuvable.');
+            }
+
+            if (!response.ok) {
+                throw new Error('Impossible de récupérer les détails.');
             }
 
             const data = await response.json();
+            setSelectedOrder(data);
 
-            setUsers(data.map(convertirUtilisateur));
-
-        } catch (error) {
-            setMessage(error.message);
-            setMessageType('error');
+        } catch (err) {
+            setDetailsError(err.message || 'Erreur de connexion au Backend.');
         } finally {
-            setLoading(false);
+            setDetailsLoading(false);
         }
     };
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
+    // Fermer les détails
+    const fermerDetails = () => {
+        setSelectedOrder(null);
+        setDetailsError('');
+    };
 
-    // Ouvrir le formulaire de modification
-    const handleEdit = (user) => {
-        setSelectedUser(user);
+    // Formater la date
+    const formatDate = (date) => {
+        if (!date) return '-';
 
-        setFormData({
-            nom: user.nom,
-            prenom: user.prenom,
-            email: user.email,
-            telephone: user.telephone,
-            role: user.role,
-            adresse: user.adresse,
-            ville: user.ville,
-            actif: user.actif
+        return new Date(date).toLocaleString('fr-FR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
         });
-
-        setErrors({});
-        setMessage('');
     };
 
-    // Modifier les champs du formulaire
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    // Formater le prix
+    const formatPrice = (price) => {
+        if (price === null || price === undefined) return '0.000 DT';
 
-        setFormData((previous) => ({
-            ...previous,
-            [name]: value
-        }));
-
-        setErrors((previous) => ({
-            ...previous,
-            [name]: ''
-        }));
+        return `${Number(price).toFixed(3)} DT`;
     };
 
-    // Vérifier les données saisies
-    const validateForm = () => {
-        const newErrors = {};
-
-        if (!formData.nom.trim()) {
-            newErrors.nom = 'Le nom est obligatoire.';
-        }
-
-        if (!formData.prenom.trim()) {
-            newErrors.prenom = 'Le prénom est obligatoire.';
-        }
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!formData.email.trim()) {
-            newErrors.email = "L'email est obligatoire.";
-        } else if (!emailRegex.test(formData.email)) {
-            newErrors.email = 'Veuillez saisir un email valide.';
-        }
-
-        const telephoneRegex = /^[0-9]{8}$/;
-        const telephone = formData.telephone.replace(/\s/g, '');
-
-        if (!telephone) {
-            newErrors.telephone = 'Le téléphone est obligatoire.';
-        } else if (!telephoneRegex.test(telephone)) {
-            newErrors.telephone = 'Le téléphone doit contenir 8 chiffres.';
-        }
-
-        if (!formData.adresse.trim()) {
-            newErrors.adresse = "L'adresse est obligatoire.";
-        }
-
-        if (!formData.ville.trim()) {
-            newErrors.ville = 'La ville est obligatoire.';
-        }
-
-        setErrors(newErrors);
-
-        return Object.keys(newErrors).length === 0;
+    // Traduire le statut
+    const getStatusLabel = (status) => {
+        const found = statuts.find(item => item.value === status);
+        return found ? found.label : status;
     };
 
-    // Enregistrer les modifications dans la base de données
-    const handleSave = async (e) => {
-        e.preventDefault();
-
-        if (!validateForm()) {
-            return;
-        }
-
-        try {
-            setSaving(true);
-            setMessage('');
-
-            const token = getToken();
-
-            const updatedData = {
-                nom: formData.nom.trim(),
-                prenom: formData.prenom.trim(),
-                email: formData.email.trim(),
-                telephone: formData.telephone.replace(/\s/g, ''),
-                role: formData.role,
-                adresse: formData.adresse.trim(),
-                ville: formData.ville.trim(),
-                actif: formData.actif
-            };
-
-            const response = await fetch(`${API_URL}/${selectedUser.id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
-                },
-                body: JSON.stringify(updatedData)
-            });
-
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(
-                    errorText || 'Erreur lors de la modification de l’utilisateur.'
-                );
-            }
-
-            const updatedUser = await response.json();
-
-            // Mettre à jour la liste sans recharger la page
-            setUsers((previousUsers) =>
-                previousUsers.map((user) =>
-                    user.id === selectedUser.id
-                        ? convertirUtilisateur(updatedUser)
-                        : user
-                )
-            );
-
-            setSelectedUser(null);
-            setErrors({});
-
-            setMessage('Les informations de l’utilisateur ont été modifiées avec succès.');
-            setMessageType('success');
-
-        } catch (error) {
-            setMessage(error.message);
-            setMessageType('error');
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    // Annuler la modification
-    const handleCancel = () => {
-        setSelectedUser(null);
-        setErrors({});
-        setMessage('');
+    // Classe CSS du statut
+    const getStatusClass = (status) => {
+        return status
+            ? status.toLowerCase().replaceAll('_', '-')
+            : '';
     };
 
     return (
-        <div className="admin-users-page">
+        <div className="admin-orders-page">
 
-            <div className="users-header">
+            <div className="admin-orders-header">
                 <div>
-                    <h1>Gestion des utilisateurs</h1>
-                    <p>Consulter et modifier les informations des utilisateurs.</p>
-                </div>
-
-                <div className="users-count">
-                    Total utilisateurs : <strong>{users.length}</strong>
+                    <h1>Gestion des commandes</h1>
+                    <p>Consultez les commandes et leurs détails.</p>
                 </div>
             </div>
 
-            {/* Message de succès ou d'erreur */}
-            {message && (
-                <div className={`message ${messageType}`}>
-                    {message}
+            <div className="orders-list-card">
+
+                <div className="orders-card-header">
+                    <h2>Liste des commandes</h2>
+                    <span className="orders-count">
+                        {commandes.length} commande(s)
+                    </span>
                 </div>
-            )}
 
-            {/* Formulaire de modification */}
-            {selectedUser && (
-                <div className="users-card edit-card">
+                <div className="orders-filters">
 
-                    <h2>Modifier les informations de l'utilisateur</h2>
+                    <input
+                        type="text"
+                        placeholder="Rechercher par client ou email..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
 
-                    <form onSubmit={handleSave}>
+                    <select
+                        value={statut}
+                        onChange={(e) => setStatut(e.target.value)}
+                    >
+                        {statuts.map(item => (
+                            <option key={item.value} value={item.value}>
+                                {item.label}
+                            </option>
+                        ))}
+                    </select>
 
-                        <div className="edit-form-grid">
-
-                            <div className="form-group">
-                                <label>Nom</label>
-                                <input
-                                    type="text"
-                                    name="nom"
-                                    value={formData.nom}
-                                    onChange={handleChange}
-                                    className={errors.nom ? 'input-error' : ''}
-                                />
-                                {errors.nom && (
-                                    <span className="field-error">{errors.nom}</span>
-                                )}
-                            </div>
-
-                            <div className="form-group">
-                                <label>Prénom</label>
-                                <input
-                                    type="text"
-                                    name="prenom"
-                                    value={formData.prenom}
-                                    onChange={handleChange}
-                                    className={errors.prenom ? 'input-error' : ''}
-                                />
-                                {errors.prenom && (
-                                    <span className="field-error">{errors.prenom}</span>
-                                )}
-                            </div>
-
-                            <div className="form-group">
-                                <label>Email</label>
-                                <input
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    className={errors.email ? 'input-error' : ''}
-                                />
-                                {errors.email && (
-                                    <span className="field-error">{errors.email}</span>
-                                )}
-                            </div>
-
-                            <div className="form-group">
-                                <label>Téléphone</label>
-                                <input
-                                    type="text"
-                                    name="telephone"
-                                    value={formData.telephone}
-                                    onChange={handleChange}
-                                    maxLength="8"
-                                    className={errors.telephone ? 'input-error' : ''}
-                                />
-                                {errors.telephone && (
-                                    <span className="field-error">{errors.telephone}</span>
-                                )}
-                            </div>
-
-                            <div className="form-group">
-                                <label>Adresse</label>
-                                <input
-                                    type="text"
-                                    name="adresse"
-                                    value={formData.adresse}
-                                    onChange={handleChange}
-                                    className={errors.adresse ? 'input-error' : ''}
-                                />
-                                {errors.adresse && (
-                                    <span className="field-error">{errors.adresse}</span>
-                                )}
-                            </div>
-
-                            <div className="form-group">
-                                <label>Ville</label>
-                                <input
-                                    type="text"
-                                    name="ville"
-                                    value={formData.ville}
-                                    onChange={handleChange}
-                                    className={errors.ville ? 'input-error' : ''}
-                                />
-                                {errors.ville && (
-                                    <span className="field-error">{errors.ville}</span>
-                                )}
-                            </div>
-
-                            <div className="form-group">
-                                <label>Rôle</label>
-                                <select
-                                    name="role"
-                                    value={formData.role}
-                                    onChange={handleChange}
-                                >
-                                    <option value="CLIENT">Client</option>
-                                    <option value="ADMIN">Administrateur</option>
-                                </select>
-                            </div>
-
-                            <div className="form-group">
-                                <label>Statut</label>
-                                <select
-                                    value={formData.actif ? 'true' : 'false'}
-                                    onChange={(e) =>
-                                        setFormData((previous) => ({
-                                            ...previous,
-                                            actif: e.target.value === 'true'
-                                        }))
-                                    }
-                                >
-                                    <option value="true">Actif</option>
-                                    <option value="false">Inactif</option>
-                                </select>
-                            </div>
-
-                        </div>
-
-                        <div className="form-actions">
-                            <button
-                                type="button"
-                                className="cancel-button"
-                                onClick={handleCancel}
-                                disabled={saving}
-                            >
-                                Annuler
-                            </button>
-
-                            <button
-                                type="submit"
-                                className="save-button"
-                                disabled={saving}
-                            >
-                                {saving ? 'Enregistrement...' : 'Enregistrer les modifications'}
-                            </button>
-                        </div>
-
-                    </form>
                 </div>
-            )}
 
-            {/* Tableau des utilisateurs */}
-            <div className="users-card">
+                {loading && (
+                    <p className="orders-loading">
+                        Chargement des commandes...
+                    </p>
+                )}
 
-                <h2>Liste des utilisateurs</h2>
+                {error && (
+                    <p className="orders-error">
+                        {error}
+                    </p>
+                )}
 
-                {loading ? (
-                    <p>Chargement des utilisateurs...</p>
-                ) : users.length === 0 ? (
-                    <p>Aucun utilisateur trouvé.</p>
-                ) : (
-                    <div className="table-container">
-                        <table className="users-table">
-
+                {!loading && !error && (
+                    <div className="orders-table-container">
+                        <table className="orders-table">
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Nom</th>
-                                    <th>Prénom</th>
+                                    <th>Client</th>
                                     <th>Email</th>
-                                    <th>Téléphone</th>
-                                    <th>Rôle</th>
-                                    <th>Ville</th>
+                                    <th>Date</th>
+                                    <th>Méthode</th>
                                     <th>Statut</th>
-                                    <th>Actions</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
 
                             <tbody>
-                                {users.map((user) => (
-                                    <tr key={user.id}>
-                                        <td>{user.id}</td>
-                                        <td>{user.nom}</td>
-                                        <td>{user.prenom}</td>
-                                        <td>{user.email}</td>
-                                        <td>{user.telephone}</td>
-                                        <td>
-                                            {user.role === 'ADMIN'
-                                                ? 'Administrateur'
-                                                : 'Client'}
-                                        </td>
-                                        <td>{user.ville}</td>
-                                        <td>
-                                            <span className={
-                                                user.actif
-                                                    ? 'status-active'
-                                                    : 'status-inactive'
-                                            }>
-                                                {user.actif ? 'Actif' : 'Inactif'}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                className="edit-button"
-                                                onClick={() => handleEdit(user)}
-                                            >
-                                                Modifier
-                                            </button>
+                                {commandes.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="8" className="empty-orders">
+                                            Aucune commande trouvée.
                                         </td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    commandes.map(commande => (
+                                        <tr key={commande.idCommande}>
+                                            <td>#{commande.idCommande}</td>
+                                            <td>{commande.client}</td>
+                                            <td>{commande.email}</td>
+                                            <td>{formatDate(commande.dateCommande)}</td>
+                                            <td>{commande.methode}</td>
+                                            <td>
+                                                <span className={`status-badge ${getStatusClass(commande.statut)}`}>
+                                                    {getStatusLabel(commande.statut)}
+                                                </span>
+                                            </td>
+                                            <td>{formatPrice(commande.total)}</td>
+                                            <td>
+                                                <button
+                                                    className="details-button"
+                                                    onClick={() => afficherDetails(commande.idCommande)}
+                                                >
+                                                    Détails
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                             </tbody>
-
                         </table>
                     </div>
                 )}
-
             </div>
+
+            {detailsLoading && (
+                <div className="order-details-card">
+                    <p>Chargement des détails...</p>
+                </div>
+            )}
+
+            {detailsError && (
+                <div className="order-details-card">
+                    <p className="orders-error">{detailsError}</p>
+                    <button
+                        className="details-button"
+                        onClick={fermerDetails}
+                    >
+                        Fermer
+                    </button>
+                </div>
+            )}
+
+            {selectedOrder && (
+                <div className="order-details-card">
+
+                    <div className="details-header">
+                        <div>
+                            <h2>
+                                Détails de la commande #{selectedOrder.idCommande}
+                            </h2>
+                            <p>
+                                {selectedOrder.client}
+                            </p>
+                        </div>
+
+                        <button
+                            className="close-details-button"
+                            onClick={fermerDetails}
+                        >
+                            Fermer
+                        </button>
+                    </div>
+
+                    <div className="order-info-grid">
+
+                        <div className="order-info-item">
+                            <span>Email</span>
+                            <strong>{selectedOrder.email}</strong>
+                        </div>
+
+                        <div className="order-info-item">
+                            <span>Date de commande</span>
+                            <strong>{formatDate(selectedOrder.dateCommande)}</strong>
+                        </div>
+
+                        <div className="order-info-item">
+                            <span>Méthode</span>
+                            <strong>{selectedOrder.methode}</strong>
+                        </div>
+
+                        <div className="order-info-item">
+                            <span>Statut</span>
+                            <strong className={`status-badge ${getStatusClass(selectedOrder.statut)}`}>
+                                {getStatusLabel(selectedOrder.statut)}
+                            </strong>
+                        </div>
+
+                        <div className="order-info-item">
+                            <span>Total</span>
+                            <strong>{formatPrice(selectedOrder.total)}</strong>
+                        </div>
+
+                    </div>
+
+                    <h3>Articles commandés</h3>
+
+                    <div className="orders-table-container">
+                        <table className="orders-table">
+                            <thead>
+                                <tr>
+                                    <th>Pizza</th>
+                                    <th>Taille</th>
+                                    <th>Pâte</th>
+                                    <th>Garnitures</th>
+                                    <th>Quantité</th>
+                                    <th>Prix unitaire</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {selectedOrder.lignes?.length > 0 ? (
+                                    selectedOrder.lignes.map((ligne, index) => (
+                                        <tr key={index}>
+                                            <td>{ligne.pizza}</td>
+                                            <td>{ligne.taille}</td>
+                                            <td>{ligne.pate}</td>
+                                            <td>
+                                                {ligne.garnitures?.length > 0
+                                                    ? ligne.garnitures.join(', ')
+                                                    : 'Aucune'}
+                                            </td>
+                                            <td>{ligne.quantite}</td>
+                                            <td>{formatPrice(ligne.prixUnitaire)}</td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="6" className="empty-orders">
+                                            Aucun article dans cette commande.
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div className="order-total">
+                        <span>Total de la commande :</span>
+                        <strong>{formatPrice(selectedOrder.total)}</strong>
+                    </div>
+
+                </div>
+            )}
 
         </div>
     );
 }
 
-export default AdminUsers;
+export default AdminOrders;
