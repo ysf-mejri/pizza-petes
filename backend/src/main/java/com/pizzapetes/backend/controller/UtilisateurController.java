@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/utilisateurs")
-@CrossOrigin(origins = "http://localhost:5173")
 public class UtilisateurController {
 
     private final UtilisateurService utilisateurService;

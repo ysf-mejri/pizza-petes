@@ -4,432 +4,476 @@ import './AdminUsers.css';
 
 const API_URL = 'http://localhost:8081/api/utilisateurs';
 
+// Transformer les données reçues du Backend
+function convertirUtilisateur(user) {
+    return {
+        id: user.id ?? user.idUtilisateur,
+        nom: user.nom ?? '',
+        prenom: user.prenom ?? '',
+        email: user.email ?? '',
+        telephone: user.telephone ?? '',
+        role: user.role ?? 'CLIENT',
+        adresse: user.adresse ?? '',
+        ville: user.ville ?? '',
+        actif: user.actif ?? user.statut === 'Actif'
+    };
+}
+
 function AdminUsers() {
-  const [users, setUsers] = useState([]);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
+    const [users, setUsers] = useState([]);
+    const [selectedUser, setSelectedUser] = useState(null);
 
-  // Convertir les données du Backend vers le format du Frontend
-  const convertirUtilisateur = (user) => ({
-    id: user.idUtilisateur,
-    nom: user.nom || '',
-    prenom: user.prenom || '',
-    email: user.email || '',
-    telephone: user.telephone || '',
-    role: user.role === 'ADMIN' ? 'Admin' : 'Client',
-    adresse: user.adresse || '',
-    ville: user.ville || '',
-    statut: user.actif ? 'Actif' : 'Inactif',
-  });
+    const [formData, setFormData] = useState({
+        nom: '',
+        prenom: '',
+        email: '',
+        telephone: '',
+        role: 'CLIENT',
+        adresse: '',
+        ville: '',
+        actif: true
+    });
 
-  // Récupérer les utilisateurs depuis PostgreSQL
-  const fetchUsers = async () => {
-    try {
-      setLoading(true);
-      setMessage('');
+    const [errors, setErrors] = useState({});
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState('');
+    const [messageType, setMessageType] = useState('');
 
-      const response = await fetch(API_URL);
+    const getToken = () => localStorage.getItem('token');
 
-      if (!response.ok) {
-        throw new Error('Impossible de récupérer les utilisateurs.');
-      }
+    // Récupérer les utilisateurs depuis le Backend
+    const fetchUsers = async () => {
+        try {
+            setLoading(true);
+            setMessage('');
 
-      const data = await response.json();
+            const token = getToken();
 
-      setUsers(data.map(convertirUtilisateur));
-    } catch (error) {
-      setMessage(
-        'Erreur de connexion au Backend. Vérifiez que Spring Boot est démarré.'
-      );
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+            if (!token) {
+                throw new Error('Vous devez vous connecter pour accéder à cette page.');
+            }
 
-  // Charger les utilisateurs au démarrage
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+            const response = await fetch(API_URL, {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
 
-  // Ouvrir le formulaire de modification
-  const handleEdit = (user) => {
-    setSelectedUser({ ...user });
-    setErrors({});
-    setMessage('');
-  };
+            if (!response.ok) {
+                if (response.status === 401 || response.status === 403) {
+                    throw new Error('Accès refusé. Réservé aux administrateurs.');
+                }
 
-  // Modifier les champs
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+                throw new Error('Impossible de récupérer les utilisateurs.');
+            }
 
-    setSelectedUser((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+            const data = await response.json();
 
-    setErrors((prev) => ({
-      ...prev,
-      [name]: '',
-    }));
-  };
+            setUsers(data.map(convertirUtilisateur));
 
-  // Normaliser le téléphone
-  const normaliserTelephone = (telephone) => {
-    let phone = telephone.replace(/[\s-]/g, '');
+        } catch (error) {
+            setMessage(error.message);
+            setMessageType('error');
+        } finally {
+            setLoading(false);
+        }
+    };
 
-    if (phone.startsWith('+216')) {
-      phone = phone.substring(4);
-    }
+    useEffect(() => {
+        fetchUsers();
+    }, []);
 
-    return phone;
-  };
+    // Ouvrir le formulaire de modification
+    const handleEdit = (user) => {
+        setSelectedUser(user);
 
-  // Validation des champs
-  const validateForm = () => {
-    const newErrors = {};
+        setFormData({
+            nom: user.nom,
+            prenom: user.prenom,
+            email: user.email,
+            telephone: user.telephone,
+            role: user.role,
+            adresse: user.adresse,
+            ville: user.ville,
+            actif: user.actif
+        });
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const email = selectedUser.email.trim();
+        setErrors({});
+        setMessage('');
+    };
 
-    if (!selectedUser.nom.trim()) {
-      newErrors.nom = 'Le nom est obligatoire.';
-    }
+    // Modifier les champs du formulaire
+    const handleChange = (e) => {
+        const { name, value } = e.target;
 
-    if (!selectedUser.prenom.trim()) {
-      newErrors.prenom = 'Le prénom est obligatoire.';
-    }
+        setFormData((previous) => ({
+            ...previous,
+            [name]: value
+        }));
 
-    if (!email) {
-      newErrors.email = "L'email est obligatoire.";
-    } else if (!emailRegex.test(email)) {
-      newErrors.email = 'Veuillez saisir une adresse email valide.';
-    }
+        setErrors((previous) => ({
+            ...previous,
+            [name]: ''
+        }));
+    };
 
-    const phone = normaliserTelephone(selectedUser.telephone);
+    // Vérifier les données saisies
+    const validateForm = () => {
+        const newErrors = {};
 
-    if (!phone) {
-      newErrors.telephone = 'Le numéro de téléphone est obligatoire.';
-    } else if (!/^[0-9]{8}$/.test(phone)) {
-      newErrors.telephone =
-        'Le numéro doit contenir exactement 8 chiffres.';
-    }
+        if (!formData.nom.trim()) {
+            newErrors.nom = 'Le nom est obligatoire.';
+        }
 
-    setErrors(newErrors);
+        if (!formData.prenom.trim()) {
+            newErrors.prenom = 'Le prénom est obligatoire.';
+        }
 
-    return Object.keys(newErrors).length === 0;
-  };
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  // Enregistrer les modifications dans PostgreSQL
-  const handleSave = async (e) => {
-    e.preventDefault();
+        if (!formData.email.trim()) {
+            newErrors.email = "L'email est obligatoire.";
+        } else if (!emailRegex.test(formData.email)) {
+            newErrors.email = 'Veuillez saisir un email valide.';
+        }
 
-    if (!validateForm()) {
-      return;
-    }
+        const telephoneRegex = /^[0-9]{8}$/;
+        const telephone = formData.telephone.replace(/\s/g, '');
 
-    try {
-      setSaving(true);
-      setMessage('');
+        if (!telephone) {
+            newErrors.telephone = 'Le téléphone est obligatoire.';
+        } else if (!telephoneRegex.test(telephone)) {
+            newErrors.telephone = 'Le téléphone doit contenir 8 chiffres.';
+        }
 
-      const updatedData = {
-        nom: selectedUser.nom.trim(),
-        prenom: selectedUser.prenom.trim(),
-        email: selectedUser.email.trim(),
-        telephone: normaliserTelephone(selectedUser.telephone),
-        adresse: selectedUser.adresse.trim(),
-        ville: selectedUser.ville.trim(),
-        role: selectedUser.role === 'Admin' ? 'ADMIN' : 'CLIENT',
-        actif: selectedUser.statut === 'Actif',
-      };
+        if (!formData.adresse.trim()) {
+            newErrors.adresse = "L'adresse est obligatoire.";
+        }
 
-      const response = await fetch(`${API_URL}/${selectedUser.id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(updatedData),
-      });
+        if (!formData.ville.trim()) {
+            newErrors.ville = 'La ville est obligatoire.';
+        }
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
+        setErrors(newErrors);
 
-        throw new Error(
-          errorData?.detail ||
-          errorData?.message ||
-          'Erreur lors de la modification.'
-        );
-      }
+        return Object.keys(newErrors).length === 0;
+    };
 
-      // Recharger les données depuis le Backend
-      await fetchUsers();
+    // Enregistrer les modifications dans la base de données
+    const handleSave = async (e) => {
+        e.preventDefault();
 
-      setSelectedUser(null);
-      setErrors({});
-      setMessage('Les modifications ont été enregistrées avec succès.');
-    } catch (error) {
-      setMessage(error.message);
-      console.error(error);
-    } finally {
-      setSaving(false);
-    }
-  };
+        if (!validateForm()) {
+            return;
+        }
 
-  // Annuler la modification
-  const handleCancel = () => {
-    setSelectedUser(null);
-    setErrors({});
-  };
+        try {
+            setSaving(true);
+            setMessage('');
 
-  return (
-    <div className="admin-users-page">
+            const token = getToken();
 
-      {/* HEADER */}
-      <div className="admin-header">
-        <h1>Gestion des utilisateurs</h1>
-        <p>Administration et modification des comptes utilisateurs</p>
-      </div>
+            const updatedData = {
+                nom: formData.nom.trim(),
+                prenom: formData.prenom.trim(),
+                email: formData.email.trim(),
+                telephone: formData.telephone.replace(/\s/g, ''),
+                role: formData.role,
+                adresse: formData.adresse.trim(),
+                ville: formData.ville.trim(),
+                actif: formData.actif
+            };
 
-      {/* MESSAGE */}
-      {message && (
-        <div className="field-error" role="alert">
-          {message}
-        </div>
-      )}
+            const response = await fetch(`${API_URL}/${selectedUser.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(updatedData)
+            });
 
-      {/* USERS TABLE */}
-      <div className="users-card">
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(
+                    errorText || 'Erreur lors de la modification de l’utilisateur.'
+                );
+            }
 
-        <div className="users-card-header">
-          <h2>Liste des utilisateurs</h2>
-          <span>{users.length} utilisateurs</span>
-        </div>
+            const updatedUser = await response.json();
 
-        <div className="users-table-container">
-          <table className="users-table">
+            // Mettre à jour la liste sans recharger la page
+            setUsers((previousUsers) =>
+                previousUsers.map((user) =>
+                    user.id === selectedUser.id
+                        ? convertirUtilisateur(updatedUser)
+                        : user
+                )
+            );
 
-            <thead>
-              <tr>
-                <th>Utilisateur</th>
-                <th>Email</th>
-                <th>Téléphone</th>
-                <th>Rôle</th>
-                <th>Statut</th>
-                <th>Action</th>
-              </tr>
-            </thead>
+            setSelectedUser(null);
+            setErrors({});
 
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan="6">Chargement des utilisateurs...</td>
-                </tr>
-              ) : users.length === 0 ? (
-                <tr>
-                  <td colSpan="6">Aucun utilisateur trouvé.</td>
-                </tr>
-              ) : (
-                users.map((user) => (
-                  <tr key={user.id}>
-                    <td>{user.prenom} {user.nom}</td>
-                    <td>{user.email}</td>
-                    <td>{user.telephone}</td>
-                    <td>{user.role}</td>
+            setMessage('Les informations de l’utilisateur ont été modifiées avec succès.');
+            setMessageType('success');
 
-                    <td>
-                      <span
-                        className={`status-badge ${
-                          user.statut === 'Actif' ? 'active' : 'inactive'
-                        }`}
-                      >
-                        {user.statut}
-                      </span>
-                    </td>
+        } catch (error) {
+            setMessage(error.message);
+            setMessageType('error');
+        } finally {
+            setSaving(false);
+        }
+    };
 
-                    <td>
-                      <button
-                        type="button"
-                        className="edit-button"
-                        onClick={() => handleEdit(user)}
-                      >
-                        Modifier
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
+    // Annuler la modification
+    const handleCancel = () => {
+        setSelectedUser(null);
+        setErrors({});
+        setMessage('');
+    };
 
-          </table>
-        </div>
-      </div>
+    return (
+        <div className="admin-users-page">
 
-      {/* EDIT FORM */}
-      {selectedUser && (
-        <div className="edit-card">
+            <div className="users-header">
+                <div>
+                    <h1>Gestion des utilisateurs</h1>
+                    <p>Consulter et modifier les informations des utilisateurs.</p>
+                </div>
 
-          <h2>Modifier un utilisateur</h2>
-          <p>Mettre à jour les informations du compte utilisateur</p>
+                <div className="users-count">
+                    Total utilisateurs : <strong>{users.length}</strong>
+                </div>
+            </div>
 
-          <form onSubmit={handleSave} noValidate>
+            {/* Message de succès ou d'erreur */}
+            {message && (
+                <div className={`message ${messageType}`}>
+                    {message}
+                </div>
+            )}
 
-            <div className="edit-form-grid">
+            {/* Formulaire de modification */}
+            {selectedUser && (
+                <div className="users-card edit-card">
 
-              {/* NOM */}
-              <div className="form-group">
-                <label htmlFor="nom">Nom</label>
-                <input
-                  id="nom"
-                  type="text"
-                  name="nom"
-                  value={selectedUser.nom}
-                  onChange={handleChange}
-                  required
-                />
-                {errors.nom && (
-                  <span className="field-error">{errors.nom}</span>
+                    <h2>Modifier les informations de l'utilisateur</h2>
+
+                    <form onSubmit={handleSave}>
+
+                        <div className="edit-form-grid">
+
+                            <div className="form-group">
+                                <label>Nom</label>
+                                <input
+                                    type="text"
+                                    name="nom"
+                                    value={formData.nom}
+                                    onChange={handleChange}
+                                    className={errors.nom ? 'input-error' : ''}
+                                />
+                                {errors.nom && (
+                                    <span className="field-error">{errors.nom}</span>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Prénom</label>
+                                <input
+                                    type="text"
+                                    name="prenom"
+                                    value={formData.prenom}
+                                    onChange={handleChange}
+                                    className={errors.prenom ? 'input-error' : ''}
+                                />
+                                {errors.prenom && (
+                                    <span className="field-error">{errors.prenom}</span>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Email</label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    className={errors.email ? 'input-error' : ''}
+                                />
+                                {errors.email && (
+                                    <span className="field-error">{errors.email}</span>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Téléphone</label>
+                                <input
+                                    type="text"
+                                    name="telephone"
+                                    value={formData.telephone}
+                                    onChange={handleChange}
+                                    maxLength="8"
+                                    className={errors.telephone ? 'input-error' : ''}
+                                />
+                                {errors.telephone && (
+                                    <span className="field-error">{errors.telephone}</span>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Adresse</label>
+                                <input
+                                    type="text"
+                                    name="adresse"
+                                    value={formData.adresse}
+                                    onChange={handleChange}
+                                    className={errors.adresse ? 'input-error' : ''}
+                                />
+                                {errors.adresse && (
+                                    <span className="field-error">{errors.adresse}</span>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Ville</label>
+                                <input
+                                    type="text"
+                                    name="ville"
+                                    value={formData.ville}
+                                    onChange={handleChange}
+                                    className={errors.ville ? 'input-error' : ''}
+                                />
+                                {errors.ville && (
+                                    <span className="field-error">{errors.ville}</span>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Rôle</label>
+                                <select
+                                    name="role"
+                                    value={formData.role}
+                                    onChange={handleChange}
+                                >
+                                    <option value="CLIENT">Client</option>
+                                    <option value="ADMIN">Administrateur</option>
+                                </select>
+                            </div>
+
+                            <div className="form-group">
+                                <label>Statut</label>
+                                <select
+                                    value={formData.actif ? 'true' : 'false'}
+                                    onChange={(e) =>
+                                        setFormData((previous) => ({
+                                            ...previous,
+                                            actif: e.target.value === 'true'
+                                        }))
+                                    }
+                                >
+                                    <option value="true">Actif</option>
+                                    <option value="false">Inactif</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div className="form-actions">
+                            <button
+                                type="button"
+                                className="cancel-button"
+                                onClick={handleCancel}
+                                disabled={saving}
+                            >
+                                Annuler
+                            </button>
+
+                            <button
+                                type="submit"
+                                className="save-button"
+                                disabled={saving}
+                            >
+                                {saving ? 'Enregistrement...' : 'Enregistrer les modifications'}
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            )}
+
+            {/* Tableau des utilisateurs */}
+            <div className="users-card">
+
+                <h2>Liste des utilisateurs</h2>
+
+                {loading ? (
+                    <p>Chargement des utilisateurs...</p>
+                ) : users.length === 0 ? (
+                    <p>Aucun utilisateur trouvé.</p>
+                ) : (
+                    <div className="table-container">
+                        <table className="users-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Rôle</th>
+                                    <th>Ville</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {users.map((user) => (
+                                    <tr key={user.id}>
+                                        <td>{user.id}</td>
+                                        <td>{user.nom}</td>
+                                        <td>{user.prenom}</td>
+                                        <td>{user.email}</td>
+                                        <td>{user.telephone}</td>
+                                        <td>
+                                            {user.role === 'ADMIN'
+                                                ? 'Administrateur'
+                                                : 'Client'}
+                                        </td>
+                                        <td>{user.ville}</td>
+                                        <td>
+                                            <span className={
+                                                user.actif
+                                                    ? 'status-active'
+                                                    : 'status-inactive'
+                                            }>
+                                                {user.actif ? 'Actif' : 'Inactif'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button
+                                                type="button"
+                                                className="edit-button"
+                                                onClick={() => handleEdit(user)}
+                                            >
+                                                Modifier
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+
+                        </table>
+                    </div>
                 )}
-              </div>
-
-              {/* PRENOM */}
-              <div className="form-group">
-                <label htmlFor="prenom">Prénom</label>
-                <input
-                  id="prenom"
-                  type="text"
-                  name="prenom"
-                  value={selectedUser.prenom}
-                  onChange={handleChange}
-                  required
-                />
-                {errors.prenom && (
-                  <span className="field-error">{errors.prenom}</span>
-                )}
-              </div>
-
-              {/* EMAIL */}
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={selectedUser.email}
-                  onChange={handleChange}
-                  className={errors.email ? 'input-error' : ''}
-                  required
-                />
-
-                {errors.email && (
-                  <span className="field-error">{errors.email}</span>
-                )}
-              </div>
-
-              {/* TELEPHONE */}
-              <div className="form-group">
-                <label htmlFor="telephone">Téléphone</label>
-                <input
-                  id="telephone"
-                  type="tel"
-                  name="telephone"
-                  value={selectedUser.telephone}
-                  onChange={handleChange}
-                  className={errors.telephone ? 'input-error' : ''}
-                  required
-                />
-
-                {errors.telephone && (
-                  <span className="field-error">{errors.telephone}</span>
-                )}
-              </div>
-
-              {/* ROLE */}
-              <div className="form-group">
-                <label htmlFor="role">Rôle</label>
-                <select
-                  id="role"
-                  name="role"
-                  value={selectedUser.role}
-                  onChange={handleChange}
-                >
-                  <option value="Client">Client</option>
-                  <option value="Admin">Admin</option>
-                </select>
-              </div>
-
-              {/* STATUT */}
-              <div className="form-group">
-                <label htmlFor="statut">Statut</label>
-                <select
-                  id="statut"
-                  name="statut"
-                  value={selectedUser.statut}
-                  onChange={handleChange}
-                >
-                  <option value="Actif">Actif</option>
-                  <option value="Inactif">Inactif</option>
-                </select>
-              </div>
-
-              {/* ADRESSE */}
-              <div className="form-group">
-                <label htmlFor="adresse">Adresse</label>
-                <input
-                  id="adresse"
-                  type="text"
-                  name="adresse"
-                  value={selectedUser.adresse}
-                  onChange={handleChange}
-                />
-              </div>
-
-              {/* VILLE */}
-              <div className="form-group">
-                <label htmlFor="ville">Ville</label>
-                <input
-                  id="ville"
-                  type="text"
-                  name="ville"
-                  value={selectedUser.ville}
-                  onChange={handleChange}
-                />
-              </div>
 
             </div>
 
-            {/* ACTIONS */}
-            <div className="form-actions">
-
-              <button
-                type="button"
-                className="cancel-button"
-                onClick={handleCancel}
-                disabled={saving}
-              >
-                Annuler
-              </button>
-
-              <button
-                type="submit"
-                className="save-button"
-                disabled={saving}
-              >
-                {saving
-                  ? 'Enregistrement...'
-                  : 'Enregistrer les modifications'}
-              </button>
-
-            </div>
-
-          </form>
         </div>
-      )}
-
-    </div>
-  );
+    );
 }
 
 export default AdminUsers;

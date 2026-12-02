@@ -1,0 +1,30 @@
+
+package com.pizzapetes.backend.repository;
+
+import com.pizzapetes.backend.entity.Commande;
+import com.pizzapetes.backend.entity.StatutCommande;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface CommandeRepository extends JpaRepository<Commande, Long> {
+
+    @Query("""
+        SELECT c FROM Commande c
+        JOIN FETCH c.utilisateur u
+        WHERE (CAST(:statut AS string) IS NULL OR c.statut = :statut)
+          AND (
+               :search IS NULL
+               OR LOWER(u.nom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+               OR LOWER(u.prenom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+               OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+          )
+        ORDER BY c.dateCommande DESC
+        """)
+    List<Commande> rechercher(
+            @Param("statut") StatutCommande statut,
+            @Param("search") String search
+    );
+}
