@@ -5,6 +5,9 @@ import com.pizzapetes.backend.entity.StatutCommande;
 import com.pizzapetes.backend.service.CommandeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
@@ -29,4 +32,15 @@ public class CommandeController {
     public ResponseEntity<CommandeDetailResponse> detail(@PathVariable Long id) {
         return ResponseEntity.ok(commandeService.getDetail(id));
     }
+
+    @PutMapping("/{id}/statut")
+    public ResponseEntity<Void> modifierStatut(
+            @PathVariable Long id,
+            @RequestBody ModifierStatutRequest request) {
+
+        commandeService.modifierStatut(id, request.getStatut());
+
+        return ResponseEntity.noContent().build();
+    }
+
 }

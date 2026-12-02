@@ -19,12 +19,17 @@ function AdminOrders() {
     const [statut, setStatut] = useState('');
 
     const [selectedOrder, setSelectedOrder] = useState(null);
+    const [nouveauStatut, setNouveauStatut] = useState('');
 
     const [loading, setLoading] = useState(true);
     const [detailsLoading, setDetailsLoading] = useState(false);
+    const [updatingStatus, setUpdatingStatus] = useState(false);
 
     const [error, setError] = useState('');
     const [detailsError, setDetailsError] = useState('');
+    const [statusMessage, setStatusMessage] = useState('');
+
+    const [refreshKey, setRefreshKey] = useState(0);
 
     // Récupérer le token JWT
     const getAuthHeaders = () => {
@@ -96,13 +101,14 @@ function AdminOrders() {
         chargerCommandes();
 
         return () => controller.abort();
-    }, [search, statut]);
+    }, [search, statut, refreshKey]);
 
     // Afficher les détails d'une commande
     const afficherDetails = async (id) => {
         try {
             setDetailsLoading(true);
             setDetailsError('');
+            setStatusMessage('');
             setSelectedOrder(null);
 
             const response = await fetch(`${API_URL}/${id}`, {
@@ -127,7 +133,9 @@ function AdminOrders() {
             }
 
             const data = await response.json();
+
             setSelectedOrder(data);
+            setNouveauStatut(data.statut);
 
         } catch (err) {
             setDetailsError(err.message || 'Erreur de connexion au Backend.');
@@ -136,10 +144,83 @@ function AdminOrders() {
         }
     };
 
+    // Modifier le statut d'une commande
+    const modifierStatut = async () => {
+        if (!selectedOrder) return;
+
+        if (!nouveauStatut) {
+            setDetailsError('Veuillez sélectionner un statut.');
+            return;
+        }
+
+        if (nouveauStatut === selectedOrder.statut) {
+            setStatusMessage('Le statut sélectionné est déjà celui de la commande.');
+            return;
+        }
+
+        try {
+            setUpdatingStatus(true);
+            setDetailsError('');
+            setStatusMessage('');
+
+            const response = await fetch(
+                `${API_URL}/${selectedOrder.idCommande}/statut`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        ...getAuthHeaders(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        statut: nouveauStatut
+                    })
+                }
+            );
+
+            if (response.status === 401) {
+                throw new Error('Session expirée. Veuillez vous reconnecter.');
+            }
+
+            if (response.status === 403) {
+                throw new Error('Accès refusé. Réservé aux administrateurs.');
+            }
+
+            if (response.status === 404) {
+                throw new Error('Commande introuvable.');
+            }
+
+            if (response.status === 400) {
+                throw new Error('Le statut envoyé est invalide.');
+            }
+
+            if (!response.ok) {
+                throw new Error('Erreur lors de la modification du statut.');
+            }
+
+            // Mettre à jour les détails affichés
+            setSelectedOrder(previous => ({
+                ...previous,
+                statut: nouveauStatut
+            }));
+
+            // Actualiser la liste des commandes
+            setRefreshKey(previous => previous + 1);
+
+            setStatusMessage('Le statut de la commande a été modifié avec succès.');
+
+        } catch (err) {
+            setDetailsError(err.message || 'Erreur de connexion au Backend.');
+        } finally {
+            setUpdatingStatus(false);
+        }
+    };
+
     // Fermer les détails
     const fermerDetails = () => {
         setSelectedOrder(null);
+        setNouveauStatut('');
         setDetailsError('');
+        setStatusMessage('');
     };
 
     // Formater la date
@@ -157,7 +238,9 @@ function AdminOrders() {
 
     // Formater le prix
     const formatPrice = (price) => {
-        if (price === null || price === undefined) return '0.000 DT';
+        if (price === null || price === undefined) {
+            return '0.000 DT';
+        }
 
         return `${Number(price).toFixed(3)} DT`;
     };
@@ -181,19 +264,22 @@ function AdminOrders() {
             <div className="admin-orders-header">
                 <div>
                     <h1>Gestion des commandes</h1>
-                    <p>Consultez les commandes et leurs détails.</p>
+                    <p>Consultez et gérez les commandes des clients.</p>
                 </div>
             </div>
 
+            {/* Liste des commandes */}
             <div className="orders-list-card">
 
                 <div className="orders-card-header">
                     <h2>Liste des commandes</h2>
+
                     <span className="orders-count">
                         {commandes.length} commande(s)
                     </span>
                 </div>
 
+                {/* Recherche et filtre */}
                 <div className="orders-filters">
 
                     <input
@@ -230,7 +316,9 @@ function AdminOrders() {
 
                 {!loading && !error && (
                     <div className="orders-table-container">
+
                         <table className="orders-table">
+
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -254,17 +342,21 @@ function AdminOrders() {
                                 ) : (
                                     commandes.map(commande => (
                                         <tr key={commande.idCommande}>
+
                                             <td>#{commande.idCommande}</td>
                                             <td>{commande.client}</td>
                                             <td>{commande.email}</td>
                                             <td>{formatDate(commande.dateCommande)}</td>
                                             <td>{commande.methode}</td>
+
                                             <td>
                                                 <span className={`status-badge ${getStatusClass(commande.statut)}`}>
                                                     {getStatusLabel(commande.statut)}
                                                 </span>
                                             </td>
+
                                             <td>{formatPrice(commande.total)}</td>
+
                                             <td>
                                                 <button
                                                     className="details-button"
@@ -273,24 +365,30 @@ function AdminOrders() {
                                                     Détails
                                                 </button>
                                             </td>
+
                                         </tr>
                                     ))
                                 )}
                             </tbody>
+
                         </table>
                     </div>
                 )}
+
             </div>
 
+            {/* Chargement des détails */}
             {detailsLoading && (
                 <div className="order-details-card">
                     <p>Chargement des détails...</p>
                 </div>
             )}
 
+            {/* Erreur détails */}
             {detailsError && (
                 <div className="order-details-card">
                     <p className="orders-error">{detailsError}</p>
+
                     <button
                         className="details-button"
                         onClick={fermerDetails}
@@ -300,17 +398,18 @@ function AdminOrders() {
                 </div>
             )}
 
-            {selectedOrder && (
+            {/* Détails de la commande */}
+            {selectedOrder && !detailsLoading && (
                 <div className="order-details-card">
 
                     <div className="details-header">
+
                         <div>
                             <h2>
                                 Détails de la commande #{selectedOrder.idCommande}
                             </h2>
-                            <p>
-                                {selectedOrder.client}
-                            </p>
+
+                            <p>{selectedOrder.client}</p>
                         </div>
 
                         <button
@@ -319,8 +418,10 @@ function AdminOrders() {
                         >
                             Fermer
                         </button>
+
                     </div>
 
+                    {/* Informations de la commande */}
                     <div className="order-info-grid">
 
                         <div className="order-info-item">
@@ -339,7 +440,8 @@ function AdminOrders() {
                         </div>
 
                         <div className="order-info-item">
-                            <span>Statut</span>
+                            <span>Statut actuel</span>
+
                             <strong className={`status-badge ${getStatusClass(selectedOrder.statut)}`}>
                                 {getStatusLabel(selectedOrder.statut)}
                             </strong>
@@ -352,10 +454,64 @@ function AdminOrders() {
 
                     </div>
 
+                    {/* Modification du statut */}
+                    <div className="change-status-section">
+
+                        <h3>Modifier le statut de la commande</h3>
+
+                        <div className="status-update-controls">
+
+                            <select
+                                value={nouveauStatut}
+                                onChange={(e) => {
+                                    setNouveauStatut(e.target.value);
+                                    setStatusMessage('');
+                                    setDetailsError('');
+                                }}
+                                disabled={updatingStatus}
+                            >
+                                {statuts
+                                    .filter(item => item.value !== '')
+                                    .map(item => (
+                                        <option
+                                            key={item.value}
+                                            value={item.value}
+                                        >
+                                            {item.label}
+                                        </option>
+                                    ))}
+                            </select>
+
+                            <button
+                                className="details-button"
+                                onClick={modifierStatut}
+                                disabled={
+                                    updatingStatus ||
+                                    nouveauStatut === selectedOrder.statut
+                                }
+                            >
+                                {updatingStatus
+                                    ? 'Modification...'
+                                    : 'Modifier le statut'}
+                            </button>
+
+                        </div>
+
+                        {statusMessage && (
+                            <p className="status-success">
+                                {statusMessage}
+                            </p>
+                        )}
+
+                    </div>
+
+                    {/* Articles commandés */}
                     <h3>Articles commandés</h3>
 
                     <div className="orders-table-container">
+
                         <table className="orders-table">
+
                             <thead>
                                 <tr>
                                     <th>Pizza</th>
@@ -374,11 +530,13 @@ function AdminOrders() {
                                             <td>{ligne.pizza}</td>
                                             <td>{ligne.taille}</td>
                                             <td>{ligne.pate}</td>
+
                                             <td>
                                                 {ligne.garnitures?.length > 0
                                                     ? ligne.garnitures.join(', ')
                                                     : 'Aucune'}
                                             </td>
+
                                             <td>{ligne.quantite}</td>
                                             <td>{formatPrice(ligne.prixUnitaire)}</td>
                                         </tr>
@@ -391,7 +549,9 @@ function AdminOrders() {
                                     </tr>
                                 )}
                             </tbody>
+
                         </table>
+
                     </div>
 
                     <div className="order-total">

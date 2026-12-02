@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
@@ -58,5 +59,25 @@ public class CommandeService {
                 c.getStatut().name(),
                 c.getTotal(),
                 lignes);
+    }
+    @Transactional
+    public void modifierStatut(Long id, StatutCommande nouveauStatut) {
+
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Commande introuvable"
+                ));
+
+        if (nouveauStatut == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Statut invalide"
+            );
+        }
+
+        commande.setStatut(nouveauStatut);
+
+        commandeRepository.save(commande);
     }
 }
