@@ -62,17 +62,28 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
 
+                        // Existing authentication routes
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
+                        // Existing client profile routes
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
+                        // Existing administration routes
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
 
+                        // US26: Management of customization options
+                        .requestMatchers(
+                                "/api/tailles/**",
+                                "/api/pates/**",
+                                "/api/garnitures/**"
+                        ).hasRole("ADMIN")
+
+                        // All other routes
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

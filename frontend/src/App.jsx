@@ -13,6 +13,7 @@ import Profil from './Pages/Profil';
 import Admin from './Pages/Admin';
 import Client from './Pages/Client';
 import GestionUtilisateurs from './Pages/GestionUtilisateurs';
+import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 
 function App() {
   return (
@@ -34,9 +35,16 @@ function App() {
 
         {/* Espace administrateur */}
         <Route path="/admin" element={<Admin />} />
+
         <Route
           path="/admin/clients"
           element={<GestionUtilisateurs />}
+        />
+
+        {/* Gestion des options de personnalisation - US26 */}
+        <Route
+          path="/admin/options"
+          element={<OptionsPersonnalisation />}
         />
 
         {/* Espace client */}

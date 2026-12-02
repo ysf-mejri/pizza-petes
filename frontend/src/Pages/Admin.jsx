@@ -16,28 +16,21 @@ function Admin() {
 
     <div className="admin-page">
 
-      {/* =====================================
-           HEADER
-      ====================================== */}
-
+      {/* HEADER */}
       <header className="admin-header">
 
-        {/* Groupe logo et titre */}
         <div className="admin-header-brand">
 
-          {/* Logo de Pizza Pete's */}
           <img
             src="/Logo.jpg"
             alt="Logo Pizza Pete's"
             className="admin-logo"
           />
 
-          {/* Titre de l'espace administratif */}
           <h2>Espace administratif</h2>
 
         </div>
 
-        {/* Bouton de déconnexion */}
         <button
           type="button"
           className="admin-logout"
@@ -47,13 +40,9 @@ function Admin() {
 
       </header>
 
-      {/* =====================================
-           CONTENU PRINCIPAL
-      ====================================== */}
-
+      {/* CONTENU PRINCIPAL */}
       <main className="admin-container">
 
-        {/* Présentation de l'espace administratif */}
         <section className="admin-intro">
 
           <h1>Ensemble, faisons grandir Pizza Pete's !</h1>
@@ -65,13 +54,10 @@ function Admin() {
 
         </section>
 
-        {/* =====================================
-             LES QUATRE BLOCS DE GESTION
-        ====================================== */}
-
+        {/* BLOCS DE GESTION */}
         <section className="admin-sections">
 
-          {/* Bloc Gestion des clients */}
+          {/* Gestion des clients */}
           <article className="admin-card">
 
             <div className="admin-card-icon">
@@ -95,7 +81,7 @@ function Admin() {
 
           </article>
 
-          {/* Bloc Gestion des commandes */}
+          {/* Gestion des commandes */}
           <article className="admin-card">
 
             <div className="admin-card-icon">
@@ -119,7 +105,7 @@ function Admin() {
 
           </article>
 
-          {/* Bloc Gestion du catalogue */}
+          {/* Gestion du catalogue */}
           <article className="admin-card">
 
             <div className="admin-card-icon">
@@ -142,7 +128,7 @@ function Admin() {
 
           </article>
 
-          {/* Bloc Gestion des options personnalisées */}
+          {/* Gestion des options personnalisées - US26 */}
           <article className="admin-card">
 
             <div className="admin-card-icon">
@@ -157,12 +143,12 @@ function Admin() {
               personnaliser leurs pizzas.
             </p>
 
-            <button
-              type="button"
+            <Link
+              to="/admin/options"
               className="admin-card-button"
             >
               Gérer les options
-            </button>
+            </Link>
 
           </article>
 
@@ -170,10 +156,7 @@ function Admin() {
 
       </main>
 
-      {/* =====================================
-           FOOTER
-      ====================================== */}
-
+      {/* FOOTER */}
       <footer className="admin-footer">
 
         <p>© 2026 Pizza Pete's - Tous droits réservés.</p>

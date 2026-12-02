@@ -1,0 +1,351 @@
+
+/* PAGE GENERALE */
+.categorie-admin-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg, #fff8f0);
+  color: var(--color-text, #2b2b2b);
+  font-family: var(--font-main, "Poppins", sans-serif);
+}
+
+/* HEADER */
+.categorie-admin-header {
+  min-height: 80px;
+  padding: 8px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #fff8f0;
+  border-bottom: 2px solid #d62828;
+}
+
+.categorie-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.categorie-admin-logo {
+  width: 145px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.categorie-admin-brand h2 {
+  margin: 0;
+  color: #d62828;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.categorie-admin-logout {
+  padding: 10px 20px;
+  color: white;
+  background: #d62828;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.categorie-admin-logout:hover {
+  background: #a61e1e;
+}
+
+/* CONTENU PRINCIPAL */
+.gestion-categorie-page {
+  width: 100%;
+  flex: 1;
+  padding: 35px 6%;
+}
+
+/* BOUTON RETOUR AUX CATÉGORIES */
+.retour-button {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 9px 16px;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.retour-button:hover {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.retour-button:hover {
+  background: #a61e1e;
+  transform: translateY(-2px);
+}
+
+.retour-button:focus-visible {
+  outline: 3px solid #f4a300;
+  outline-offset: 3px;
+}
+
+/* TITRE ET DESCRIPTION */
+.gestion-categorie-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 28px 0;
+}
+
+.gestion-eyebrow {
+  color: #d62828;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.gestion-categorie-header h1 {
+  margin: 10px 0;
+  color: #d62828;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.gestion-title-line {
+  width: 65px;
+  height: 4px;
+  margin: 10px 0 14px;
+  background: #f4a300;
+  border-radius: 5px;
+}
+
+.gestion-categorie-header p {
+  margin: 0;
+  color: #6b6b6b;
+  font-size: 14px;
+}
+
+/* BOUTON AJOUTER */
+.ajouter-option-button,
+.gestion-empty button {
+  padding: 12px 22px;
+  color: white;
+  background: #d62828;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.ajouter-option-button:hover,
+.gestion-empty button:hover {
+  background: #a61e1e;
+}
+
+/* TABLEAU */
+.gestion-table-container {
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e5ddd3;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.gestion-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.gestion-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* En-tête */
+.gestion-table th {
+  padding: 17px 20px;
+  color: white;
+  background: #d62828;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gestion-table td {
+  padding: 17px 20px;
+  border-bottom: 1px solid #e5ddd3;
+  font-size: 14px;
+}
+
+.gestion-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.gestion-table tbody tr:hover {
+  background: #fffaf5;
+}
+
+.actions-heading {
+  text-align: center;
+}
+
+/* ACTIONS */
+.gestion-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.modifier-button,
+.supprimer-button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.modifier-button {
+  color: #9a6500;
+  background: #fff4d9;
+  border: 1px solid #f4dfaa;
+}
+
+.modifier-button:hover {
+  background: #ffe9ad;
+}
+
+.supprimer-button {
+  color: #c62828;
+  background: #fff0ef;
+  border: 1px solid #f2cccc;
+}
+
+.supprimer-button:hover {
+  color: white;
+  background: #c62828;
+}
+
+/* DISPONIBILITE */
+.availability {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.available {
+  color: #237b48;
+  background: #e8f6ed;
+}
+
+.unavailable {
+  color: #a52b2b;
+  background: #fdecec;
+}
+
+/* CHARGEMENT ET LISTE VIDE */
+.gestion-message,
+.gestion-empty {
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.gestion-empty h2 {
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.gestion-empty p {
+  margin-bottom: 22px;
+  color: #6b6b6b;
+  font-size: 14px;
+}
+
+/* ERREUR */
+.gestion-error {
+  margin-bottom: 20px;
+  padding: 13px 16px;
+  color: #a52222;
+  background: #fff0ef;
+  border: 1px solid #f2cccc;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* FOOTER */
+.categorie-admin-footer {
+  padding: 18px 20px;
+  color: white;
+  background: #d62828;
+  text-align: center;
+  font-size: 13px;
+}
+
+.categorie-admin-footer p {
+  margin: 4px 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 700px) {
+  .categorie-admin-header {
+    padding: 10px 16px;
+  }
+
+  .categorie-admin-logo {
+    width: 90px;
+    height: 55px;
+  }
+
+  .categorie-admin-brand {
+    gap: 8px;
+  }
+
+  .categorie-admin-brand h2 {
+    font-size: 15px;
+  }
+
+  .categorie-admin-logout {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .gestion-categorie-page {
+    padding: 24px 16px;
+  }
+
+  .gestion-categorie-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gestion-categorie-header h1 {
+    font-size: 24px;
+  }
+
+  .gestion-actions {
+    flex-direction: column;
+  }
+
+  .gestion-table th,
+  .gestion-table td {
+    padding: 13px 12px;
+  }
+}
+
