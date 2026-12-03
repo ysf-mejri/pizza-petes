@@ -238,6 +238,47 @@ public class UtilisateurService {
     public List<Utilisateur> recupererTousLesUtilisateurs() {
         return utilisateurRepository.findAll();
     }
+    // ==========================================
+    // MODIFICATION D'UN UTILISATEUR (US-16)
+    // ==========================================
+
+    public Utilisateur modifierUtilisateur(
+            Long id,
+            Utilisateur nouvellesInformations) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+
+        String nouvelEmail = nouvellesInformations.getEmail();
+
+        if (nouvelEmail == null || nouvelEmail.isBlank()) {
+            throw new IllegalArgumentException("L'email est obligatoire.");
+        }
+
+        nouvelEmail = nouvelEmail.trim().toLowerCase();
+
+        // Vérifier si l'email est déjà utilisé par un autre utilisateur
+        if (!utilisateur.getEmail().equalsIgnoreCase(nouvelEmail)
+                && utilisateurRepository.existsByEmail(nouvelEmail)) {
+            throw new IllegalArgumentException("Cet email est déjà utilisé.");
+        }
+
+        utilisateur.setNom(nouvellesInformations.getNom().trim());
+        utilisateur.setPrenom(nouvellesInformations.getPrenom().trim());
+        utilisateur.setEmail(nouvelEmail);
+        utilisateur.setTelephone(nouvellesInformations.getTelephone());
+        utilisateur.setAdresse(nouvellesInformations.getAdresse());
+        utilisateur.setVille(nouvellesInformations.getVille());
+        utilisateur.setRole(nouvellesInformations.getRole());
+        utilisateur.setActif(nouvellesInformations.isActif());
+
+        // On ne modifie pas le mot de passe
+        return utilisateurRepository.save(utilisateur);
+    }
 
     // ==========================================
     // SUPPRESSION D'UN UTILISATEUR (US-18)

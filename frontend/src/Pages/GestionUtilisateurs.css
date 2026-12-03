@@ -346,3 +346,151 @@
     min-width: 950px;
   }
 }
+
+/* MODAL DE MODIFICATION */
+.edit-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.edit-modal {
+  background: #fff;
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.edit-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 25px;
+}
+
+.edit-modal-header h2 {
+  margin: 0 0 6px;
+  color: #2b2b2b;
+}
+
+.edit-modal-header p {
+  margin: 0;
+  color: #777;
+}
+
+.modal-close-button {
+  border: none;
+  background: transparent;
+  font-size: 28px;
+  cursor: pointer;
+  color: #777;
+}
+
+.edit-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.edit-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.edit-form-group label {
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.edit-form-group input,
+.edit-form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #e5ddd3;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.edit-form-group input:focus,
+.edit-form-group select:focus {
+  outline: none;
+  border-color: #d62828;
+}
+
+.form-error {
+  color: #d62828;
+  font-size: 12px;
+}
+
+.edit-checkbox-group {
+  justify-content: center;
+}
+
+.edit-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: normal !important;
+}
+
+.edit-checkbox-label input {
+  width: auto;
+}
+
+.edit-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.modal-cancel-button,
+.modal-save-button {
+  padding: 11px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+}
+
+.modal-cancel-button {
+  background: #eee;
+  color: #333;
+}
+
+.modal-save-button {
+  background: #d62828;
+  color: white;
+}
+
+.modal-save-button:hover {
+  background: #a61e1e;
+}
+
+.modal-cancel-button:disabled,
+.modal-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .edit-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-modal {
+    padding: 20px;
+  }
+}

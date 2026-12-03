@@ -13,11 +13,29 @@ function GestionUtilisateurs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // US-16 : Modification des utilisateurs
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const [formData, setFormData] = useState({
+    nom: "",
+    prenom: "",
+    email: "",
+    telephone: "",
+    adresse: "",
+    ville: "",
+    role: "CLIENT",
+    actif: true,
+  });
+
+  const [formErrors, setFormErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
   const handleLogout = () => {
     deconnecter();
     navigate("/login");
   };
 
+  // Récupérer les utilisateurs
   useEffect(() => {
     const recupererUtilisateurs = async () => {
       try {
@@ -55,6 +73,7 @@ function GestionUtilisateurs() {
     recupererUtilisateurs();
   }, []);
 
+  // Supprimer un utilisateur
   const supprimerUtilisateur = async (id) => {
     try {
       const token = localStorage.getItem("token");
@@ -83,6 +102,7 @@ function GestionUtilisateurs() {
     }
   };
 
+  // Activer ou désactiver un utilisateur
   const changerStatut = async (id, actif) => {
     try {
       const token = localStorage.getItem("token");
@@ -117,6 +137,141 @@ function GestionUtilisateurs() {
     }
   };
 
+  // Ouvrir le modal avec les informations de l'utilisateur
+  const handleEdit = (user) => {
+    setSelectedUser(user);
+
+    setFormData({
+      nom: user.nom || "",
+      prenom: user.prenom || "",
+      email: user.email || "",
+      telephone: user.telephone || "",
+      adresse: user.adresse || "",
+      ville: user.ville || "",
+      role: user.role || "CLIENT",
+      actif: user.actif ?? true,
+    });
+
+    setFormErrors({});
+  };
+
+  // Fermer le modal
+  const handleCloseModal = () => {
+    setSelectedUser(null);
+    setFormErrors({});
+  };
+
+  // Modifier les valeurs du formulaire
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+
+    setFormErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  // Validation des informations
+  const validateForm = () => {
+    const errors = {};
+
+    if (!formData.nom.trim()) {
+      errors.nom = "Le nom est obligatoire.";
+    }
+
+    if (!formData.prenom.trim()) {
+      errors.prenom = "Le prénom est obligatoire.";
+    }
+
+    if (!formData.email.trim()) {
+      errors.email = "L'email est obligatoire.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errors.email = "Format d'email invalide.";
+    }
+
+    if (!formData.telephone.trim()) {
+      errors.telephone = "Le téléphone est obligatoire.";
+    } else if (!/^[0-9]{8}$/.test(formData.telephone)) {
+      errors.telephone = "Le téléphone doit contenir 8 chiffres.";
+    }
+
+    if (!formData.adresse.trim()) {
+      errors.adresse = "L'adresse est obligatoire.";
+    }
+
+    if (!formData.ville.trim()) {
+      errors.ville = "La ville est obligatoire.";
+    }
+
+    setFormErrors(errors);
+
+    return Object.keys(errors).length === 0;
+  };
+
+  // Enregistrer les modifications
+  const handleSave = async (e) => {
+    e.preventDefault();
+
+    if (!validateForm() || !selectedUser) {
+      return;
+    }
+
+    try {
+      setSaving(true);
+
+      const token = localStorage.getItem("token");
+
+      const response = await axios.put(
+        `http://localhost:8080/api/utilisateurs/${selectedUser.idUtilisateur}`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const utilisateurModifie = response.data;
+
+      setUtilisateurs((prev) =>
+        prev.map((user) =>
+          user.idUtilisateur === selectedUser.idUtilisateur
+            ? utilisateurModifie
+            : user
+        )
+      );
+
+      handleCloseModal();
+      alert("Utilisateur modifié avec succès.");
+    } catch (err) {
+      console.error("Erreur modification :", err.response || err);
+
+      if (err.response?.status === 400) {
+        const erreursBackend = err.response.data;
+
+        if (typeof erreursBackend === "object" && erreursBackend !== null) {
+          setFormErrors(erreursBackend);
+        } else {
+          alert("Les informations saisies sont invalides.");
+        }
+      } else {
+        alert(
+          err.response?.data?.message ||
+          "Erreur lors de la modification de l'utilisateur."
+        );
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Filtrer les utilisateurs
   const utilisateursFiltres = utilisateurs.filter((user) => {
     const terme = recherche.trim().toLowerCase();
     const nom = (user.nom || "").toLowerCase();
@@ -236,6 +391,7 @@ function GestionUtilisateurs() {
                           <button
                             className="edit-button"
                             type="button"
+                            onClick={() => handleEdit(user)}
                           >
                             Modifier
                           </button>
@@ -284,6 +440,166 @@ function GestionUtilisateurs() {
           )}
         </div>
       </main>
+
+      {/* MODAL DE MODIFICATION */}
+      {selectedUser && (
+        <div
+          className="edit-modal-overlay"
+          onClick={handleCloseModal}
+        >
+          <div
+            className="edit-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="edit-modal-header">
+              <div>
+                <h2>Modifier un utilisateur</h2>
+                <p>Modifiez les informations du compte.</p>
+              </div>
+
+              <button
+                type="button"
+                className="modal-close-button"
+                onClick={handleCloseModal}
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleSave}>
+              <div className="edit-form-grid">
+
+                <div className="edit-form-group">
+                  <label htmlFor="nom">Nom</label>
+                  <input
+                    id="nom"
+                    name="nom"
+                    value={formData.nom}
+                    onChange={handleChange}
+                  />
+                  {formErrors.nom && (
+                    <span className="form-error">{formErrors.nom}</span>
+                  )}
+                </div>
+
+                <div className="edit-form-group">
+                  <label htmlFor="prenom">Prénom</label>
+                  <input
+                    id="prenom"
+                    name="prenom"
+                    value={formData.prenom}
+                    onChange={handleChange}
+                  />
+                  {formErrors.prenom && (
+                    <span className="form-error">{formErrors.prenom}</span>
+                  )}
+                </div>
+
+                <div className="edit-form-group">
+                  <label htmlFor="email">Email</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                  />
+                  {formErrors.email && (
+                    <span className="form-error">{formErrors.email}</span>
+                  )}
+                </div>
+
+                <div className="edit-form-group">
+                  <label htmlFor="telephone">Téléphone</label>
+                  <input
+                    id="telephone"
+                    name="telephone"
+                    value={formData.telephone}
+                    onChange={handleChange}
+                    maxLength="8"
+                  />
+                  {formErrors.telephone && (
+                    <span className="form-error">{formErrors.telephone}</span>
+                  )}
+                </div>
+
+                <div className="edit-form-group">
+                  <label htmlFor="adresse">Adresse</label>
+                  <input
+                    id="adresse"
+                    name="adresse"
+                    value={formData.adresse}
+                    onChange={handleChange}
+                  />
+                  {formErrors.adresse && (
+                    <span className="form-error">{formErrors.adresse}</span>
+                  )}
+                </div>
+
+                <div className="edit-form-group">
+                  <label htmlFor="ville">Ville</label>
+                  <input
+                    id="ville"
+                    name="ville"
+                    value={formData.ville}
+                    onChange={handleChange}
+                  />
+                  {formErrors.ville && (
+                    <span className="form-error">{formErrors.ville}</span>
+                  )}
+                </div>
+
+                <div className="edit-form-group">
+                  <label htmlFor="role">Rôle</label>
+                  <select
+                    id="role"
+                    name="role"
+                    value={formData.role}
+                    onChange={handleChange}
+                  >
+                    <option value="CLIENT">Client</option>
+                    <option value="ADMIN">Administrateur</option>
+                  </select>
+                </div>
+
+                <div className="edit-form-group edit-checkbox-group">
+                  <label htmlFor="actif">Statut du compte</label>
+                  <label className="edit-checkbox-label">
+                    <input
+                      id="actif"
+                      name="actif"
+                      type="checkbox"
+                      checked={formData.actif}
+                      onChange={handleChange}
+                    />
+                    Compte actif
+                  </label>
+                </div>
+
+              </div>
+
+              <div className="edit-modal-actions">
+                <button
+                  type="button"
+                  className="modal-cancel-button"
+                  onClick={handleCloseModal}
+                  disabled={saving}
+                >
+                  Annuler
+                </button>
+
+                <button
+                  type="submit"
+                  className="modal-save-button"
+                  disabled={saving}
+                >
+                  {saving ? "Enregistrement..." : "Enregistrer"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* FOOTER */}
       <footer className="users-footer">
