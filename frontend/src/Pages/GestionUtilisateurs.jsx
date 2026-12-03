@@ -1,13 +1,22 @@
 
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./GestionUtilisateurs.css";
 import axios from "axios";
+import { deconnecter } from "../utils/deconnexion";
 
 function GestionUtilisateurs() {
+  const navigate = useNavigate();
+
   const [utilisateurs, setUtilisateurs] = useState([]);
   const [recherche, setRecherche] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const handleLogout = () => {
+    deconnecter();
+    navigate("/login");
+  };
 
   useEffect(() => {
     const recupererUtilisateurs = async () => {
@@ -140,10 +149,7 @@ function GestionUtilisateurs() {
         <button
           type="button"
           className="users-logout"
-          onClick={() => {
-            localStorage.removeItem("token");
-            window.location.href = "/login";
-          }}
+          onClick={handleLogout}
         >
           Déconnexion
         </button>

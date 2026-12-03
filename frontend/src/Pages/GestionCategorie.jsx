@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { tailleAPI, pateAPI, garnitureAPI } from "../services/api";
+import { deconnecter } from "../utils/deconnexion";
 import OptionFormModal from "./OptionFormModal";
 import "./GestionCategorie.css";
 
@@ -89,6 +91,7 @@ const configurations = {
 };
 
 function GestionCategorie({ categorie, onRetour }) {
+  const navigate = useNavigate();
   const config = configurations[categorie];
 
   const [options, setOptions] = useState([]);
@@ -97,6 +100,11 @@ function GestionCategorie({ categorie, onRetour }) {
   const [modalOuverte, setModalOuverte] = useState(false);
   const [optionEnModification, setOptionEnModification] = useState(null);
   const [operationEnCours, setOperationEnCours] = useState(false);
+
+  const handleLogout = () => {
+    deconnecter();
+    navigate("/login");
+  };
 
   const chargerOptions = async () => {
     if (!config) return;
@@ -180,11 +188,6 @@ function GestionCategorie({ categorie, onRetour }) {
     }
   };
 
-  const deconnexion = () => {
-    localStorage.removeItem("token");
-    window.location.href = "/login";
-  };
-
   if (!config) {
     return <p>Catégorie introuvable.</p>;
   }
@@ -207,7 +210,7 @@ function GestionCategorie({ categorie, onRetour }) {
         <button
           type="button"
           className="categorie-admin-logout"
-          onClick={deconnexion}
+          onClick={handleLogout}
         >
           Déconnexion
         </button>

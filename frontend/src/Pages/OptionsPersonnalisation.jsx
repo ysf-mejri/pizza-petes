@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { deconnecter } from "../utils/deconnexion";
 import GestionCategorie from "./GestionCategorie";
 import "./OptionsPersonnalisation.css";
 
@@ -36,7 +38,13 @@ const categories = [
 ];
 
 function OptionsPersonnalisation() {
+  const navigate = useNavigate();
   const [categorieActive, setCategorieActive] = useState(null);
+
+  const handleLogout = () => {
+    deconnecter();
+    navigate("/login");
+  };
 
   // Ouverture de la gestion d'une catégorie
   if (categorieActive) {
@@ -66,10 +74,7 @@ function OptionsPersonnalisation() {
         <button
           type="button"
           className="options-logout"
-          onClick={() => {
-            localStorage.removeItem("token");
-            window.location.href = "/login";
-          }}
+          onClick={handleLogout}
         >
           Déconnexion
         </button>
