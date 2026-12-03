@@ -541,3 +541,98 @@
         align-items: flex-end;
     }
 }
+
+/* =====================================
+   CANCEL ORDER
+===================================== */
+
+.cancel-order-button {
+    min-height: 40px;
+    padding: 9px 16px;
+    background: #c62828;
+    color: #fff;
+    border: none;
+    border-radius: var(--radius, 8px);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.cancel-order-button:hover {
+    background: #a61e1e;
+    transform: translateY(-1px);
+}
+
+.cancel-order-button:active {
+    transform: scale(0.97);
+}
+
+.cancel-order-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =====================================
+   CANCEL CONFIRMATION MODAL
+===================================== */
+
+.cancel-confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+.cancel-confirmation-modal {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid var(--color-border, #e5ddd3);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    animation: orderModalAppear 0.2s ease;
+}
+
+.cancel-confirmation-modal h3 {
+    margin: 0 0 16px;
+    color: #c62828;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.cancel-confirmation-modal p {
+    margin-bottom: 12px;
+    color: var(--color-text, #2b2b2b);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cancel-confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+@media (max-width: 480px) {
+    .cancel-confirmation-modal {
+        padding: 20px;
+    }
+
+    .cancel-confirmation-actions {
+        flex-direction: column;
+    }
+
+    .cancel-confirmation-actions button {
+        width: 100%;
+    }
+}

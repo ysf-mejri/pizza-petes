@@ -40,4 +40,10 @@ public class CommandeController {
 
         return ResponseEntity.ok().build();
     }
+
+    @PutMapping("/{id}/annuler")
+    public ResponseEntity<Void> annulerCommande(@PathVariable Long id) {
+        commandeService.annulerCommande(id);
+        return ResponseEntity.ok().build();
+    }
 }

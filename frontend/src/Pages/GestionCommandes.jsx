@@ -24,6 +24,8 @@ function GestionCommandes() {
     const [loading, setLoading] = useState(true);
     const [detailsLoading, setDetailsLoading] = useState(false);
     const [updatingStatus, setUpdatingStatus] = useState(false);
+    const [cancellingOrder, setCancellingOrder] = useState(false);
+    const [showCancelConfirmation, setShowCancelConfirmation] = useState(false);
 
     const [error, setError] = useState('');
     const [detailsError, setDetailsError] = useState('');
@@ -41,6 +43,11 @@ function GestionCommandes() {
         return {
             Authorization: `Bearer ${token}`
         };
+    };
+
+    // Vérifier si la commande peut être annulée
+    const commandeAnnulable = (status) => {
+        return status === 'EN_ATTENTE' || status === 'EN_PREPARATION';
     };
 
     // Charger les commandes avec recherche et filtre
@@ -109,6 +116,7 @@ function GestionCommandes() {
             setDetailsError('');
             setStatusMessage('');
             setSelectedOrder(null);
+            setShowCancelConfirmation(false);
 
             const response = await fetch(`${API_URL}/${id}`, {
                 method: 'GET',
@@ -149,6 +157,11 @@ function GestionCommandes() {
 
         if (!nouveauStatut) {
             setDetailsError('Veuillez sélectionner un statut.');
+            return;
+        }
+
+        if (nouveauStatut === 'ANNULEE') {
+            setDetailsError('Utilisez le bouton d’annulation pour annuler une commande.');
             return;
         }
 
@@ -212,14 +225,74 @@ function GestionCommandes() {
         }
     };
 
+    // Annuler une commande après confirmation
+    const annulerCommande = async () => {
+        if (!selectedOrder || !commandeAnnulable(selectedOrder.statut)) {
+            setShowCancelConfirmation(false);
+            return;
+        }
+
+        try {
+            setCancellingOrder(true);
+            setDetailsError('');
+            setStatusMessage('');
+
+            const response = await fetch(
+                `${API_URL}/${selectedOrder.idCommande}/annuler`,
+                {
+                    method: 'PUT',
+                    headers: getAuthHeaders()
+                }
+            );
+
+            if (response.status === 401) {
+                throw new Error('Session expirée. Veuillez vous reconnecter.');
+            }
+
+            if (response.status === 403) {
+                throw new Error('Accès refusé. Réservé aux administrateurs.');
+            }
+
+            if (response.status === 404) {
+                throw new Error('Commande introuvable.');
+            }
+
+            if (response.status === 400) {
+                throw new Error('Cette commande ne peut pas être annulée.');
+            }
+
+            if (!response.ok) {
+                throw new Error('Erreur lors de l’annulation de la commande.');
+            }
+
+            setSelectedOrder(previous => ({
+                ...previous,
+                statut: 'ANNULEE'
+            }));
+
+            setNouveauStatut('ANNULEE');
+            setShowCancelConfirmation(false);
+            setRefreshKey(previous => previous + 1);
+
+            setStatusMessage('La commande a été annulée avec succès.');
+
+        } catch (err) {
+            setDetailsError(err.message || 'Erreur de connexion au Backend.');
+            setShowCancelConfirmation(false);
+        } finally {
+            setCancellingOrder(false);
+        }
+    };
+
     // Fermer le modal
     const fermerDetails = () => {
-        if (updatingStatus) return;
+        if (updatingStatus || cancellingOrder) return;
 
         setSelectedOrder(null);
         setNouveauStatut('');
         setDetailsError('');
         setStatusMessage('');
+        setShowCancelConfirmation(false);
     };
 
     const formatDate = (date) => {
@@ -390,7 +463,7 @@ function GestionCommandes() {
                             <button
                                 className="close-details-button"
                                 onClick={fermerDetails}
-                                disabled={updatingStatus}
+                                disabled={updatingStatus || cancellingOrder}
                             >
                                 Fermer
                             </button>
@@ -450,10 +523,10 @@ function GestionCommandes() {
                                                 setStatusMessage('');
                                                 setDetailsError('');
                                             }}
-                                            disabled={updatingStatus}
+                                            disabled={updatingStatus || cancellingOrder}
                                         >
                                             {statuts
-                                                .filter(item => item.value !== '')
+                                                .filter(item => item.value !== '' && item.value !== 'ANNULEE')
                                                 .map(item => (
                                                     <option
                                                         key={item.value}
@@ -469,6 +542,7 @@ function GestionCommandes() {
                                             onClick={modifierStatut}
                                             disabled={
                                                 updatingStatus ||
+                                                cancellingOrder ||
                                                 nouveauStatut === selectedOrder.statut
                                             }
                                         >
@@ -481,6 +555,35 @@ function GestionCommandes() {
                                     {statusMessage && (
                                         <p className="status-success">
                                             {statusMessage}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Annulation de la commande */}
+                                <div className="change-status-section">
+                                    <h3>Annulation de la commande</h3>
+
+                                    {commandeAnnulable(selectedOrder.statut) ? (
+                                        <>
+                                            <p>
+                                                Cette commande peut être annulée.
+                                            </p>
+
+                                            <button
+                                                className="cancel-order-button"
+                                                onClick={() => {
+                                                    setDetailsError('');
+                                                    setShowCancelConfirmation(true);
+                                                }}
+                                                disabled={updatingStatus || cancellingOrder}
+                                            >
+                                                Annuler la commande
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <p>
+                                            Cette commande ne peut pas être annulée
+                                            avec son statut actuel.
                                         </p>
                                     )}
                                 </div>
@@ -532,6 +635,45 @@ function GestionCommandes() {
                                     <strong>{formatPrice(selectedOrder.total)}</strong>
                                 </div>
                             </>
+                        )}
+
+                        {/* Confirmation d'annulation */}
+                        {showCancelConfirmation && selectedOrder && (
+                            <div className="cancel-confirmation-overlay">
+                                <div
+                                    className="cancel-confirmation-modal"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <h3>Confirmer l'annulation</h3>
+
+                                    <p>
+                                        Voulez-vous vraiment annuler la commande
+                                        #{selectedOrder.idCommande} ?
+                                    </p>
+
+                                    <p>Cette action modifiera son statut en « Annulée ».</p>
+
+                                    <div className="cancel-confirmation-actions">
+                                        <button
+                                            className="close-details-button"
+                                            onClick={() => setShowCancelConfirmation(false)}
+                                            disabled={cancellingOrder}
+                                        >
+                                            Retour
+                                        </button>
+
+                                        <button
+                                            className="cancel-order-button"
+                                            onClick={annulerCommande}
+                                            disabled={cancellingOrder}
+                                        >
+                                            {cancellingOrder
+                                                ? 'Annulation...'
+                                                : 'Confirmer l’annulation'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         )}
                     </div>
                 </div>
