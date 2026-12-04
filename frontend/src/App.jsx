@@ -14,6 +14,7 @@ import Admin from './Pages/Admin';
 import Client from './Pages/Client';
 import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import GestionCommandes from './Pages/GestionCommandes';
+import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 
 function App() {
@@ -47,6 +48,12 @@ function App() {
         <Route
           path="/admin/commandes"
           element={<GestionCommandes />}
+        />
+
+        {/* Gestion du catalogue des pizzas - US22 à US25 */}
+        <Route
+          path="/admin/catalogue"
+          element={<GestionPizzas />}
         />
 
         {/* Gestion des options de personnalisation - US26 */}

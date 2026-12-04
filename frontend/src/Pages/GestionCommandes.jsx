@@ -1,6 +1,9 @@
 
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { deconnecter } from '../utils/deconnexion';
 import './GestionCommandes.css';
+import './GestionPizzas.css';
 
 const API_URL = "http://localhost:8080/api/admin/commandes";
 
@@ -14,6 +17,8 @@ const statuts = [
 ];
 
 function GestionCommandes() {
+    const navigate = useNavigate();
+
     const [commandes, setCommandes] = useState([]);
     const [search, setSearch] = useState('');
     const [statut, setStatut] = useState('');
@@ -33,8 +38,20 @@ function GestionCommandes() {
 
     const [refreshKey, setRefreshKey] = useState(0);
 
+    // Déconnexion
+    const handleLogout = () => {
+        deconnecter();
+        navigate('/login');
+    };
+
     const getAuthHeaders = () => {
-        const token = localStorage.getItem('token');
+        const token =
+            localStorage.getItem('token') ||
+            localStorage.getItem('jwt') ||
+            localStorage.getItem('accessToken') ||
+            sessionStorage.getItem('token') ||
+            sessionStorage.getItem('jwt') ||
+            sessionStorage.getItem('accessToken');
 
         if (!token) {
             throw new Error('Session expirée. Veuillez vous reconnecter.');
@@ -329,113 +346,146 @@ function GestionCommandes() {
     return (
         <div className="admin-orders-page">
 
-            <div className="admin-orders-header">
-                <div>
-                    <h1>Gestion des commandes</h1>
-                    <p>Consultez, recherchez et gérez les commandes des clients.</p>
-                </div>
-            </div>
-
-            <div className="orders-list-card">
-
-                <div className="orders-card-header">
-                    <h2>Liste des commandes</h2>
-
-                    <span className="orders-count">
-                        {commandes.length} commande(s)
-                    </span>
-                </div>
-
-                <div className="orders-filters">
-
-                    <input
-                        type="text"
-                        placeholder="Rechercher par client ou email..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+            {/* HEADER */}
+            <header className="pizzas-admin-header">
+                <div className="pizzas-admin-brand">
+                    <img
+                        src="/Logo.jpg"
+                        alt="Logo Pizza Pete's"
+                        className="pizzas-admin-logo"
                     />
-
-                    <select
-                        value={statut}
-                        onChange={(e) => setStatut(e.target.value)}
-                    >
-                        {statuts.map(item => (
-                            <option key={item.value} value={item.value}>
-                                {item.label}
-                            </option>
-                        ))}
-                    </select>
-
+                    <h2>Espace administratif</h2>
                 </div>
 
-                {loading && (
-                    <p className="orders-loading">
-                        Chargement des commandes...
-                    </p>
-                )}
+                <button
+                    type="button"
+                    className="pizzas-admin-logout"
+                    onClick={handleLogout}
+                >
+                    Déconnexion
+                </button>
+            </header>
 
-                {error && (
-                    <p className="orders-error">{error}</p>
-                )}
+            {/* CONTENU PRINCIPAL */}
+            <main className="gestion-commandes-page">
 
-                {!loading && !error && (
-                    <div className="orders-table-container">
+                <button
+                    type="button"
+                    className="retour-button"
+                    onClick={() => navigate('/admin')}
+                >
+                    ← Retour à l'espace administratif
+                </button>
 
-                        <table className="orders-table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Client</th>
-                                    <th>Email</th>
-                                    <th>Date</th>
-                                    <th>Méthode</th>
-                                    <th>Statut</th>
-                                    <th>Total</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
+                <div className="admin-orders-header">
+                    <div>
+                        <h1>Gestion des commandes</h1>
+                        <p>Consultez, recherchez et gérez les commandes des clients.</p>
+                    </div>
+                </div>
 
-                            <tbody>
-                                {commandes.length === 0 ? (
-                                    <tr>
-                                        <td colSpan="8" className="empty-orders">
-                                            Aucune commande trouvée.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    commandes.map(commande => (
-                                        <tr key={commande.idCommande}>
-                                            <td>#{commande.idCommande}</td>
-                                            <td>{commande.client}</td>
-                                            <td>{commande.email}</td>
-                                            <td>{formatDate(commande.dateCommande)}</td>
-                                            <td>{commande.methode}</td>
+                <div className="orders-list-card">
 
-                                            <td>
-                                                <span className={`status-badge ${getStatusClass(commande.statut)}`}>
-                                                    {getStatusLabel(commande.statut)}
-                                                </span>
-                                            </td>
+                    <div className="orders-card-header">
+                        <h2>Liste des commandes</h2>
 
-                                            <td>{formatPrice(commande.total)}</td>
+                        <span className="orders-count">
+                            {commandes.length} commande(s)
+                        </span>
+                    </div>
 
-                                            <td>
-                                                <button
-                                                    className="details-button"
-                                                    onClick={() => afficherDetails(commande.idCommande)}
-                                                >
-                                                    Détails
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
+                    <div className="orders-filters">
+
+                        <input
+                            type="text"
+                            placeholder="Rechercher par client ou email..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+
+                        <select
+                            value={statut}
+                            onChange={(e) => setStatut(e.target.value)}
+                        >
+                            {statuts.map(item => (
+                                <option key={item.value} value={item.value}>
+                                    {item.label}
+                                </option>
+                            ))}
+                        </select>
 
                     </div>
-                )}
-            </div>
+
+                    {loading && (
+                        <p className="orders-loading">
+                            Chargement des commandes...
+                        </p>
+                    )}
+
+                    {error && (
+                        <p className="orders-error">{error}</p>
+                    )}
+
+                    {!loading && !error && (
+                        <div className="orders-table-container">
+
+                            <table className="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Client</th>
+                                        <th>Email</th>
+                                        <th>Date</th>
+                                        <th>Méthode</th>
+                                        <th>Statut</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {commandes.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="8" className="empty-orders">
+                                                Aucune commande trouvée.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        commandes.map(commande => (
+                                            <tr key={commande.idCommande}>
+                                                <td>#{commande.idCommande}</td>
+                                                <td>{commande.client}</td>
+                                                <td>{commande.email}</td>
+                                                <td>{formatDate(commande.dateCommande)}</td>
+                                                <td>{commande.methode}</td>
+
+                                                <td>
+                                                    <span className={`status-badge ${getStatusClass(commande.statut)}`}>
+                                                        {getStatusLabel(commande.statut)}
+                                                    </span>
+                                                </td>
+
+                                                <td>{formatPrice(commande.total)}</td>
+
+                                                <td>
+                                                    <button
+                                                        className="details-button"
+                                                        onClick={() => afficherDetails(commande.idCommande)}
+                                                    >
+                                                        Détails
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    )}
+                </div>
+
+            </main>
 
             {/* Modal de détails */}
             {(detailsLoading || detailsError || selectedOrder) && (
@@ -678,6 +728,12 @@ function GestionCommandes() {
                     </div>
                 </div>
             )}
+
+            {/* FOOTER */}
+            <footer className="pizzas-admin-footer">
+                <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
+                <p>Contact : pizzapetes@gmail.com</p>
+            </footer>
 
         </div>
     );
