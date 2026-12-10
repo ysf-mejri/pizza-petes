@@ -62,6 +62,7 @@
   width: 100%;
   flex: 1;
   padding: 35px 6%;
+  box-sizing: border-box;
 }
 
 /* BOUTON RETOUR AUX CATÉGORIES */
@@ -77,16 +78,12 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.2s;
-}
-
-.retour-button:hover {
-  background-color: var(--color-primary);
-  color: white;
+  transition: 0.2s ease;
 }
 
 .retour-button:hover {
   background: #a61e1e;
+  color: white;
   transform: translateY(-2px);
 }
 
@@ -154,6 +151,7 @@
 
 /* TABLEAU */
 .gestion-table-container {
+  width: 100%;
   overflow: hidden;
   background: white;
   border: 1px solid #e5ddd3;
@@ -172,7 +170,7 @@
   text-align: left;
 }
 
-/* En-tête */
+/* EN-TÊTE DU TABLEAU */
 .gestion-table th {
   padding: 17px 20px;
   color: white;
@@ -196,16 +194,28 @@
   background: #fffaf5;
 }
 
+/* COLONNE ACTIONS */
 .actions-heading {
-  text-align: center;
+  text-align: right;
 }
 
-/* ACTIONS */
+.gestion-table th:last-child {
+  text-align: right;
+  padding-right: 25px;
+}
+
+.gestion-table td:last-child {
+  text-align: right;
+  padding-right: 25px;
+}
+
+/* BOUTONS ACTIONS */
 .gestion-actions {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
 }
 
 .modifier-button,
@@ -341,11 +351,16 @@
 
   .gestion-actions {
     flex-direction: column;
+    align-items: flex-end;
   }
 
   .gestion-table th,
   .gestion-table td {
     padding: 13px 12px;
   }
-}
 
+  .gestion-table th:last-child,
+  .gestion-table td:last-child {
+    padding-right: 12px;
+  }
+}

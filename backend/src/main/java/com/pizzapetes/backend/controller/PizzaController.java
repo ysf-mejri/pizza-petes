@@ -40,4 +40,10 @@ public class PizzaController {
             @Valid @RequestBody PizzaRequest request) {
         return ResponseEntity.ok(pizzaService.modifier(id, request));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> supprimer(@PathVariable Long id) {
+        pizzaService.supprimer(id);
+        return ResponseEntity.noContent().build();
+    }
 }

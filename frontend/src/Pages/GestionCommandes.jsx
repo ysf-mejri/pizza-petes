@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deconnecter } from '../utils/deconnexion';
 import ConfirmLogout from './ConfirmLogout';
+import Toast from './Toast';
+
 import './GestionCommandes.css';
 import './GestionPizzas.css';
 
@@ -35,13 +37,21 @@ function GestionCommandes() {
 
     const [error, setError] = useState('');
     const [detailsError, setDetailsError] = useState('');
-    const [statusMessage, setStatusMessage] = useState('');
 
     const [refreshKey, setRefreshKey] = useState(0);
 
-    // Confirmation de déconnexion
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
+    // Toast partagé
+    const [toastMessage, setToastMessage] = useState('');
+    const [toastId, setToastId] = useState(0);
+
+    const afficherToast = (message, title = 'Gestion des commandes') => {
+        setToastMessage(message);
+        setToastId(previous => previous + 1);
+    };
+
+    // Déconnexion
     const handleLogout = () => {
         setShowLogoutConfirm(true);
     };
@@ -52,14 +62,22 @@ function GestionCommandes() {
         navigate('/login');
     };
 
+    // Gestion de la session expirée
+    const gererSessionExpiree = () => {
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+
+        sessionStorage.setItem(
+            'welcomeToast',
+            'Votre session a expiré. Veuillez vous reconnecter.'
+        );
+
+        navigate('/login', { replace: true });
+    };
+
+    // Récupération du token
     const getAuthHeaders = () => {
-        const token =
-            localStorage.getItem('token') ||
-            localStorage.getItem('jwt') ||
-            localStorage.getItem('accessToken') ||
-            sessionStorage.getItem('token') ||
-            sessionStorage.getItem('jwt') ||
-            sessionStorage.getItem('accessToken');
+        const token = localStorage.getItem('token');
 
         if (!token) {
             throw new Error('Session expirée. Veuillez vous reconnecter.');
@@ -75,7 +93,7 @@ function GestionCommandes() {
         return status === 'EN_ATTENTE' || status === 'EN_PREPARATION';
     };
 
-    // Charger les commandes avec recherche et filtre
+    // Charger les commandes
     useEffect(() => {
         const controller = new AbortController();
 
@@ -104,7 +122,7 @@ function GestionCommandes() {
                 });
 
                 if (response.status === 401) {
-                    throw new Error('Session expirée. Veuillez vous reconnecter.');
+                    throw new Error('SESSION_EXPIRED');
                 }
 
                 if (response.status === 403) {
@@ -120,7 +138,14 @@ function GestionCommandes() {
 
             } catch (err) {
                 if (err.name !== 'AbortError') {
-                    setError(err.message || 'Erreur de connexion au Backend.');
+                    if (
+                        err.message === 'SESSION_EXPIRED' ||
+                        err.message.includes('Session expirée')
+                    ) {
+                        gererSessionExpiree();
+                    } else {
+                        setError(err.message || 'Erreur de connexion au Backend.');
+                    }
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -134,12 +159,11 @@ function GestionCommandes() {
         return () => controller.abort();
     }, [search, statut, refreshKey]);
 
-    // Ouvrir les détails dans le modal
+    // Ouvrir les détails
     const afficherDetails = async (id) => {
         try {
             setDetailsLoading(true);
             setDetailsError('');
-            setStatusMessage('');
             setSelectedOrder(null);
             setShowCancelConfirmation(false);
 
@@ -149,7 +173,7 @@ function GestionCommandes() {
             });
 
             if (response.status === 401) {
-                throw new Error('Session expirée. Veuillez vous reconnecter.');
+                throw new Error('SESSION_EXPIRED');
             }
 
             if (response.status === 403) {
@@ -170,13 +194,20 @@ function GestionCommandes() {
             setNouveauStatut(data.statut);
 
         } catch (err) {
-            setDetailsError(err.message || 'Erreur de connexion au Backend.');
+            if (
+                err.message === 'SESSION_EXPIRED' ||
+                err.message.includes('Session expirée')
+            ) {
+                gererSessionExpiree();
+            } else {
+                setDetailsError(err.message || 'Erreur de connexion au Backend.');
+            }
         } finally {
             setDetailsLoading(false);
         }
     };
 
-    // Modifier le statut d'une commande
+    // Modifier le statut
     const modifierStatut = async () => {
         if (!selectedOrder) return;
 
@@ -186,19 +217,20 @@ function GestionCommandes() {
         }
 
         if (nouveauStatut === 'ANNULEE') {
-            setDetailsError('Utilisez le bouton d’annulation pour annuler une commande.');
+            setDetailsError(
+                'Utilisez le bouton d’annulation pour annuler une commande.'
+            );
             return;
         }
 
         if (nouveauStatut === selectedOrder.statut) {
-            setStatusMessage('Le statut sélectionné est déjà celui de la commande.');
+            afficherToast('Le statut sélectionné est déjà celui de la commande.');
             return;
         }
 
         try {
             setUpdatingStatus(true);
             setDetailsError('');
-            setStatusMessage('');
 
             const response = await fetch(
                 `${API_URL}/${selectedOrder.idCommande}/statut`,
@@ -215,7 +247,7 @@ function GestionCommandes() {
             );
 
             if (response.status === 401) {
-                throw new Error('Session expirée. Veuillez vous reconnecter.');
+                throw new Error('SESSION_EXPIRED');
             }
 
             if (response.status === 403) {
@@ -241,16 +273,25 @@ function GestionCommandes() {
 
             setRefreshKey(previous => previous + 1);
 
-            setStatusMessage('Le statut de la commande a été modifié avec succès.');
+            afficherToast(
+                'Le statut de la commande a été modifié avec succès.'
+            );
 
         } catch (err) {
-            setDetailsError(err.message || 'Erreur de connexion au Backend.');
+            if (
+                err.message === 'SESSION_EXPIRED' ||
+                err.message.includes('Session expirée')
+            ) {
+                gererSessionExpiree();
+            } else {
+                setDetailsError(err.message || 'Erreur de connexion au Backend.');
+            }
         } finally {
             setUpdatingStatus(false);
         }
     };
 
-    // Annuler une commande après confirmation
+    // Annuler une commande
     const annulerCommande = async () => {
         if (!selectedOrder || !commandeAnnulable(selectedOrder.statut)) {
             setShowCancelConfirmation(false);
@@ -260,7 +301,6 @@ function GestionCommandes() {
         try {
             setCancellingOrder(true);
             setDetailsError('');
-            setStatusMessage('');
 
             const response = await fetch(
                 `${API_URL}/${selectedOrder.idCommande}/annuler`,
@@ -271,7 +311,7 @@ function GestionCommandes() {
             );
 
             if (response.status === 401) {
-                throw new Error('Session expirée. Veuillez vous reconnecter.');
+                throw new Error('SESSION_EXPIRED');
             }
 
             if (response.status === 403) {
@@ -299,11 +339,18 @@ function GestionCommandes() {
             setShowCancelConfirmation(false);
             setRefreshKey(previous => previous + 1);
 
-            setStatusMessage('La commande a été annulée avec succès.');
+            afficherToast('La commande a été annulée avec succès.');
 
         } catch (err) {
-            setDetailsError(err.message || 'Erreur de connexion au Backend.');
-            setShowCancelConfirmation(false);
+            if (
+                err.message === 'SESSION_EXPIRED' ||
+                err.message.includes('Session expirée')
+            ) {
+                gererSessionExpiree();
+            } else {
+                setDetailsError(err.message || 'Erreur de connexion au Backend.');
+                setShowCancelConfirmation(false);
+            }
         } finally {
             setCancellingOrder(false);
         }
@@ -316,10 +363,10 @@ function GestionCommandes() {
         setSelectedOrder(null);
         setNouveauStatut('');
         setDetailsError('');
-        setStatusMessage('');
         setShowCancelConfirmation(false);
     };
 
+    // Formatage de la date
     const formatDate = (date) => {
         if (!date) return '-';
 
@@ -332,6 +379,7 @@ function GestionCommandes() {
         });
     };
 
+    // Formatage du prix
     const formatPrice = (price) => {
         if (price === null || price === undefined) {
             return '0.000 DT';
@@ -340,11 +388,13 @@ function GestionCommandes() {
         return `${Number(price).toFixed(3)} DT`;
     };
 
+    // Traduction du statut
     const getStatusLabel = (status) => {
         const found = statuts.find(item => item.value === status);
         return found ? found.label : status;
     };
 
+    // Classe CSS du statut
     const getStatusClass = (status) => {
         return status
             ? status.toLowerCase().replaceAll('_', '-')
@@ -354,7 +404,16 @@ function GestionCommandes() {
     return (
         <div className="admin-orders-page">
 
-            {/* Modal de confirmation de déconnexion */}
+            {/* Toast partagé */}
+            {toastMessage && (
+                <Toast
+                    key={toastId}
+                    message={toastMessage}
+                    title="Gestion des commandes"
+                />
+            )}
+
+            {/* Confirmation de déconnexion */}
             {showLogoutConfirm && (
                 <ConfirmLogout
                     onConfirm={confirmLogout}
@@ -388,7 +447,7 @@ function GestionCommandes() {
                 <button
                     type="button"
                     className="back-button"
-                    onClick={() => window.history.back()}
+                    onClick={() => navigate(-1)}
                 >
                     ← Retour
                 </button>
@@ -396,7 +455,9 @@ function GestionCommandes() {
                 <div className="admin-orders-header">
                     <div>
                         <h1>Gestion des commandes</h1>
-                        <p>Consultez, recherchez et gérez les commandes des clients.</p>
+                        <p>
+                            Consultez, recherchez et gérez les commandes des clients.
+                        </p>
                     </div>
                 </div>
 
@@ -476,7 +537,9 @@ function GestionCommandes() {
                                                 <td>{commande.methode}</td>
 
                                                 <td>
-                                                    <span className={`status-badge ${getStatusClass(commande.statut)}`}>
+                                                    <span
+                                                        className={`status-badge ${getStatusClass(commande.statut)}`}
+                                                    >
                                                         {getStatusLabel(commande.statut)}
                                                     </span>
                                                 </td>
@@ -485,6 +548,7 @@ function GestionCommandes() {
 
                                                 <td>
                                                     <button
+                                                        type="button"
                                                         className="details-button"
                                                         onClick={() => afficherDetails(commande.idCommande)}
                                                     >
@@ -527,6 +591,7 @@ function GestionCommandes() {
                             </div>
 
                             <button
+                                type="button"
                                 className="close-details-button"
                                 onClick={fermerDetails}
                                 disabled={updatingStatus || cancellingOrder}
@@ -556,7 +621,9 @@ function GestionCommandes() {
 
                                     <div className="order-info-item">
                                         <span>Date de commande</span>
-                                        <strong>{formatDate(selectedOrder.dateCommande)}</strong>
+                                        <strong>
+                                            {formatDate(selectedOrder.dateCommande)}
+                                        </strong>
                                     </div>
 
                                     <div className="order-info-item">
@@ -586,13 +653,15 @@ function GestionCommandes() {
                                             value={nouveauStatut}
                                             onChange={(e) => {
                                                 setNouveauStatut(e.target.value);
-                                                setStatusMessage('');
                                                 setDetailsError('');
                                             }}
                                             disabled={updatingStatus || cancellingOrder}
                                         >
                                             {statuts
-                                                .filter(item => item.value !== '' && item.value !== 'ANNULEE')
+                                                .filter(item =>
+                                                    item.value !== '' &&
+                                                    item.value !== 'ANNULEE'
+                                                )
                                                 .map(item => (
                                                     <option
                                                         key={item.value}
@@ -604,6 +673,7 @@ function GestionCommandes() {
                                         </select>
 
                                         <button
+                                            type="button"
                                             className="details-button"
                                             onClick={modifierStatut}
                                             disabled={
@@ -617,12 +687,6 @@ function GestionCommandes() {
                                                 : 'Modifier le statut'}
                                         </button>
                                     </div>
-
-                                    {statusMessage && (
-                                        <p className="status-success">
-                                            {statusMessage}
-                                        </p>
-                                    )}
                                 </div>
 
                                 {/* Annulation de la commande */}
@@ -636,6 +700,7 @@ function GestionCommandes() {
                                             </p>
 
                                             <button
+                                                type="button"
                                                 className="cancel-order-button"
                                                 onClick={() => {
                                                     setDetailsError('');
@@ -682,7 +747,9 @@ function GestionCommandes() {
                                                                 : 'Aucune'}
                                                         </td>
                                                         <td>{ligne.quantite}</td>
-                                                        <td>{formatPrice(ligne.prixUnitaire)}</td>
+                                                        <td>
+                                                            {formatPrice(ligne.prixUnitaire)}
+                                                        </td>
                                                     </tr>
                                                 ))
                                             ) : (
@@ -698,7 +765,9 @@ function GestionCommandes() {
 
                                 <div className="order-total">
                                     <span>Total de la commande :</span>
-                                    <strong>{formatPrice(selectedOrder.total)}</strong>
+                                    <strong>
+                                        {formatPrice(selectedOrder.total)}
+                                    </strong>
                                 </div>
                             </>
                         )}
@@ -717,10 +786,13 @@ function GestionCommandes() {
                                         #{selectedOrder.idCommande} ?
                                     </p>
 
-                                    <p>Cette action modifiera son statut en « Annulée ».</p>
+                                    <p>
+                                        Cette action modifiera son statut en « Annulée ».
+                                    </p>
 
                                     <div className="cancel-confirmation-actions">
                                         <button
+                                            type="button"
                                             className="close-details-button"
                                             onClick={() => setShowCancelConfirmation(false)}
                                             disabled={cancellingOrder}
@@ -729,6 +801,7 @@ function GestionCommandes() {
                                         </button>
 
                                         <button
+                                            type="button"
                                             className="cancel-order-button"
                                             onClick={annulerCommande}
                                             disabled={cancellingOrder}
@@ -747,7 +820,9 @@ function GestionCommandes() {
 
             {/* FOOTER */}
             <footer className="pizzas-admin-footer">
-                <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
+                <p>
+                    © {new Date().getFullYear()} Pizza Pete's - Tous droits réservés.
+                </p>
                 <p>Contact : pizzapetes@gmail.com</p>
             </footer>
 

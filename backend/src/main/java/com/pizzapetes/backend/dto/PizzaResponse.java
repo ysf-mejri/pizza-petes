@@ -2,7 +2,9 @@ package com.pizzapetes.backend.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @AllArgsConstructor
@@ -12,4 +14,5 @@ public class PizzaResponse {
     private String description;
     private BigDecimal prixBase;
     private boolean disponible;
+    private List<Long> garnitureIds;
 }

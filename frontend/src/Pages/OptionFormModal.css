@@ -25,6 +25,7 @@
   box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
   font-family: var(--font-main);
   animation: optionModalAppear 0.2s ease;
+  box-sizing: border-box;
 }
 
 @keyframes optionModalAppear {
@@ -32,7 +33,6 @@
     opacity: 0;
     transform: translateY(12px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -168,10 +168,11 @@
   font-size: 13px;
 }
 
-/* BOUTONS */
+/* BOUTONS MODALES */
 .option-modal-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 12px;
   margin-top: 30px;
   padding-top: 22px;
@@ -179,7 +180,8 @@
 }
 
 .option-cancel-button,
-.option-save-button {
+.option-save-button,
+.option-delete-confirm-button {
   min-height: 43px;
   padding: 10px 18px;
   border-radius: 7px;
@@ -188,6 +190,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
+  box-sizing: border-box;
 }
 
 .option-cancel-button {
@@ -211,8 +214,48 @@
   border-color: var(--color-primary-dark);
 }
 
+/* CONFIRMATION SUPPRESSION */
+.option-delete-modal .option-modal-header {
+  margin-bottom: 25px;
+}
+
+.option-delete-message {
+  margin: 0;
+  padding: 12px 0;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.option-delete-message strong {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.option-delete-warning {
+  margin: 0;
+  padding-bottom: 8px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.option-delete-confirm-button {
+  color: white !important;
+  background: #d62828 !important;
+  border: 1px solid #d62828 !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.option-delete-confirm-button:hover {
+  color: white !important;
+  background: #a61e1e !important;
+  border-color: #a61e1e !important;
+}
+
 .option-cancel-button:disabled,
 .option-save-button:disabled,
+.option-delete-confirm-button:disabled,
 .option-modal-close:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -237,7 +280,8 @@
   }
 
   .option-cancel-button,
-  .option-save-button {
+  .option-save-button,
+  .option-delete-confirm-button {
     width: 100%;
   }
 }

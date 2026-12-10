@@ -494,3 +494,89 @@
     padding: 20px;
   }
 }
+
+/* Notifications Toast */
+.users-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2000;
+  padding: 14px 22px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: toastAppear 0.3s ease;
+}
+
+.users-toast.success {
+  background-color: #2e8b57;
+}
+
+.users-toast.error {
+  background-color: #d62828;
+}
+
+/* Modal de suppression */
+.delete-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.delete-modal {
+  background: #fff;
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.delete-modal h2 {
+  margin: 0 0 15px;
+  color: #2b2b2b;
+}
+
+.delete-modal p {
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.delete-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.delete-modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes toastAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.delete-confirm-button {
+  background-color: #d62828;
+  color: white;
+  border: none;
+}
+
+.delete-confirm-button:hover {
+  background-color: #a61e1e;
+}

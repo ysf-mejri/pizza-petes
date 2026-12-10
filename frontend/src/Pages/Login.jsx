@@ -6,12 +6,16 @@ import "./Login.css";
 import pizzaImage from "../Images/PizzaIncrit.png";
 
 function Login() {
-  // États pour gérer les champs du formulaire
+  // États des champs du formulaire
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+
+  // États des erreurs
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
+
+  // État du chargement
   const [loading, setLoading] = useState(false);
 
   // Validation des champs
@@ -20,16 +24,30 @@ function Login() {
 
     if (!email.trim()) {
       newErrors.email = "L'adresse e-mail est obligatoire.";
-    } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+    } else if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
       newErrors.email = "Veuillez saisir une adresse e-mail valide.";
     }
 
-    if (!password.trim()) {
+    if (!password) {
       newErrors.password = "Le mot de passe est obligatoire.";
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  };
+
+  // Modification de l'adresse e-mail
+  const handleEmailChange = (e) => {
+    setEmail(e.target.value);
+    setErrors((prev) => ({ ...prev, email: "" }));
+    setServerError("");
+  };
+
+  // Modification du mot de passe
+  const handlePasswordChange = (e) => {
+    setPassword(e.target.value);
+    setErrors((prev) => ({ ...prev, password: "" }));
+    setServerError("");
   };
 
   // Envoi du formulaire
@@ -54,13 +72,20 @@ function Login() {
         }),
       });
 
-      const data = await response.json();
+      // Lecture sécurisée de la réponse JSON
+      const data = await response.json().catch(() => ({}));
 
       // Vérification de la réponse
       if (!response.ok) {
         setServerError(
           data.error || "Échec de la connexion. Veuillez réessayer."
         );
+        return;
+      }
+
+      // Vérification des données reçues
+      if (!data.token || !data.role) {
+        setServerError("Réponse invalide du serveur. Veuillez réessayer.");
         return;
       }
 
@@ -74,6 +99,7 @@ function Login() {
           "welcomeToast",
           "Bienvenue dans votre espace administrateur ! 🍕"
         );
+
         window.location.href = "/admin";
 
       } else if (data.role === "CLIENT") {
@@ -81,13 +107,16 @@ function Login() {
           "welcomeToast",
           "Bienvenue dans votre espace client ! 🍕"
         );
+
         window.location.href = "/client";
 
       } else {
+        localStorage.removeItem("token");
+        localStorage.removeItem("role");
         setServerError("Rôle utilisateur inconnu.");
       }
 
-    } catch (error) {
+    } catch {
       setServerError(
         "Impossible de contacter le serveur. Veuillez réessayer."
       );
@@ -151,11 +180,15 @@ function Login() {
                   className="input"
                   placeholder="Saisissez votre adresse e-mail"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={handleEmailChange}
+                  autoComplete="email"
+                  required
                 />
 
                 {errors.email && (
-                  <span className="error-text">{errors.email}</span>
+                  <span className="error-text" role="alert">
+                    {errors.email}
+                  </span>
                 )}
               </div>
 
@@ -170,7 +203,9 @@ function Login() {
                     className="input"
                     placeholder="Saisissez votre mot de passe"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={handlePasswordChange}
+                    autoComplete="current-password"
+                    required
                   />
 
                   <button
@@ -183,13 +218,17 @@ function Login() {
                 </div>
 
                 {errors.password && (
-                  <span className="error-text">{errors.password}</span>
+                  <span className="error-text" role="alert">
+                    {errors.password}
+                  </span>
                 )}
               </div>
 
               {/* ERREUR SERVEUR */}
               {serverError && (
-                <p className="error-text">{serverError}</p>
+                <p className="error-text" role="alert" aria-live="polite">
+                  {serverError}
+                </p>
               )}
 
               {/* BOUTON */}
@@ -217,7 +256,9 @@ function Login() {
 
       {/* FOOTER */}
       <footer className="home-footer">
-        <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
+        <p>
+          © {new Date().getFullYear()} Pizza Pete's - Tous droits réservés.
+        </p>
         <p>Contact : pizzapetes@gmail.com</p>
       </footer>
 

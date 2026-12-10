@@ -534,3 +534,138 @@
   border-radius: 8px;
   font-size: 14px;
 }
+
+/* TOAST - notifications */
+.pizza-toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 14px 20px;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.18);
+  font-weight: 500;
+}
+
+.pizza-toast-success {
+  background: #238636;
+}
+
+.pizza-toast-error {
+  background: #b42318;
+}
+
+.pizza-toast-close {
+  flex-shrink: 0;
+  margin-left: 4px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* RÉCAPITULATIF DU PRIX */
+.pizza-price-summary {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #fff8f0;
+  border: 1px solid #e5ddd3;
+  border-radius: 8px;
+}
+
+.pizza-price-row,
+.pizza-price-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.pizza-price-row {
+  margin-bottom: 8px;
+}
+
+.pizza-price-supplements {
+  margin-bottom: 12px;
+}
+
+.pizza-price-total {
+  padding-top: 12px;
+  border-top: 1px solid #e5ddd3;
+}
+
+.pizza-price-total strong:last-child {
+  color: #d62828;
+  font-size: 20px;
+}
+
+@media (max-width: 480px) {
+  .pizza-toast {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    max-width: none;
+    padding: 12px 14px;
+  }
+}
+/* MODAL DE CONFIRMATION DE SUPPRESSION */
+.pizza-modal > p {
+  margin: 0;
+  padding: 12px 25px;
+  color: #555;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.pizza-modal > p:first-of-type {
+  padding-top: 24px;
+}
+
+.pizza-modal > p strong {
+  color: #d62828;
+  font-weight: 700;
+}
+
+.pizza-modal > p:last-of-type {
+  padding-bottom: 8px;
+  color: #888;
+  font-size: 13px;
+}
+
+.pizza-modal > .pizza-form-actions {
+  padding: 10px 25px 25px;
+  margin-top: 10px;
+}
+
+.pizza-modal .supprimer-pizza-button {
+  padding: 11px 20px;
+  color: white;
+  background: #d62828;
+  border: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.pizza-modal .supprimer-pizza-button:hover:not(:disabled) {
+  background: #a61e1e;
+}
+
+.pizza-modal .pizza-cancel-button:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.pizza-modal .pizza-cancel-button:disabled,
+.pizza-modal .supprimer-pizza-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

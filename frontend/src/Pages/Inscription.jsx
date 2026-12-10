@@ -1,19 +1,11 @@
 
-// Importation de useState pour gérer les champs du formulaire
 import { useState } from 'react';
-
-// Importation de Link pour la navigation entre les pages
 import { Link } from 'react-router-dom';
-
-// Importation du fichier CSS pour le design de la page
 import './Inscription.css';
-
-// Importation de l'image utilisée comme arrière-plan
 import pizzaImage from '../Images/PizzaIncrit.png';
 
 function Inscription() {
-
-  // Déclaration des états des champs du formulaire
+  // États des champs du formulaire
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
   const [adresse, setAdresse] = useState('');
@@ -23,65 +15,99 @@ function Inscription() {
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
 
-  // États permettant d'afficher les messages de résultat
+  // États des messages
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState('');
 
+  // Fonction pour afficher un message
+  const afficherMessage = (texte, type = 'error') => {
+    setMessage(texte);
+    setMessageType(type);
+  };
+
   // Fonction exécutée lors de l'envoi du formulaire
   const handleSubmit = async (e) => {
-
-    // Empêche le rechargement automatique de la page
     e.preventDefault();
 
-    // Réinitialisation des anciens messages
     setMessage('');
     setMessageType('');
 
-    // Vérification de la correspondance des mots de passe
+    // Vérification des champs obligatoires
+    if (
+      !nom.trim() ||
+      !prenom.trim() ||
+      !adresse.trim() ||
+      !ville.trim() ||
+      !telephone.trim() ||
+      !email.trim() ||
+      !password ||
+      !confirmation
+    ) {
+      afficherMessage('Veuillez remplir tous les champs obligatoires.');
+      return;
+    }
+
+    // Vérification de la longueur du mot de passe
+    if (password.length < 8) {
+      afficherMessage('Le mot de passe doit contenir au moins 8 caractères.');
+      return;
+    }
+
+    // Vérification de la présence d'une lettre
+    if (!/[a-zA-Z]/.test(password)) {
+      afficherMessage('Le mot de passe doit contenir au moins une lettre.');
+      return;
+    }
+
+    // Vérification de la présence d'un chiffre
+    if (!/[0-9]/.test(password)) {
+      afficherMessage('Le mot de passe doit contenir au moins un chiffre.');
+      return;
+    }
+
+    // Vérification de la confirmation du mot de passe
     if (password !== confirmation) {
-      setMessage('Les mots de passe ne correspondent pas.');
-      setMessageType('error');
+      afficherMessage('Les mots de passe ne correspondent pas.');
+      return;
+    }
+
+    // Vérification du numéro de téléphone tunisien
+    const telephoneNettoye = telephone.replace(/[\s.-]/g, '');
+    const telephoneValide = /^(?:\+216)?[0-9]{8}$/;
+
+    if (!telephoneValide.test(telephoneNettoye)) {
+      afficherMessage('Veuillez saisir un numéro valide de 8 chiffres.');
       return;
     }
 
     try {
-
-      // Envoi des informations du formulaire vers le backend Spring Boot
+      // Envoi des informations vers le backend Spring Boot
       const response = await fetch(
         'http://localhost:8080/api/auth/register',
         {
-          // Méthode HTTP utilisée pour l'inscription
           method: 'POST',
-
-          // Indication que les données sont au format JSON
           headers: {
             'Content-Type': 'application/json',
           },
-
-          // Conversion des informations du formulaire en JSON
           body: JSON.stringify({
-            nom,
-            prenom,
-            adresse,
-            ville,
-            telephone,
-            email,
+            nom: nom.trim(),
+            prenom: prenom.trim(),
+            adresse: adresse.trim(),
+            ville: ville.trim(),
+            telephone: telephoneNettoye,
+            email: email.trim(),
             password,
           }),
         }
       );
 
-      // Récupération de la réponse retournée par le serveur
+      // Récupération de la réponse du serveur
       const data = await response.text();
 
-      // Vérification du résultat de l'inscription
       if (response.ok) {
+        afficherMessage('Compte créé avec succès !', 'success');
 
-        // Affichage du message de succès
-        setMessage('Compte créé avec succès !');
-        setMessageType('success');
-
-        // Réinitialisation de tous les champs après inscription
+        // Réinitialisation des champs après inscription
         setNom('');
         setPrenom('');
         setAdresse('');
@@ -90,48 +116,34 @@ function Inscription() {
         setEmail('');
         setPassword('');
         setConfirmation('');
-
       } else {
-
-        // Affichage du message d'erreur retourné par le backend
-        setMessage(data || 'Une erreur est survenue.');
-        setMessageType('error');
+        afficherMessage(
+          data || 'Une erreur est survenue lors de la création du compte.'
+        );
       }
-
     } catch {
-
-      // Gestion des erreurs de connexion avec le serveur
-      setMessage('Impossible de contacter le serveur.');
-      setMessageType('error');
+      afficherMessage('Impossible de contacter le serveur. Vérifiez votre connexion.');
     }
   };
 
   return (
-
-    // Conteneur principal de toute la page
     <div className="inscription-page">
 
       {/* HEADER */}
       <header className="inscription-header">
-
-        {/* Logo de la plateforme */}
         <img
           src="/Logo.jpg"
           alt="Logo Pizza Pete's"
           className="inscription-logo"
         />
 
-        {/* Lien vers la page d'accueil */}
         <Link to="/" className="inscription-home-link">
           Accueil
         </Link>
-
       </header>
 
       {/* CONTENU PRINCIPAL */}
       <main className="inscription-container">
-
-        {/* Organisation de la page en deux colonnes */}
         <div className="inscription-layout">
 
           {/* PARTIE GAUCHE : PRÉSENTATION */}
@@ -147,15 +159,9 @@ function Inscription() {
               `,
             }}
           >
-
-            {/* Texte de présentation de la pizzeria */}
             <div className="visual-content">
-
               <h1>Pizza Pete's</h1>
-
-              {/* Ligne décorative */}
               <div className="visual-line"></div>
-
               <h2>Le goût du bonheur !</h2>
 
               <p>
@@ -163,17 +169,12 @@ function Inscription() {
                 <br />
                 préparées avec passion.
               </p>
-
             </div>
-
           </section>
 
           {/* PARTIE DROITE : FORMULAIRE */}
           <section className="inscription-card">
-
-            {/* Titre et description du formulaire */}
             <div className="form-header">
-
               <h2>Créer un compte</h2>
 
               <p>
@@ -181,17 +182,14 @@ function Inscription() {
               </p>
 
               <div className="form-line"></div>
-
             </div>
 
-            {/* Formulaire d'inscription */}
+            {/* FORMULAIRE D'INSCRIPTION */}
             <form onSubmit={handleSubmit}>
 
-              {/* Champ Nom */}
+              {/* Nom */}
               <div className="form-group">
-
                 <label htmlFor="nom">Nom</label>
-
                 <input
                   id="nom"
                   type="text"
@@ -200,14 +198,11 @@ function Inscription() {
                   placeholder="Entrez votre nom"
                   required
                 />
-
               </div>
 
-              {/* Champ Prénom */}
+              {/* Prénom */}
               <div className="form-group">
-
                 <label htmlFor="prenom">Prénom</label>
-
                 <input
                   id="prenom"
                   type="text"
@@ -216,29 +211,24 @@ function Inscription() {
                   placeholder="Entrez votre prénom"
                   required
                 />
-
               </div>
 
-              {/* Champ Adresse */}
+              {/* Adresse */}
               <div className="form-group">
-
                 <label htmlFor="adresse">Adresse</label>
-
                 <input
                   id="adresse"
                   type="text"
                   value={adresse}
                   onChange={(e) => setAdresse(e.target.value)}
                   placeholder="Entrez votre adresse"
+                  required
                 />
-
               </div>
 
-              {/* Champ Ville avec suggestions et saisie libre */}
+              {/* Ville */}
               <div className="form-group">
-
                 <label htmlFor="ville">Ville</label>
-
                 <input
                   id="ville"
                   type="text"
@@ -249,7 +239,6 @@ function Inscription() {
                   required
                 />
 
-                {/* Liste des villes proposées */}
                 <datalist id="villes">
                   <option value="Tunis" />
                   <option value="Ariana" />
@@ -259,14 +248,11 @@ function Inscription() {
                   <option value="Nabeul" />
                   <option value="Monastir" />
                 </datalist>
-
               </div>
 
-              {/* Champ Téléphone */}
+              {/* Téléphone */}
               <div className="form-group">
-
                 <label htmlFor="telephone">Téléphone</label>
-
                 <input
                   id="telephone"
                   type="tel"
@@ -274,15 +260,13 @@ function Inscription() {
                   onChange={(e) => setTelephone(e.target.value)}
                   placeholder="Exemple : +216 12 345 678"
                   autoComplete="tel"
+                  required
                 />
-
               </div>
 
-              {/* Champ Adresse e-mail */}
+              {/* Adresse e-mail */}
               <div className="form-group">
-
                 <label htmlFor="email">Adresse e-mail</label>
-
                 <input
                   id="email"
                   type="email"
@@ -291,41 +275,36 @@ function Inscription() {
                   placeholder="exemple@email.com"
                   required
                 />
-
               </div>
 
-              {/* Champ Mot de passe */}
+              {/* Mot de passe */}
               <div className="form-group">
-
                 <label htmlFor="password">Mot de passe</label>
-
                 <input
                   id="password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Entrez votre mot de passe"
+                  placeholder="Minimum 8 caractères, une lettre et un chiffre"
+                  autoComplete="new-password"
                   required
                 />
-
               </div>
 
-              {/* Champ Confirmation du mot de passe */}
+              {/* Confirmation du mot de passe */}
               <div className="form-group">
-
                 <label htmlFor="confirmation">
                   Confirmer le mot de passe
                 </label>
-
                 <input
                   id="confirmation"
                   type="password"
                   value={confirmation}
                   onChange={(e) => setConfirmation(e.target.value)}
                   placeholder="Confirmez votre mot de passe"
+                  autoComplete="new-password"
                   required
                 />
-
               </div>
 
               {/* Bouton de création du compte */}
@@ -336,39 +315,36 @@ function Inscription() {
                 Créer mon compte
               </button>
 
-              {/* Affichage des messages de succès ou d'erreur */}
+              {/* Messages de succès ou d'erreur */}
               {message && (
-                <p className={`form-message ${messageType}`}>
+                <p
+                  className={`form-message ${messageType}`}
+                  role="alert"
+                  aria-live="polite"
+                >
                   {message}
                 </p>
               )}
-
             </form>
 
-            {/* Lien vers la page de connexion */}
+            {/* Lien vers la connexion */}
             <p className="login-link">
               Déjà un compte ?
               <Link to="/login"> Se connecter</Link>
             </p>
-
           </section>
-
         </div>
-
       </main>
 
       {/* FOOTER */}
       <footer className="inscription-footer">
-
-        <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
-
+        <p>
+          © {new Date().getFullYear()} Pizza Pete's - Tous droits réservés.
+        </p>
         <p>Contact : pizzapetes@gmail.com</p>
-
       </footer>
-
     </div>
   );
 }
 
-// Exportation du composant pour son utilisation dans App.jsx
 export default Inscription;
