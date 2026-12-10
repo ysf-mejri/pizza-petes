@@ -1,21 +1,36 @@
-
 /* Page principale */
 .home-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #fff8f0;
+  background-color: var(--color-bg, #fff8f0);
   font-family: inherit;
+  --home-dark: #1b0f0a; /* brun très foncé : fond du footer et fondu du hero */
 }
 
-/* Header */
+/* Header (collé en haut, devient "verre" au scroll) */
 .home-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 6%;
-  background-color: #fff8f0;
-  border-bottom: 2px solid #d62828;
+  padding: 14px 6%;
+  /* transparent : léger dégradé sombre pour que les boutons restent lisibles */
+  background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
+  transition: padding 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.home-header--scrolled {
+  padding: 8px 6%;
+  background: rgba(24, 12, 8, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 
 /* Logo */
@@ -28,6 +43,14 @@
   width: 145px;
   height: 72px;
   object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: width 0.3s ease, height 0.3s ease;
+}
+
+.home-header--scrolled .home-logo {
+  width: 100px;
+  height: 50px;
 }
 
 /* Navigation */
@@ -48,38 +71,44 @@
 
 /* Bouton connexion */
 .home-login-button {
-  color: #d62828;
-  border: 2px solid #d62828;
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.85);
 }
 
 .home-login-button:hover {
-  background-color: #d62828;
-  color: white;
+  background-color: white;
+  color: var(--color-primary, #d62828);
 }
 
 /* Bouton inscription */
 .home-register-button {
-  background-color: #d62828;
+  background-color: var(--color-primary, #d62828);
   color: white;
-  border: 2px solid #d62828;
+  border: 2px solid var(--color-primary, #d62828);
 }
 
 .home-register-button:hover {
-  background-color: #a81e1e;
+  background-color: var(--color-primary-dark, #a81e1e);
 }
 
 /* Section principale */
 .home-hero {
+  position: relative;
+  overflow: hidden;
   flex: 1;
   min-height: 600px;
   display: flex;
   align-items: center;
-  padding: 60px 6%;
+  padding: 130px 6% 60px; /* place pour le header transparent */
 
   background-image:
+    linear-gradient(to top, var(--home-dark) 0%, rgba(27, 15, 10, 0) 22%),
     linear-gradient(
-      rgba(0, 0, 0, 0.55),
-      rgba(0, 0, 0, 0.55)
+      90deg,
+      rgba(14, 7, 4, 0.92) 0%,
+      rgba(14, 7, 4, 0.7) 38%,
+      rgba(14, 7, 4, 0.15) 75%,
+      rgba(14, 7, 4, 0.05) 100%
     ),
     url('/pizza-background.png');
 
@@ -88,15 +117,17 @@
   background-repeat: no-repeat;
 }
 
-/* Contenu */
+/* Contenu (au-dessus des animations) */
 .home-content {
+  position: relative;
+  z-index: 5;
   max-width: 750px;
   color: white;
 }
 
 .home-label {
   display: inline-block;
-  color: #f4a300;
+  color: var(--color-accent, #f4a300);
   font-weight: bold;
   letter-spacing: 2px;
   margin-bottom: 20px;
@@ -106,15 +137,33 @@
   font-size: 3rem;
   margin-bottom: 20px;
   line-height: 1.3;
+  color: #fff;
 }
 
-.home-content h1 span {
-  color: #f4a300;
+.home-h1-accent {
+  color: var(--color-accent, #f4a300);
+}
+
+/* Mot qui change : fondu + léger glissement */
+.home-rotating-word {
+  display: inline-block;
+  text-decoration: underline;
+  text-decoration-color: var(--color-primary, #d62828);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 8px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.home-rotating-word.is-out {
+  opacity: 0;
+  transform: translateY(-14px);
 }
 
 .home-content h3 {
   font-size: 1.5rem;
+  font-weight: 500;
   margin-bottom: 20px;
+  color: #ffe9cf;
 }
 
 .home-content p {
@@ -126,26 +175,176 @@
 /* Slogan */
 .home-slogan {
   display: inline-block;
-  background-color: #d62828;
+  background-color: var(--color-primary, #d62828);
   color: white;
   padding: 15px 22px;
   border-radius: 10px;
   font-weight: bold;
   font-size: 1.1rem;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(214, 40, 40, 0.35);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.home-slogan:hover {
+  background-color: var(--color-primary-dark, #a81e1e);
+  box-shadow: 0 8px 26px rgba(214, 40, 40, 0.55);
+}
+
+.home-slogan:focus-visible {
+  outline: 3px solid var(--color-accent, #f4a300);
+  outline-offset: 3px;
+}
+
+/* Le texte apparaît juste après l'intro */
+.home-content > * {
+  opacity: 0;
+  animation: home-fade-up 0.7s ease forwards;
+  animation-delay: var(--intro-delay, 0s);
+}
+.home-content > *:nth-child(2) { animation-delay: calc(var(--intro-delay, 0s) + 0.1s); }
+.home-content > *:nth-child(3) { animation-delay: calc(var(--intro-delay, 0s) + 0.2s); }
+.home-content > *:nth-child(4) { animation-delay: calc(var(--intro-delay, 0s) + 0.3s); }
+.home-content > *:nth-child(5) { animation-delay: calc(var(--intro-delay, 0s) + 0.4s); }
+
+@keyframes home-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Ingrédients flottants + parallax ---------- */
+.home-floaters {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.home-floater {
+  position: absolute;
+  /* --mx / --my (-1 à 1) sont mis à jour par le JS selon la souris */
+  transform: translate3d(
+    calc(var(--mx, 0) * var(--depth) * 45px),
+    calc(var(--my, 0) * var(--depth) * 45px),
+    0
+  );
+  transition: transform 0.3s ease-out;
+}
+
+.home-floater img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: home-bob ease-in-out infinite;
+}
+
+@keyframes home-bob {
+  0%, 100% { transform: translateY(0) rotate(-10deg); }
+  50%      { transform: translateY(-22px) rotate(12deg); }
+}
+
+/* ---------- Scooter ---------- */
+.home-scooter {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  width: 210px;
+  z-index: 6; /* devant le texte (les clics passent à travers : pointer-events none) */
+  pointer-events: none;
+  transform: translateX(-120%);
+  animation: home-ride 10s linear infinite;
+  animation-delay: calc(var(--intro-delay, 0s) + 1s);
+}
+
+.home-scooter img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: home-bump 0.35s ease-in-out infinite;
+}
+
+/* Traverse l'écran en ~5,5 s puis attend ~4,5 s hors écran */
+@keyframes home-ride {
+  0%   { transform: translateX(-120%); }
+  55%  { transform: translateX(calc(100vw + 10px)); }
+  100% { transform: translateX(calc(100vw + 10px)); }
+}
+
+@keyframes home-bump {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+
+/* ---------- Intro : pizza qui tourne puis se découpe ---------- */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #fff8f0 0%, #f6e3cf 100%);
+  animation: intro-fade 0.5s ease 1.9s forwards;
+}
+
+.intro-pizza {
+  position: relative;
+  width: min(70vw, 380px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.3));
+  animation: intro-spin 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.intro-slice {
+  position: absolute;
+  inset: 0;
+  animation: intro-slice-out 0.7s cubic-bezier(0.5, 0, 0.8, 0.4) 1.3s forwards;
+}
+
+.intro-slice img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes intro-spin {
+  from { transform: rotate(-540deg) scale(0.2); opacity: 0; }
+  to   { transform: rotate(0) scale(1); opacity: 1; }
+}
+
+@keyframes intro-slice-out {
+  to { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.8); opacity: 0; }
+}
+
+@keyframes intro-fade {
+  to { opacity: 0; visibility: hidden; }
 }
 
 /* Footer */
-.home-footer {
-  background-color: #fff8f0;
-  color: #d62828;
-  text-align: center;
-  padding: 20px;
-  font-size: 15px;
-  border-top: 2px solid #d62828;
+.pp-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 18px 6%;
+  background-color: var(--home-dark);
+  color: rgba(255, 244, 230, 0.75);
+  border-top: 3px solid var(--color-primary, #d62828);
+  font-size: 14px;
 }
 
-.home-footer p {
-  margin: 8px 0;
+.pp-footer p {
+  margin: 0;
+}
+
+.pp-footer a {
+  color: var(--color-accent, #f4a300);
+  text-decoration: none;
+}
+
+.pp-footer a:hover {
+  text-decoration: underline;
 }
 
 /* Responsive */
@@ -157,9 +356,19 @@
     padding: 15px;
   }
 
+  .home-header--scrolled {
+    gap: 6px;
+    padding: 8px 15px;
+  }
+
   .home-logo {
     width: 90px;
     height: 90px;
+  }
+
+  .home-header--scrolled .home-logo {
+    width: 60px;
+    height: 40px;
   }
 
   .home-navigation {
@@ -169,7 +378,7 @@
 
   .home-hero {
     min-height: 500px;
-    padding: 40px 20px;
+    padding: 230px 20px 40px; /* header empilé = plus haut sur mobile */
   }
 
   .home-content h1 {
@@ -186,5 +395,44 @@
 
   .home-slogan {
     font-size: 1rem;
+  }
+
+  .home-floater--extra {
+    display: none;
+  }
+
+  .home-floater {
+    transform: none; /* pas de parallax sur mobile */
+    width: 60px !important;
+  }
+
+  .home-scooter {
+    width: 150px;
+  }
+
+  .pp-footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Respect de "réduire les animations" */
+@media (prefers-reduced-motion: reduce) {
+  .home-floater img,
+  .home-scooter img {
+    animation: none;
+  }
+
+  .home-scooter {
+    display: none;
+  }
+
+  .home-content > * {
+    animation: none;
+    opacity: 1;
+  }
+
+  .home-rotating-word {
+    transition: none;
   }
 }

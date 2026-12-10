@@ -1,36 +1,36 @@
-
 /* =========================================
-   1. PAGE PRINCIPALE
+   1. PAGE PRINCIPALE (même ambiance que Login)
 ========================================= */
 
 .inscription-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg);
   font-family: var(--font-main);
+  background-color: #1b0f0a;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(214, 40, 40, 0.2), transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(244, 163, 0, 0.12), transparent 40%);
 }
 
 /* =========================================
-   2. HEADER
+   2. HEADER (transparent)
 ========================================= */
 
 .inscription-header {
-  height: 80px;
   flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 6%;
-  box-sizing: border-box;
-  background-color: #fff8f0;
-  border-bottom: 2px solid var(--color-primary);
+  padding: 14px 6%;
 }
 
 .inscription-logo {
   width: 145px;
   height: 72px;
   object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .inscription-home-link {
@@ -38,17 +38,17 @@
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: var(--color-primary);
+  color: white;
   font-weight: bold;
-  padding: 8px 18px;
-  border: 2px solid var(--color-primary);
+  padding: 10px 20px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
   border-radius: 8px;
   transition: 0.3s;
 }
 
 .inscription-home-link:hover {
-  background-color: var(--color-primary);
-  color: white;
+  background-color: white;
+  color: var(--color-primary);
 }
 
 /* =========================================
@@ -58,77 +58,163 @@
 .inscription-container {
   width: 100%;
   flex: 1;
-  padding: 30px;
-  box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: var(--color-bg);
+  padding: var(--space-4);
+  box-sizing: border-box;
 }
 
 /* =========================================
-   4. ORGANISATION EN DEUX COLONNES
+   4. DEUX COLONNES (apparition en douceur)
 ========================================= */
 
 .inscription-layout {
   width: 100%;
-  max-width: 1250px;
-  min-height: 750px;
+  max-width: 1100px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--color-surface);
-  border-radius: 25px;
+  grid-template-columns: 0.9fr 1.1fr;
   overflow: hidden;
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  background: var(--color-bg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  animation: ins-enter 0.6s ease both;
+}
+
+@keyframes ins-enter {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* =========================================
-   5. PARTIE GAUCHE : IMAGE ET PRÉSENTATION
+   5. PARTIE GAUCHE : PHOTO + ANIMATIONS
 ========================================= */
 
 .inscription-visual {
-  background-color: #8b0000;
+  position: relative;
+  display: flex;
+  align-items: flex-start; /* texte en haut (zone sombre de la photo) */
+  padding: 40px var(--space-5);
+  color: white;
+  overflow: hidden;
+  /* mis à jour par le JS avec la souris (-1 à 1) */
+  --mx: 0;
+  --my: 0;
+}
+
+.inscription-visual-bg {
+  position: absolute;
+  inset: 0;
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 45px;
-  color: white;
-  min-height: 750px;
+  animation: ins-kenburns 20s ease-in-out infinite alternate;
 }
 
-.inscription-visual .visual-content {
+@keyframes ins-kenburns {
+  from { transform: scale(1); }
+  to   { transform: scale(1.1); }
+}
+
+.inscription-visual-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(20, 10, 6, 0.8) 0%,
+    rgba(20, 10, 6, 0.1) 45%,
+    rgba(20, 10, 6, 0.55) 100%
+  );
+}
+
+.inscription-visual-text {
+  position: relative;
+  z-index: 3;
+  animation: ins-fade-up 0.7s ease 0.4s both;
+}
+
+.inscription-visual-text h2 {
+  color: white;
+  font-size: 2rem;
+  line-height: 1.25;
+  margin-bottom: var(--space-2);
+}
+
+.inscription-visual-text p {
+  color: rgba(255, 244, 230, 0.88);
+  line-height: 1.6;
+}
+
+/* Ingrédients + parallax */
+.inscription-floaters {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.inscription-floater {
+  position: absolute;
+  transform: translate3d(
+    calc(var(--mx) * var(--depth) * 30px),
+    calc(var(--my) * var(--depth) * 30px),
+    0
+  );
+  transition: transform 0.3s ease-out;
+}
+
+.inscription-floater img {
+  display: block;
   width: 100%;
-  text-align: center;
+  height: auto;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+  animation: ins-bob ease-in-out infinite;
 }
 
-.inscription-visual .visual-content h1 {
-  color: white;
-  font-size: 3.5rem;
-  font-weight: 800;
-  margin-bottom: 10px;
+@keyframes ins-bob {
+  0%, 100% { transform: translateY(0) rotate(-10deg); }
+  50%      { transform: translateY(-16px) rotate(12deg); }
 }
 
-.inscription-visual .visual-line {
-  width: 180px;
-  height: 5px;
-  background: var(--color-accent);
-  border-radius: 10px;
-  margin: 15px auto;
+/* Livreur : traverse la photo toutes les ~9 secondes */
+.inscription-scooter {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  width: 38%;
+  z-index: 4;
+  pointer-events: none;
+  transform: translateX(-110%);
+  animation: ins-ride 9s linear 1.6s infinite;
 }
 
-.inscription-visual .visual-content h2 {
-  color: #ffc04a;
-  font-size: 1.8rem;
-  margin-bottom: 25px;
+.inscription-scooter::after {
+  /* ombre au sol */
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -2px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  filter: blur(4px);
+  z-index: -1;
 }
 
-.inscription-visual .visual-content p {
-  color: white;
-  font-size: 1.15rem;
-  line-height: 1.8;
+.inscription-scooter img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: ins-bump 0.35s ease-in-out infinite;
+}
+
+@keyframes ins-ride {
+  0%        { transform: translateX(-110%); }
+  55%, 100% { transform: translateX(270%); }
+}
+
+@keyframes ins-bump {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
 }
 
 /* =========================================
@@ -136,146 +222,284 @@
 ========================================= */
 
 .inscription-card {
-  width: 100%;
-  padding: 35px 45px;
-  box-sizing: border-box;
-  background: var(--color-surface);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding: 36px 44px;
+  box-sizing: border-box;
+  background: var(--color-bg);
 }
 
-/* =========================================
-   7. EN-TÊTE DU FORMULAIRE
-========================================= */
-
-.form-header {
-  text-align: center;
-  margin-bottom: 25px;
+.inscription-heading {
+  margin-bottom: var(--space-4);
 }
 
-.form-header h2 {
-  color: var(--color-primary);
-  font-size: 2.3rem;
-  margin-bottom: 10px;
+.inscription-heading h1 {
+  color: var(--color-text);
+  font-size: 2rem;
+  margin-bottom: var(--space-2);
 }
 
-.form-header p {
+.inscription-heading p {
   color: var(--color-muted);
-  font-size: 0.95rem;
-}
-
-.form-line {
-  width: 100px;
-  height: 5px;
-  background: var(--color-accent);
-  border-radius: 10px;
-  margin: 20px auto 0;
 }
 
 /* =========================================
-   8. CHAMPS DU FORMULAIRE
+   7. CHAMPS (2 par ligne sur grand écran)
 ========================================= */
 
-.inscription-card .form-group {
-  margin-bottom: 15px;
+.inscription-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
 
-.inscription-card .form-group label {
+.inscription-field {
+  margin-bottom: 14px;
+  min-width: 0;
+}
+
+.inscription-row .inscription-field {
+  margin-bottom: 14px;
+}
+
+.inscription-field label {
   display: block;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-text);
 }
 
-.inscription-card .form-group input {
+.inscription-input {
   width: 100%;
-  padding: 12px 15px;
+  padding: 12px 14px;
   box-sizing: border-box;
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: white;
   color: var(--color-text);
-  font-family: var(--font-main);
+  font-family: inherit;
   font-size: 0.95rem;
-  transition: 0.3s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.inscription-card .form-group input::placeholder {
+.inscription-input::placeholder {
   color: #999;
 }
 
-.inscription-card .form-group input:focus {
+.inscription-input:focus {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px rgba(244, 163, 0, 0.15);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.15);
+}
+
+/* Mot de passe + œil */
+.inscription-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inscription-password .inscription-input {
+  padding-right: 46px;
+}
+
+.inscription-eye {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.inscription-eye:hover {
+  color: var(--color-primary);
+  background-color: rgba(214, 40, 40, 0.08);
+}
+
+.inscription-eye:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+/* Règles du mot de passe (passent au vert en direct) */
+.inscription-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.inscription-rule {
+  font-size: 0.82rem;
+  color: var(--color-muted);
+  transition: color 0.25s ease;
+}
+
+.inscription-rule.is-ok {
+  color: var(--color-success);
+  font-weight: 600;
 }
 
 /* =========================================
-   9. BOUTON DE CRÉATION DU COMPTE
+   8. BOUTON
 ========================================= */
 
-.inscription-button {
+.inscription-submit {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
-  padding: 15px;
-  margin-top: 12px;
+  margin-top: 8px;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
   background: var(--color-primary);
   color: white;
-  border: none;
-  border-radius: 30px;
-  font-family: var(--font-main);
+  font-family: inherit;
   font-size: 1rem;
-  font-weight: bold;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  box-shadow: 0 6px 18px rgba(214, 40, 40, 0.3);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.inscription-button:hover {
+/* Reflet qui traverse le bouton au survol */
+.inscription-submit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+}
+
+.inscription-submit:hover:not(:disabled) {
   background: var(--color-primary-dark);
-  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(214, 40, 40, 0.45);
+}
+
+.inscription-submit:hover:not(:disabled)::after {
+  left: 130%;
+}
+
+.inscription-submit:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.inscription-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: ins-spin 0.7s linear infinite;
+}
+
+@keyframes ins-spin {
+  to { transform: rotate(360deg); }
 }
 
 /* =========================================
-   10. MESSAGES DE SUCCÈS ET D'ERREUR
+   9. MESSAGES (succès / erreur)
 ========================================= */
 
-.form-message {
-  margin-top: 15px;
-  padding: 10px;
+.inscription-message {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 4px solid transparent;
   border-radius: 8px;
-  text-align: center;
   font-size: 0.9rem;
 }
 
-.form-message.success {
+.inscription-message.success {
   color: var(--color-success);
   background: #e8f7ed;
+  border-left-color: var(--color-success);
+  animation: ins-pop 0.4s ease;
 }
 
-.form-message.error {
+.inscription-message.error {
   color: var(--color-danger);
   background: #fdeaea;
+  border-left-color: var(--color-danger);
+  animation: ins-shake 0.45s ease;
+}
+
+@keyframes ins-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes ins-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-8px); }
+  40%      { transform: translateX(8px); }
+  60%      { transform: translateX(-5px); }
+  80%      { transform: translateX(5px); }
+}
+
+/* =========================================
+   10. APPARITION PROGRESSIVE DU FORMULAIRE
+========================================= */
+
+.inscription-card .inscription-heading,
+.inscription-form > :not(.inscription-message),
+.inscription-login-link {
+  opacity: 0;
+  animation: ins-fade-up 0.55s ease forwards;
+}
+
+.inscription-card .inscription-heading        { animation-delay: 0.35s; }
+.inscription-form > :nth-child(1)             { animation-delay: 0.45s; }
+.inscription-form > :nth-child(2)             { animation-delay: 0.52s; }
+.inscription-form > :nth-child(3)             { animation-delay: 0.59s; }
+.inscription-form > :nth-child(4)             { animation-delay: 0.66s; }
+.inscription-form > :nth-child(5)             { animation-delay: 0.73s; }
+.inscription-form > :nth-child(6)             { animation-delay: 0.8s; }
+.inscription-form > :nth-child(7)             { animation-delay: 0.87s; }
+.inscription-login-link                       { animation-delay: 0.95s; }
+
+@keyframes ins-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* =========================================
    11. LIEN VERS LA CONNEXION
 ========================================= */
 
-.login-link {
-  margin-top: 20px;
+.inscription-login-link {
+  margin: 20px 0 0;
   text-align: center;
-  color: var(--color-text);
+  color: var(--color-muted);
   font-size: 0.95rem;
 }
 
-.login-link a {
+.inscription-login-link a {
   color: var(--color-primary);
-  font-weight: bold;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.login-link a:hover {
-  color: var(--color-primary-dark);
+.inscription-login-link a:hover {
+  text-decoration: underline;
 }
 
 /* =========================================
@@ -283,21 +507,35 @@
 ========================================= */
 
 .inscription-footer {
-  background-color: var(--color-primary);
-  color: white;
-  text-align: center;
-  padding: 15px;
-  margin-top: auto;
   flex-shrink: 0;
-}
-
-.inscription-footer p {
-  margin: 5px 0;
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 18px 6%;
+  background-color: #1b0f0a;
+  color: rgba(255, 244, 230, 0.75);
+  border-top: 3px solid var(--color-primary);
   font-size: 14px;
 }
 
+.inscription-footer p {
+  margin: 0;
+}
+
+.inscription-footer a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.inscription-footer a:hover {
+  text-decoration: underline;
+}
+
 /* =========================================
-   13. ADAPTATION POUR LES TABLETTES
+   13. TABLETTES
 ========================================= */
 
 @media (max-width: 1000px) {
@@ -309,19 +547,22 @@
     padding: 30px 25px;
   }
 
-  .inscription-visual .visual-content h1 {
-    font-size: 2.5rem;
+  .inscription-visual {
+    padding: 32px 22px;
+  }
+
+  .inscription-visual-text h2 {
+    font-size: 1.6rem;
   }
 }
 
 /* =========================================
-   14. ADAPTATION POUR LES TÉLÉPHONES
+   14. TÉLÉPHONES
 ========================================= */
 
 @media (max-width: 750px) {
   .inscription-header {
-    height: 70px;
-    padding: 0 15px;
+    padding: 10px 15px;
   }
 
   .inscription-logo {
@@ -330,7 +571,7 @@
   }
 
   .inscription-home-link {
-    padding: 7px 12px;
+    padding: 8px 14px;
   }
 
   .inscription-container {
@@ -340,31 +581,78 @@
 
   .inscription-layout {
     grid-template-columns: 1fr;
-    min-height: auto;
   }
 
   .inscription-visual {
-    min-height: 250px;
-    padding: 25px;
+    min-height: 240px;
+    padding: var(--space-4);
   }
 
-  .inscription-visual .visual-content h1 {
-    font-size: 2.3rem;
-  }
-
-  .inscription-visual .visual-content h2 {
+  .inscription-visual-text h2 {
     font-size: 1.4rem;
   }
 
-  .inscription-visual .visual-content p {
-    font-size: 1rem;
+  .inscription-visual-text p {
+    display: none;
+  }
+
+  .inscription-floater:nth-child(n + 4) {
+    display: none;
+  }
+
+  .inscription-floater {
+    transform: none; /* pas de parallax sur mobile */
+  }
+
+  .inscription-scooter {
+    width: 46%;
+    animation-name: ins-ride-mobile;
   }
 
   .inscription-card {
-    padding: 30px 22px;
+    padding: 28px 20px;
   }
 
-  .form-header h2 {
-    font-size: 1.8rem;
+  .inscription-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .inscription-heading h1 {
+    font-size: 1.7rem;
+  }
+
+  .inscription-footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Sur mobile le cadre est plus étroit : le scooter doit aller plus loin */
+@keyframes ins-ride-mobile {
+  0%        { transform: translateX(-110%); }
+  55%, 100% { transform: translateX(230%); }
+}
+
+/* Respect de "réduire les animations" */
+@media (prefers-reduced-motion: reduce) {
+  .inscription-layout,
+  .inscription-visual-bg,
+  .inscription-visual-text,
+  .inscription-floater img,
+  .inscription-scooter img,
+  .inscription-message {
+    animation: none;
+  }
+
+  .inscription-scooter {
+    display: none;
+  }
+
+  .inscription-card .inscription-heading,
+  .inscription-form > :not(.inscription-message),
+  .inscription-login-link {
+    animation: none;
+    opacity: 1;
   }
 }

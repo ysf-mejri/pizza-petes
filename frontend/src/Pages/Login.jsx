@@ -1,11 +1,28 @@
-
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import "./Login.css";
-import pizzaImage from "../Images/PizzaIncrit.png";
+import loginImage from "../Images/login-pizza.png";
+import basil from "../Images/basil.png";
+import tomatoSlice from "../Images/tomato-slice.png";
+import olive from "../Images/olive.png";
+import mushroom from "../Images/mushroom.png";
+import pepperoni from "../Images/pepperoni.png";
+import scooter from "../Images/scooter.png";
+
+// Ingrédients qui flottent sur la photo.
+// size = largeur en px, depth = intensité du parallax (plus grand = plus proche)
+const FLOATERS = [
+  { src: tomatoSlice, left: "76%", top: "8%",  size: 70, depth: 0.7, dur: 7,   delay: -1 },
+  { src: basil,       left: "84%", top: "30%", size: 80, depth: 0.9, dur: 8,   delay: -4 },
+  { src: mushroom,    left: "4%",  top: "48%", size: 60, depth: 0.5, dur: 7.5, delay: -5 },
+  { src: pepperoni,   left: "88%", top: "55%", size: 60, depth: 0.6, dur: 9,   delay: -2 },
+  { src: olive,       left: "14%", top: "30%", size: 38, depth: 0.3, dur: 6,   delay: -3 },
+];
 
 function Login() {
+  const visualRef = useRef(null);
+
   // États des champs du formulaire
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,6 +65,24 @@ function Login() {
     setPassword(e.target.value);
     setErrors((prev) => ({ ...prev, password: "" }));
     setServerError("");
+  };
+
+  // Parallax : les ingrédients suivent légèrement la souris
+  const handleVisualMove = (e) => {
+    const el = visualRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    el.style.setProperty("--mx", x.toFixed(3));
+    el.style.setProperty("--my", y.toFixed(3));
+  };
+
+  const handleVisualLeave = () => {
+    const el = visualRef.current;
+    if (!el) return;
+    el.style.setProperty("--mx", "0");
+    el.style.setProperty("--my", "0");
   };
 
   // Envoi du formulaire
@@ -145,30 +180,73 @@ function Login() {
       <div className="login-container">
         <div className="login-layout">
 
-          {/* PARTIE GAUCHE : IMAGE DE PIZZA */}
+          {/* PARTIE GAUCHE : PHOTO + ANIMATIONS */}
           <section
             className="login-visual"
-            style={{
-              backgroundImage: `linear-gradient(
-                rgba(100, 0, 0, 0.35),
-                rgba(100, 0, 0, 0.35)
-              ), url("${pizzaImage}")`,
-            }}
+            ref={visualRef}
+            onMouseMove={handleVisualMove}
+            onMouseLeave={handleVisualLeave}
           >
+            {/* Photo qui zoome lentement */}
+            <div
+              className="login-visual-bg"
+              style={{ backgroundImage: `url("${loginImage}")` }}
+            />
+            <div className="login-visual-shade" />
+
+            {/* Ingrédients qui flottent (parallax) */}
+            <div className="login-floaters" aria-hidden="true">
+              {FLOATERS.map((f, i) => (
+                <div
+                  key={i}
+                  className="login-floater"
+                  style={{
+                    left: f.left,
+                    top: f.top,
+                    width: f.size,
+                    "--depth": f.depth,
+                  }}
+                >
+                  <img
+                    src={f.src}
+                    alt=""
+                    style={{
+                      animationDuration: `${f.dur}s`,
+                      animationDelay: `${f.delay}s`,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="login-visual-text">
+              <h2>Votre pizza préférée vous attend !</h2>
+              <p>
+                Commandez en quelques clics, suivez votre commande
+                et retrouvez votre historique.
+              </p>
+            </div>
+
+            {/* Le livreur traverse la photo */}
+            <div className="login-scooter" aria-hidden="true">
+              <img src={scooter} alt="" />
+            </div>
           </section>
 
           {/* PARTIE DROITE : FORMULAIRE */}
           <section className="card login-card">
 
             <div className="login-heading">
-              <h1>Pizza Pete's</h1>
-              <h2>Bienvenue !</h2>
+              <h1>Bienvenue !</h1>
               <p>
                 Connectez-vous pour profiter de vos pizzas préférées.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form
+              onSubmit={handleSubmit}
+              className={`login-form ${serverError ? "login-shake" : ""}`}
+            >
 
               {/* ADRESSE E-MAIL */}
               <div className="form-group">
@@ -182,6 +260,7 @@ function Login() {
                   value={email}
                   onChange={handleEmailChange}
                   autoComplete="email"
+                  aria-invalid={Boolean(errors.email)}
                   required
                 />
 
@@ -205,6 +284,7 @@ function Login() {
                     value={password}
                     onChange={handlePasswordChange}
                     autoComplete="current-password"
+                    aria-invalid={Boolean(errors.password)}
                     required
                   />
 
@@ -212,8 +292,24 @@ function Login() {
                     type="button"
                     className="password-toggle"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword
+                        ? "Masquer le mot de passe"
+                        : "Afficher le mot de passe"
+                    }
+                    aria-pressed={showPassword}
                   >
-                    {showPassword ? "Masquer" : "Afficher"}
+                    {showPassword ? (
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a19.77 19.77 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a19.86 19.86 0 0 1-3.17 4.19M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
                   </button>
                 </div>
 
@@ -226,7 +322,11 @@ function Login() {
 
               {/* ERREUR SERVEUR */}
               {serverError && (
-                <p className="error-text" role="alert" aria-live="polite">
+                <p
+                  className="error-text login-server-error"
+                  role="alert"
+                  aria-live="polite"
+                >
                   {serverError}
                 </p>
               )}
@@ -237,6 +337,7 @@ function Login() {
                 className="btn login-submit"
                 disabled={loading}
               >
+                {loading && <span className="login-spinner" aria-hidden="true" />}
                 {loading ? "Connexion en cours..." : "Se connecter"}
               </button>
 
@@ -255,11 +356,9 @@ function Login() {
       </div>
 
       {/* FOOTER */}
-      <footer className="home-footer">
-        <p>
-          © {new Date().getFullYear()} Pizza Pete's - Tous droits réservés.
-        </p>
-        <p>Contact : pizzapetes@gmail.com</p>
+      <footer className="login-footer">
+        <p>© {new Date().getFullYear()} Pizza Pete's - Tous droits réservés.</p>
+        <a href="mailto:pizzapetes@gmail.com">pizzapetes@gmail.com</a>
       </footer>
 
     </div>
