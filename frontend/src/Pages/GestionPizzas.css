@@ -669,3 +669,75 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* IMAGES DES PIZZAS */
+.pizza-catalogue-image {
+  width: 76px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e5ddd3;
+  background: #fff8f0;
+}
+
+.pizza-no-image {
+  color: #888;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.pizza-image-preview-container {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  margin: 4px 0 8px;
+}
+
+.pizza-image-preview {
+  width: 180px;
+  height: 130px;
+  object-fit: cover;
+  border: 1px solid #e5ddd3;
+  border-radius: 9px;
+  background: #fff8f0;
+}
+
+.pizza-image-help {
+  color: #777;
+  font-size: 12px;
+}
+
+.pizza-image-delete-button {
+  align-self: flex-start;
+  padding: 8px 12px;
+  color: #c62828;
+  background: #fff0ef;
+  border: 1px solid #f2cccc;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pizza-image-delete-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pizza-image-delete-notice {
+  margin: 0;
+  color: #a52222;
+  font-size: 12px;
+}
+
+.pizza-image-undo-button {
+  margin-left: 8px;
+  padding: 0;
+  color: #d62828;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.service;
 
 import com.pizzapetes.backend.dto.PizzaRequest;
@@ -127,6 +128,7 @@ public class PizzaService {
                 pizza.getIdPizza(),
                 pizza.getNom(),
                 pizza.getDescription(),
+                pizza.getImageUrl(),
                 pizza.getPrixBase(),
                 pizza.isDisponible(),
                 garnitureIds

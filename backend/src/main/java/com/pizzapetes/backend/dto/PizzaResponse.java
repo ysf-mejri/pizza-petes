@@ -12,6 +12,7 @@ public class PizzaResponse {
     private Long idPizza;
     private String nom;
     private String description;
+    private String imageUrl;
     private BigDecimal prixBase;
     private boolean disponible;
     private List<Long> garnitureIds;

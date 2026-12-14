@@ -27,6 +27,12 @@ function GestionPizzas() {
 
   const [toast, setToast] = useState(null);
 
+  // Gestion de l'image de la pizza
+  const [imageSelectionnee, setImageSelectionnee] = useState(null);
+  const [apercuImage, setApercuImage] = useState("");
+  const [imageASupprimer, setImageASupprimer] = useState(false);
+  const [gestionImageEnCours, setGestionImageEnCours] = useState(false);
+
   const [nouvellePizza, setNouvellePizza] = useState({
     nom: "",
     description: "",
@@ -58,7 +64,7 @@ function GestionPizzas() {
     sessionStorage.getItem("jwt") ||
     sessionStorage.getItem("accessToken");
 
-  const getAuthHeaders = () => {
+  const getAuthHeaders = (json = true) => {
     const token = getToken();
 
     if (!token) {
@@ -66,9 +72,16 @@ function GestionPizzas() {
     }
 
     return {
-      "Content-Type": "application/json",
+      ...(json ? { "Content-Type": "application/json" } : {}),
       Authorization: `Bearer ${token}`,
     };
+  };
+
+  const getImageUrl = (imageUrl) => {
+    if (!imageUrl) return "";
+    return imageUrl.startsWith("http")
+      ? imageUrl
+      : `http://localhost:8080${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
   };
 
   // Déconnexion
@@ -181,6 +194,9 @@ function GestionPizzas() {
       garnitureIds: [],
     });
 
+    setImageSelectionnee(null);
+    setApercuImage("");
+    setImageASupprimer(false);
     setErreur("");
     setModalOuvert(true);
   };
@@ -199,6 +215,9 @@ function GestionPizzas() {
         : [],
     });
 
+    setImageSelectionnee(null);
+    setApercuImage("");
+    setImageASupprimer(false);
     setErreur("");
     setModalOuvert(true);
   };
@@ -211,6 +230,65 @@ function GestionPizzas() {
       ...ancienne,
       [name]: type === "checkbox" ? checked : value,
     }));
+  };
+
+  // Sélectionner une image pour la pizza
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formatsAutorises = ["image/jpeg", "image/png", "image/webp"];
+    if (!formatsAutorises.includes(file.type)) {
+      afficherToast("Formats autorisés : JPG, PNG et WEBP.", "error");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      afficherToast("L'image ne doit pas dépasser 5 Mo.", "error");
+      e.target.value = "";
+      return;
+    }
+
+    setImageSelectionnee(file);
+    setApercuImage(URL.createObjectURL(file));
+    setImageASupprimer(false);
+  };
+
+  // Envoyer l'image après l'enregistrement de la pizza
+  const envoyerImage = async (pizzaId, file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(
+      `http://localhost:8080/api/admin/pizzas/${pizzaId}/image`,
+      {
+        method: "POST",
+        headers: getAuthHeaders(false),
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || "Erreur lors de l'envoi de l'image.");
+    }
+  };
+
+  // Supprimer l'image actuelle
+  const supprimerImage = async (pizzaId) => {
+    const response = await fetch(
+      `http://localhost:8080/api/admin/pizzas/${pizzaId}/image`,
+      {
+        method: "DELETE",
+        headers: getAuthHeaders(false),
+      }
+    );
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || "Erreur lors de la suppression de l'image.");
+    }
   };
 
   // Sélectionner ou désélectionner une garniture
@@ -281,8 +359,20 @@ function GestionPizzas() {
         );
       }
 
+      const pizzaEnregistree = await response.json();
+
+      // L'image est envoyée séparément, après la création ou modification.
+      if (imageSelectionnee) {
+        await envoyerImage(pizzaEnregistree.idPizza, imageSelectionnee);
+      } else if (imageASupprimer && estModification) {
+        await supprimerImage(pizzaEnregistree.idPizza);
+      }
+
       setModalOuvert(false);
       setPizzaEnModification(null);
+      setImageSelectionnee(null);
+      setApercuImage("");
+      setImageASupprimer(false);
 
       afficherToast(
         estModification
@@ -307,6 +397,9 @@ function GestionPizzas() {
 
     setModalOuvert(false);
     setPizzaEnModification(null);
+    setImageSelectionnee(null);
+    setApercuImage("");
+    setImageASupprimer(false);
     setErreur("");
   };
 
@@ -366,11 +459,7 @@ function GestionPizzas() {
       {/* Toast */}
       {toast && (
         <div
-          className={`pizza-toast ${
-            toast.type === "error"
-              ? "pizza-toast-error"
-              : "pizza-toast-success"
-          }`}
+          className={`pizza-toast ${toast.type === "error" ? "pizza-toast-error" : "pizza-toast-success"}`}
           role="status"
           aria-live="polite"
         >
@@ -464,6 +553,7 @@ function GestionPizzas() {
                 <thead>
                   <tr>
                     <th>ID</th>
+                    <th>Image</th>
                     <th>Nom</th>
                     <th>Description</th>
                     <th>Prix de base</th>
@@ -477,6 +567,18 @@ function GestionPizzas() {
                   {pizzas.map((pizza) => (
                     <tr key={pizza.idPizza}>
                       <td>{pizza.idPizza}</td>
+
+                      <td>
+                        {pizza.imageUrl ? (
+                          <img
+                            src={getImageUrl(pizza.imageUrl)}
+                            alt={pizza.nom}
+                            className="pizza-catalogue-image"
+                          />
+                        ) : (
+                          <span className="pizza-no-image">Aucune image</span>
+                        )}
+                      </td>
 
                       <td className="pizza-name">{pizza.nom}</td>
 
@@ -594,6 +696,59 @@ function GestionPizzas() {
                   placeholder="Description de la pizza..."
                   rows="3"
                 />
+              </div>
+
+              {/* Image de la pizza */}
+              <div className="pizza-form-group">
+                <label htmlFor="imagePizza">Image de la pizza</label>
+
+                {(apercuImage || (pizzaEnModification?.imageUrl && !imageASupprimer)) && (
+                  <div className="pizza-image-preview-container">
+                    <img
+                      src={apercuImage || getImageUrl(pizzaEnModification.imageUrl)}
+                      alt="Aperçu de la pizza"
+                      className="pizza-image-preview"
+                    />
+                  </div>
+                )}
+
+                <input
+                  id="imagePizza"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                  disabled={enregistrement}
+                />
+                <small className="pizza-image-help">
+                  JPG, PNG ou WEBP — 5 Mo maximum.
+                  {pizzaEnModification?.imageUrl && !imageASupprimer
+                    ? " Choisir une nouvelle image remplacera l'ancienne."
+                    : ""}
+                </small>
+
+                {pizzaEnModification?.imageUrl && !imageASupprimer && !imageSelectionnee && (
+                  <button
+                    type="button"
+                    className="pizza-image-delete-button"
+                    onClick={() => setImageASupprimer(true)}
+                    disabled={enregistrement}
+                  >
+                    Supprimer l'image actuelle
+                  </button>
+                )}
+
+                {imageASupprimer && (
+                  <p className="pizza-image-delete-notice">
+                    L'image actuelle sera supprimée après l'enregistrement.
+                    <button
+                      type="button"
+                      onClick={() => setImageASupprimer(false)}
+                      className="pizza-image-undo-button"
+                    >
+                      Annuler
+                    </button>
+                  </p>
+                )}
               </div>
 
               <div className="pizza-form-group">
