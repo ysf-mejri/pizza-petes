@@ -2,8 +2,8 @@
 package com.pizzapetes.backend.config;
 
 import com.pizzapetes.backend.entity.Utilisateur;
-import com.pizzapetes.backend.repository.UtilisateurRepository;
 import com.pizzapetes.backend.service.JwtService;
+import com.pizzapetes.backend.service.UtilisateurService;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -19,19 +19,19 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurService utilisateurService;
 
     public JwtAuthenticationFilter(
             JwtService jwtService,
-            UtilisateurRepository utilisateurRepository) {
+            UtilisateurService utilisateurService) {
+
         this.jwtService = jwtService;
-        this.utilisateurRepository = utilisateurRepository;
+        this.utilisateurService = utilisateurService;
     }
 
     @Override
@@ -53,40 +53,41 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String email = jwtService.extractEmail(token);
 
-            if (email != null &&
-                    SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (email != null
+                    && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                Optional<Utilisateur> utilisateurOptional =
-                        utilisateurRepository.findByEmail(email);
+                Utilisateur utilisateur =
+                        utilisateurService.recupererProfil(email);
 
-                if (utilisateurOptional.isPresent()) {
-                    Utilisateur utilisateur = utilisateurOptional.get();
-
-                    if (!utilisateur.isActif()) {
-                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                        return;
-                    }
-
-                    String role = utilisateur.getRole().name();
-
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    email,
-                                    null,
-                                    List.of(new SimpleGrantedAuthority("ROLE_" + role))
-                            );
-
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource()
-                                    .buildDetails(request)
-                    );
-
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
-                } else {
+                if (!utilisateur.isActif()) {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }
+
+                String role = utilisateur.getRole().name();
+
+                // Temporary diagnostic messages
+                System.out.println("JWT EMAIL: " + email);
+                System.out.println("USER ROLE: " + role);
+                System.out.println("USER ACTIVE: " + utilisateur.isActif());
+
+                SimpleGrantedAuthority autorite =
+                        new SimpleGrantedAuthority("ROLE_" + role);
+
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                email,
+                                null,
+                                List.of(autorite)
+                        );
+
+                authentication.setDetails(
+                        new WebAuthenticationDetailsSource()
+                                .buildDetails(request)
+                );
+
+                SecurityContextHolder.getContext()
+                        .setAuthentication(authentication);
             }
 
         } catch (Exception e) {

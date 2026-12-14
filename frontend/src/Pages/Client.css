@@ -1,0 +1,325 @@
+
+/* =========================================
+   PAGE CLIENT
+========================================= */
+
+.client-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Poppins', sans-serif;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 248, 240, 0.84),
+      rgba(255, 248, 240, 0.84)
+    ),
+    url('../Images/PizzaIncrit.png');
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.client-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  background: #fff8f0;
+  border-bottom: 2px solid #f4a300;
+}
+
+/* Groupe logo et titre */
+.client-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.client-header-brand img {
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Titre Espace client */
+.client-header-brand h2 {
+  color: #d62828;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.client-logout {
+  background: #d62828;
+  color: white;
+  text-decoration: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.client-logout:hover {
+  background: #a91d1d;
+}
+
+/* =========================================
+   BOUTON PROFIL
+========================================= */
+
+.client-profile-section {
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 40px 0;
+}
+
+.client-profile-btn {
+  background: #f4a300;
+  color: white;
+  text-decoration: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.client-profile-btn:hover {
+  background: #d68d00;
+}
+
+/* =========================================
+   INTRODUCTION
+========================================= */
+
+.client-welcome {
+  text-align: center;
+  padding: 25px 20px;
+}
+
+.client-welcome h1 {
+  color: #d62828;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.client-welcome p {
+  color: #555;
+  font-size: 16px;
+}
+
+/* =========================================
+   BLOCS PRINCIPAUX
+========================================= */
+
+.client-card {
+  margin: 20px 40px;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+  text-align: center;
+}
+
+.client-card h2 {
+  color: #d62828;
+  margin-bottom: 12px;
+  font-size: 24px;
+}
+
+.client-section-description {
+  color: #666;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+/* =========================================
+   ICONES
+========================================= */
+
+.client-service-emoji,
+.client-card-emoji {
+  color: #d62828;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+/* =========================================
+   1ER BLOC : SERVICES
+========================================= */
+
+.client-services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.client-service-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px 18px;
+  background: #fff8f0;
+  border: 2px solid #f4a300;
+  border-radius: 12px;
+  transition: 0.3s;
+}
+
+.client-service-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(214, 40, 40, 0.12);
+}
+
+.client-service-item h3 {
+  color: #d62828;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.client-service-item p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 65px;
+  margin-bottom: 20px;
+}
+
+/* =========================================
+   BOUTON ACCEDER
+========================================= */
+
+.client-access-btn {
+  background: #d62828;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 25px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.client-access-btn:hover {
+  background: #a91d1d;
+  transform: scale(1.04);
+}
+
+/* =========================================
+   2E ET 3E BLOCS : PANIER ET SUIVI
+========================================= */
+
+.client-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 0 20px;
+}
+
+.client-bottom-grid .client-card {
+  margin: 20px;
+}
+
+.client-bottom-grid .client-section-description {
+  min-height: 60px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.client-footer {
+  margin-top: auto;
+  background: #d62828;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.client-footer p {
+  margin: 5px 0;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+
+  .client-services-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+/* Tablettes et petits écrans */
+@media (max-width: 700px) {
+
+  .client-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .client-header {
+    padding: 15px 20px;
+  }
+
+  .client-header-brand {
+    gap: 12px;
+  }
+
+  .client-header-brand h2 {
+    font-size: 20px;
+  }
+
+  .client-profile-section {
+    padding: 20px;
+  }
+
+  .client-card {
+    margin: 15px 20px;
+  }
+
+  .client-bottom-grid .client-card {
+    margin: 10px 0;
+  }
+
+}
+
+/* Mobiles */
+@media (max-width: 500px) {
+
+  .client-services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .client-welcome h1 {
+    font-size: 24px;
+  }
+
+  .client-header img,
+  .client-header-brand img {
+    width: 110px;
+  }
+
+  .client-header-brand {
+    gap: 8px;
+  }
+
+  .client-header-brand h2 {
+    font-size: 16px;
+  }
+
+  .client-logout {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+}

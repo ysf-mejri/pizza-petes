@@ -31,6 +31,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(
                 List.of(
                         "http://localhost:5173",
+                        "http://localhost:5174",
                         "http://localhost:5175"
                 )
         );
@@ -61,14 +62,31 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
 
+                        // Authentication routes
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
-                        // Admin only: user management
+                        // Public access to pizza images
+                        .requestMatchers(HttpMethod.GET, "/uploads/pizzas/**").permitAll()
+
+                        // Client profile routes
+                        .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
+                        .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
+
+                        // Administration routes
+                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
 
+                        // US26: Customization options
+                        .requestMatchers(
+                                "/api/tailles/**",
+                                "/api/pates/**",
+                                "/api/garnitures/**"
+                        ).hasRole("ADMIN")
+
+                        // Other routes
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

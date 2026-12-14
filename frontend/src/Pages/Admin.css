@@ -1,0 +1,289 @@
+
+/* =========================================
+   1. PAGE PRINCIPALE
+========================================= */
+
+.admin-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  font-family: var(--font-main);
+}
+
+/* =========================================
+   2. HEADER
+========================================= */
+
+.admin-header {
+  height: 80px;
+  flex-shrink: 0;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 0 6%;
+  box-sizing: border-box;
+
+  background-color: #fff8f0;
+  border-bottom: 2px solid var(--color-primary);
+}
+
+/* Groupe logo et titre */
+.admin-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Logo */
+.admin-logo {
+  width: 145px;
+  height: 72px;
+  object-fit: contain;
+}
+
+/* Titre Espace administratif */
+.admin-header-brand h2 {
+  color: var(--color-primary);
+  font-size: 24px;
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Bouton Déconnexion */
+.admin-logout {
+  padding: 8px 18px;
+
+  background: var(--color-primary);
+  color: white;
+
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+
+  font-family: var(--font-main);
+  font-weight: bold;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-logout:hover {
+  background: var(--color-primary-dark);
+}
+
+/* =========================================
+   3. CONTENU PRINCIPAL
+========================================= */
+
+.admin-container {
+  width: 100%;
+  flex: 1;
+
+  padding: 50px 6%;
+  box-sizing: border-box;
+}
+
+/* Présentation de la page */
+.admin-intro {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.admin-intro h1 {
+  color: var(--color-primary);
+  font-size: 2.4rem;
+  margin-bottom: 15px;
+}
+
+.admin-intro p {
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* =========================================
+   4. LES QUATRE BLOCS DE GESTION
+========================================= */
+
+.admin-sections {
+  width: 100%;
+  max-width: 1350px;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+/* Conteneur de chaque bloc */
+.admin-card {
+  background: var(--color-surface);
+
+  padding: 35px 25px;
+  border-radius: 20px;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  text-align: center;
+
+  transition: 0.3s;
+}
+
+/* Effet au passage de la souris */
+.admin-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.13);
+}
+
+/* Icônes rouges */
+.admin-card-icon {
+  width: 70px;
+  height: 70px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #fff0e5;
+  color: var(--color-primary);
+
+  border-radius: 50%;
+
+  margin-bottom: 22px;
+}
+
+.admin-card-icon svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2;
+}
+
+/* Titre de chaque bloc */
+.admin-card h2 {
+  color: var(--color-primary);
+  font-size: 1.35rem;
+  margin-bottom: 18px;
+}
+
+/* Description de chaque bloc */
+.admin-card p {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.8;
+
+  margin-bottom: 25px;
+}
+
+/* Boutons de chaque bloc */
+.admin-card-button {
+  margin-top: auto;
+
+  display: inline-block;
+
+  padding: 12px 22px;
+
+  background: var(--color-primary);
+  color: white;
+
+  border: none;
+  border-radius: 25px;
+  text-decoration: none;
+
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: bold;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-card-button:hover {
+  background: var(--color-primary-dark);
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   5. FOOTER
+========================================= */
+
+.admin-footer {
+  background-color: var(--color-primary);
+  color: white;
+
+  text-align: center;
+  padding: 15px;
+
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.admin-footer p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+/* =========================================
+   6. ADAPTATION POUR LES TABLETTES
+========================================= */
+
+@media (max-width: 1000px) {
+
+  .admin-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* =========================================
+   7. ADAPTATION POUR LES TÉLÉPHONES
+========================================= */
+
+@media (max-width: 650px) {
+
+  .admin-header {
+    height: 70px;
+    padding: 0 15px;
+  }
+
+  .admin-header-brand {
+    gap: 10px;
+  }
+
+  .admin-logo {
+    width: 115px;
+    height: 60px;
+  }
+
+  .admin-header-brand h2 {
+    font-size: 17px;
+  }
+
+  .admin-logout {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .admin-container {
+    padding: 35px 15px;
+  }
+
+  .admin-intro h1 {
+    font-size: 1.8rem;
+  }
+
+  .admin-sections {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .admin-card {
+    padding: 30px 20px;
+  }
+
+}
