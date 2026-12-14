@@ -1,0 +1,551 @@
+
+/* =========================================
+   1. PAGE PRINCIPALE
+========================================= */
+
+.profil-page {
+  min-height: 100vh;
+  padding: 30px 6%;
+  background: var(--color-bg, #fff8f0);
+  font-family: var(--font-main, 'Poppins', sans-serif);
+}
+
+
+/* =========================================
+   2. HEADER
+========================================= */
+
+.profil-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--color-border, #e5ddd3);
+}
+
+/* Organisation du logo et du texte */
+.profil-brand {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+/* Grande zone réservée au logo */
+.profil-logo-slot {
+  width: 270px;
+  height: 130px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Affichage du logo */
+.profil-logo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Texte placé à côté du logo */
+.profil-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.profil-brand-text h3 {
+  color: var(--color-primary, #d62828);
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.profil-brand-text p {
+  color: var(--color-text, #2b2b2b);
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.profil-brand-text span {
+  color: var(--color-muted, #6b6b6b);
+  font-size: 13px;
+}
+
+/* Bouton Mon compte */
+.profil-account-label {
+  background: #fff0df;
+  color: var(--color-primary, #d62828);
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+
+/* =========================================
+   3. INTRODUCTION
+========================================= */
+
+.profil-intro {
+  margin: 40px 0 28px;
+}
+
+.profil-eyebrow {
+  color: var(--color-accent, #f4a300);
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.profil-intro h1 {
+  color: var(--color-primary, #d62828);
+  font-size: 36px;
+  margin: 8px 0;
+}
+
+.profil-intro p {
+  color: var(--color-muted, #6b6b6b);
+  font-size: 15px;
+}
+
+
+/* =========================================
+   4. LES DEUX CARTES
+========================================= */
+
+.profil-content {
+  display: grid;
+
+  /* Carte gauche : environ 35%
+     Carte droite : environ 65% */
+
+  grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.65fr);
+
+  gap: 20px;
+  align-items: stretch;
+}
+
+
+/* =========================================
+   5. CARTE GAUCHE : BIENVENUE
+========================================= */
+
+.profil-summary {
+  background: var(--color-primary, #d62828);
+  color: white;
+
+  padding: 45px 30px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  min-height: 390px;
+}
+
+/* Nom stylisé de Pizza Pete's */
+.profil-summary-brand {
+  color: white;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 15px;
+}
+
+/* Ligne décorative */
+.profil-summary-line {
+  width: 90px;
+  height: 5px;
+  background: var(--color-accent, #f4a300);
+  border-radius: 10px;
+  margin-bottom: 35px;
+}
+
+.profil-summary h2 {
+  color: white;
+  font-size: 29px;
+  margin-bottom: 10px;
+}
+
+.profil-summary h3 {
+  color: #ffd27a;
+  font-size: 21px;
+  margin-bottom: 20px;
+}
+
+.profil-summary p {
+  color: #ffe8e8;
+  font-size: 14px;
+  line-height: 1.8;
+  max-width: 320px;
+}
+
+/* Badge Client */
+.profil-role {
+  display: inline-block;
+  margin-top: 28px;
+  background: var(--color-accent, #f4a300);
+  color: #2b2b2b;
+  padding: 9px 28px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+
+/* =========================================
+   6. CARTE DROITE : INFORMATIONS
+========================================= */
+
+.profil-details {
+  background: white;
+  padding: 32px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.profil-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.profil-details-header h2 {
+  color: var(--color-primary, #d62828);
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.profil-details-header p {
+  color: var(--color-muted, #6b6b6b);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   7. BOUTON MODIFIER
+========================================= */
+
+.profil-edit-button {
+  background: var(--color-primary, #d62828);
+  color: white;
+  border: none;
+  border-radius: 25px;
+
+  padding: 12px 18px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.3s;
+}
+
+.profil-edit-button:hover {
+  background: var(--color-primary-dark, #a61e1e);
+  transform: translateY(-2px);
+}
+
+
+/* =========================================
+   8. GRILLE DES INFORMATIONS
+========================================= */
+
+.profil-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+}
+
+.profil-info-item {
+  padding: 17px;
+  background: #fffaf5;
+  border: 1px solid var(--color-border, #e5ddd3);
+  border-radius: 11px;
+  min-width: 0;
+}
+
+.profil-info-item label {
+  display: block;
+  color: var(--color-muted, #6b6b6b);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.profil-info-item p {
+  color: var(--color-text, #2b2b2b);
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   9. CHAMPS MODIFIABLES
+========================================= */
+
+.profil-info-item input {
+  width: 100%;
+  padding: 10px 11px;
+
+  border: 1px solid var(--color-border, #e5ddd3);
+  border-radius: 8px;
+
+  background: white;
+  color: var(--color-text, #2b2b2b);
+
+  font-family: inherit;
+  font-size: 14px;
+
+  outline: none;
+  transition: 0.3s;
+}
+
+.profil-info-item input:focus {
+  border-color: var(--color-accent, #f4a300);
+  box-shadow: 0 0 0 3px rgba(244, 163, 0, 0.13);
+}
+
+
+/* =========================================
+   10. BOUTONS ENREGISTRER ET ANNULER
+========================================= */
+
+.profil-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.profil-save-button,
+.profil-cancel-button {
+  padding: 11px 23px;
+  border: none;
+  border-radius: 25px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.profil-save-button {
+  background: var(--color-primary, #d62828);
+  color: white;
+}
+
+.profil-save-button:hover {
+  background: var(--color-primary-dark, #a61e1e);
+}
+
+.profil-cancel-button {
+  background: #f1eee9;
+  color: var(--color-text, #2b2b2b);
+}
+
+.profil-cancel-button:hover {
+  background: #e5ddd3;
+}
+
+
+/* =========================================
+   11. MESSAGE D'INFORMATION
+========================================= */
+
+.profil-information {
+  margin-top: 23px;
+  padding: 15px;
+  background: #fff8e8;
+  border-radius: 10px;
+  color: #76551c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.profil-message {
+  margin-top: 14px;
+  color: var(--color-success, #2e9e5b);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   12. PIED DE PAGE
+========================================= */
+
+.profil-footer {
+  text-align: center;
+  color: var(--color-muted, #6b6b6b);
+  font-size: 13px;
+  margin-top: 40px;
+  padding-bottom: 10px;
+}
+
+
+/* =========================================
+   13. RESPONSIVE : TABLETTES
+========================================= */
+
+@media (max-width: 1050px) {
+
+  .profil-logo-slot {
+    width: 210px;
+    height: 115px;
+  }
+
+  .profil-brand {
+    gap: 15px;
+  }
+
+  .profil-brand-text h3 {
+    font-size: 18px;
+  }
+
+  .profil-brand-text p {
+    font-size: 12px;
+  }
+
+  .profil-content {
+    grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.65fr);
+  }
+
+  .profil-details {
+    padding: 25px;
+  }
+
+}
+
+
+/* =========================================
+   14. RESPONSIVE : PETITS ÉCRANS
+========================================= */
+
+@media (max-width: 800px) {
+
+  .profil-header {
+    align-items: flex-start;
+  }
+
+  .profil-brand {
+    flex-wrap: wrap;
+  }
+
+  .profil-logo-slot {
+    width: 190px;
+    height: 100px;
+  }
+
+  .profil-content {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .profil-summary {
+    min-height: 290px;
+    padding: 30px 20px;
+  }
+
+  .profil-details {
+    padding: 25px;
+  }
+
+  .profil-details-header {
+    flex-wrap: wrap;
+  }
+
+}
+
+
+/* =========================================
+   15. RESPONSIVE : TÉLÉPHONES
+========================================= */
+
+@media (max-width: 550px) {
+
+  .profil-page {
+    padding: 20px 15px;
+  }
+
+  .profil-header {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .profil-brand {
+    width: 100%;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .profil-logo-slot {
+    width: 145px;
+    height: 85px;
+  }
+
+  .profil-brand-text h3 {
+    font-size: 15px;
+  }
+
+  .profil-brand-text p {
+    font-size: 11px;
+  }
+
+  .profil-brand-text span {
+    font-size: 11px;
+  }
+
+  .profil-account-label {
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+
+  .profil-intro h1 {
+    font-size: 28px;
+  }
+
+  .profil-details {
+    padding: 20px 16px;
+  }
+
+  .profil-details-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profil-edit-button {
+    width: 100%;
+    white-space: normal;
+  }
+
+  .profil-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profil-actions {
+    flex-direction: column;
+  }
+
+  .profil-save-button,
+  .profil-cancel-button {
+    width: 100%;
+  }
+
+}

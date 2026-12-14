@@ -1,0 +1,54 @@
+[1mdiff --git a/backend/src/main/java/com/pizzapetes/backend/config/SecurityConfig.java b/backend/src/main/java/com/pizzapetes/backend/config/SecurityConfig.java[m
+[1mindex 01157ea..a8f78ad 100644[m
+[1m--- a/backend/src/main/java/com/pizzapetes/backend/config/SecurityConfig.java[m
+[1m+++ b/backend/src/main/java/com/pizzapetes/backend/config/SecurityConfig.java[m
+[36m@@ -1,18 +1,19 @@[m
+ [m
+ package com.pizzapetes.backend.config;[m
+ [m
+[31m-import java.util.List;[m
+[31m-[m
+ import org.springframework.context.annotation.Bean;[m
+ import org.springframework.context.annotation.Configuration;[m
+ import org.springframework.http.HttpMethod;[m
+[32m+[m[32mimport org.springframework.web.cors.CorsConfiguration;[m
+[32m+[m[32mimport org.springframework.web.cors.CorsConfigurationSource;[m
+[32m+[m[32mimport org.springframework.web.cors.UrlBasedCorsConfigurationSource;[m
+[32m+[m
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;[m
+ import org.springframework.security.config.http.SessionCreationPolicy;[m
+ import org.springframework.security.web.SecurityFilterChain;[m
+ import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;[m
+[31m-import org.springframework.web.cors.CorsConfiguration;[m
+[31m-import org.springframework.web.cors.CorsConfigurationSource;[m
+[31m-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;[m
+[32m+[m
+[32m+[m[32mimport java.util.List;[m
+ [m
+ @Configuration[m
+ public class SecurityConfig {[m
+[36m@@ -27,17 +28,16 @@[m [mpublic class SecurityConfig {[m
+     public CorsConfigurationSource corsConfigurationSource() {[m
+         CorsConfiguration configuration = new CorsConfiguration();[m
+ [m
+[31m-        configuration.setAllowedOrigins(List.of([m
+[31m-                "http://localhost:5173",[m
+[31m-                "http://localhost:5175"[m
+[31m-        ));[m
+[32m+[m[32m        configuration.setAllowedOrigins([m
+[32m+[m[32m                List.of("http://localhost:5173",[m
+[32m+[m[32m                        "http://localhost:5175")[m
+[32m+[m[32m        );[m
+ [m
+[31m-        configuration.setAllowedMethods(List.of([m
+[31m-                "GET", "POST", "PUT", "DELETE", "OPTIONS"[m
+[31m-        ));[m
+[32m+[m[32m        configuration.setAllowedMethods([m
+[32m+[m[32m                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")[m
+[32m+[m[32m        );[m
+ [m
+         configuration.setAllowedHeaders(List.of("*"));[m
+[31m-        configuration.setAllowCredentials(true);[m
+ [m
+         UrlBasedCorsConfigurationSource source =[m
+                 new UrlBasedCorsConfigurationSource();[m

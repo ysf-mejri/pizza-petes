@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.controller;
 
 import com.pizzapetes.backend.dto.*;
@@ -28,5 +29,21 @@ public class CommandeController {
     @GetMapping("/{id}")
     public ResponseEntity<CommandeDetailResponse> detail(@PathVariable Long id) {
         return ResponseEntity.ok(commandeService.getDetail(id));
+    }
+
+    @PutMapping("/{id}/statut")
+    public ResponseEntity<Void> modifierStatut(
+            @PathVariable Long id,
+            @RequestBody ModifierStatutRequest request) {
+
+        commandeService.modifierStatut(id, request.getStatut());
+
+        return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}/annuler")
+    public ResponseEntity<Void> annulerCommande(@PathVariable Long id) {
+        commandeService.annulerCommande(id);
+        return ResponseEntity.ok().build();
     }
 }

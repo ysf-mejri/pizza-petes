@@ -16,6 +16,8 @@ public class Taille {
     @Column(nullable = false)
     private String nom;
 
+    
+
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal supplement;
 
@@ -34,6 +36,7 @@ public class Taille {
         this.nom = nom;
     }
 
+    
     public BigDecimal getSupplement() {
         return supplement;
     }
