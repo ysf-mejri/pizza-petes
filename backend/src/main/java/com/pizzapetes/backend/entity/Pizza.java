@@ -4,7 +4,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "pizza")
@@ -22,9 +25,15 @@ public class Pizza {
 
     private String description;
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     @Column(nullable = false)
     private BigDecimal prixBase;
 
     @Column(nullable = false)
     private boolean disponible = true;
+
+    @OneToMany(mappedBy = "pizza", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PizzaGarniture> pizzaGarnitures = new ArrayList<>();
 }

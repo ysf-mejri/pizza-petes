@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.controller;
 
 import com.pizzapetes.backend.entity.Utilisateur;
@@ -23,25 +24,22 @@ public class AuthController {
         this.utilisateurService = utilisateurService;
     }
 
-    // CONNEXION
-    // POST /api/auth/login
     @PostMapping("/login")
-    public ResponseEntity<?> login(
-            @RequestBody Map<String, String> request) {
+    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
+
+        String email = request.get("email");
+        String password = request.get("password");
 
         try {
-            String email = request.get("email");
-            String password = request.get("password");
-
+            // Générer le token après vérification des identifiants
             String token = utilisateurService.login(email, password);
 
-            Utilisateur utilisateur =
-                    utilisateurService.recupererProfil(email);
+            // Récupérer les informations de l'utilisateur
+            Utilisateur utilisateur = utilisateurService.recupererProfil(email);
 
+            // Retourner le token et le rôle
             return ResponseEntity.ok(Map.of(
-                    "message", "Connexion réussie.",
                     "token", token,
-                    "email", utilisateur.getEmail(),
                     "role", utilisateur.getRole().name()
             ));
 

@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.service;
 
 import com.pizzapetes.backend.dto.*;
@@ -22,6 +23,7 @@ public class CommandeService {
 
     public List<CommandeResponse> rechercher(StatutCommande statut, String search) {
         String s = (search == null || search.isBlank()) ? null : search.trim();
+
         return commandeRepository.rechercher(statut, s).stream()
                 .map(c -> new CommandeResponse(
                         c.getIdCommande(),
@@ -60,30 +62,38 @@ public class CommandeService {
                 lignes);
     }
 
-    // NOUVEAU : ST-21.2 et ST-21.3
-    // @Transactional sans readOnly : il remplace celui de la classe, sinon rien n'est enregistré
     @Transactional
-    public CommandeResponse annuler(Long id) {
-        Commande c = commandeRepository.findById(id)
+    public void modifierStatut(Long id, StatutCommande nouveauStatut) {
+        Commande commande = commandeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Commande n° " + id + " introuvable."));
+                        HttpStatus.NOT_FOUND, "Commande introuvable"));
 
-        if (!RegleAnnulation.estAnnulable(c.getStatut())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Impossible d'annuler une commande « "
-                            + RegleAnnulation.libelle(c.getStatut()) + " ».");
+        if (nouveauStatut == null || nouveauStatut == StatutCommande.ANNULEE) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Pour annuler une commande, utilisez la fonction d'annulation.");
         }
 
-        c.setStatut(StatutCommande.ANNULEE);
-        Commande enregistree = commandeRepository.save(c);
+        commande.setStatut(nouveauStatut);
+        commandeRepository.save(commande);
+    }
 
-        return new CommandeResponse(
-                enregistree.getIdCommande(),
-                enregistree.getUtilisateur().getPrenom() + " " + enregistree.getUtilisateur().getNom(),
-                enregistree.getUtilisateur().getEmail(),
-                enregistree.getDateCommande(),
-                enregistree.getMethode().name(),
-                enregistree.getStatut().name(),
-                enregistree.getTotal());
+    @Transactional
+    public void annulerCommande(Long id) {
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Commande introuvable"));
+
+        StatutCommande statutActuel = commande.getStatut();
+
+        if (statutActuel != StatutCommande.EN_ATTENTE
+                && statutActuel != StatutCommande.EN_PREPARATION) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cette commande ne peut pas être annulée.");
+        }
+
+        commande.setStatut(StatutCommande.ANNULEE);
+        commandeRepository.save(commande);
     }
 }

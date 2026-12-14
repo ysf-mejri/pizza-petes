@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend.controller;
 
 import com.pizzapetes.backend.entity.Utilisateur;
@@ -24,6 +23,18 @@ public class UtilisateurController {
     @GetMapping
     public List<Utilisateur> recupererTousLesUtilisateurs() {
         return utilisateurService.recupererTousLesUtilisateurs();
+    }
+
+    // Modifier les informations d'un utilisateur (US-16)
+    @PutMapping("/{id}")
+    public ResponseEntity<Utilisateur> modifierUtilisateur(
+            @PathVariable Long id,
+            @RequestBody Utilisateur nouvellesInformations) {
+
+        Utilisateur utilisateurModifie =
+                utilisateurService.modifierUtilisateur(id, nouvellesInformations);
+
+        return ResponseEntity.ok(utilisateurModifie);
     }
 
     // Activer ou désactiver un utilisateur (US-17)

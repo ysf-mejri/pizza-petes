@@ -3,99 +3,145 @@ package com.pizzapetes.backend.service;
 
 import com.pizzapetes.backend.dto.PizzaRequest;
 import com.pizzapetes.backend.dto.PizzaResponse;
+import com.pizzapetes.backend.entity.Garniture;
 import com.pizzapetes.backend.entity.Pizza;
+import com.pizzapetes.backend.entity.PizzaGarniture;
+import com.pizzapetes.backend.entity.PizzaGarnitureId;
+import com.pizzapetes.backend.repository.GarnitureRepository;
+import com.pizzapetes.backend.repository.PizzaGarnitureRepository;
 import com.pizzapetes.backend.repository.PizzaRepository;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
 public class PizzaService {
 
     private final PizzaRepository pizzaRepository;
+    private final GarnitureRepository garnitureRepository;
+    private final PizzaGarnitureRepository pizzaGarnitureRepository;
 
-    public PizzaService(PizzaRepository pizzaRepository) {
+    public PizzaService(
+            PizzaRepository pizzaRepository,
+            GarnitureRepository garnitureRepository,
+            PizzaGarnitureRepository pizzaGarnitureRepository) {
+
         this.pizzaRepository = pizzaRepository;
+        this.garnitureRepository = garnitureRepository;
+        this.pizzaGarnitureRepository = pizzaGarnitureRepository;
     }
 
+    // Afficher le catalogue
     public List<PizzaResponse> getCatalogue() {
-        return pizzaRepository.findAll().stream()
-                .map(p -> new PizzaResponse(
-                        p.getIdPizza(),
-                        p.getNom(),
-                        p.getDescription(),
-                        p.getPrixBase(),
-                        p.isDisponible()))
+        return pizzaRepository.findAll()
+                .stream()
+                .map(this::toResponse)
                 .toList();
     }
 
+    // Ajouter une pizza
     @Transactional
-    public PizzaResponse ajouter(PizzaRequest req) {
-        String nom = req.getNom().trim();
-
-        if (pizzaRepository.existsByNomIgnoreCase(nom)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Une pizza nommée « " + nom + " » existe déjà.");
-        }
+    public PizzaResponse ajouter(PizzaRequest request) {
 
         Pizza pizza = new Pizza();
-        pizza.setNom(nom);
-        pizza.setDescription(
-                req.getDescription() == null ? null : req.getDescription().trim());
-        pizza.setPrixBase(req.getPrix());
 
-        Pizza p = pizzaRepository.save(pizza);
+        pizza.setNom(request.getNom());
+        pizza.setDescription(request.getDescription());
+        pizza.setPrixBase(request.getPrixBase());
+        pizza.setDisponible(request.getDisponible());
 
-        return convertirEnResponse(p);
+        // Sauvegarder d'abord la pizza
+        pizza = pizzaRepository.save(pizza);
+
+        // Associer les garnitures sélectionnées
+        ajouterGarnitures(pizza, request.getGarnitureIds());
+
+        return toResponse(pizza);
     }
 
-    // Récupérer une pizza par son identifiant
-    public PizzaResponse getPizza(Long id) {
-        Pizza pizza = trouverPizza(id);
-        return convertirEnResponse(pizza);
-    }
-
-    // Modifier une pizza existante
+    // Modifier une pizza
     @Transactional
-    public PizzaResponse modifier(Long id, PizzaRequest req) {
-        Pizza pizza = trouverPizza(id);
+    public PizzaResponse modifier(Long id, PizzaRequest request) {
 
-        String nom = req.getNom().trim();
+        Pizza pizza = pizzaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Pizza introuvable"));
 
-        // Vérifier que le nouveau nom n'appartient pas à une autre pizza
-        boolean nomDejaUtilise = pizzaRepository.existsByNomIgnoreCase(nom);
+        pizza.setNom(request.getNom());
+        pizza.setDescription(request.getDescription());
+        pizza.setPrixBase(request.getPrixBase());
+        pizza.setDisponible(request.getDisponible());
 
-        if (nomDejaUtilise && !pizza.getNom().equalsIgnoreCase(nom)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Une autre pizza porte déjà le nom « " + nom + " ».");
+        // Supprimer les anciennes associations
+        pizza.getPizzaGarnitures().clear();
+
+        // Sauvegarder les nouvelles associations
+        ajouterGarnitures(pizza, request.getGarnitureIds());
+
+        return toResponse(pizzaRepository.save(pizza));
+    }
+
+    // Associer les garnitures à une pizza
+    private void ajouterGarnitures(Pizza pizza, List<Long> garnitureIds) {
+
+        if (garnitureIds == null || garnitureIds.isEmpty()) {
+            return;
         }
 
-        pizza.setNom(nom);
-        pizza.setDescription(
-                req.getDescription() == null ? null : req.getDescription().trim());
-        pizza.setPrixBase(req.getPrix());
+        for (Long garnitureId : garnitureIds) {
 
-        Pizza p = pizzaRepository.save(pizza);
+            Garniture garniture = garnitureRepository.findById(garnitureId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Garniture introuvable : " + garnitureId));
 
-        return convertirEnResponse(p);
+            PizzaGarniture association = new PizzaGarniture();
+
+            PizzaGarnitureId associationId = new PizzaGarnitureId();
+            associationId.setIdPizza(pizza.getIdPizza());
+            associationId.setIdGarniture(garniture.getIdGarniture());
+
+            association.setId(associationId);
+            association.setPizza(pizza);
+            association.setGarniture(garniture);
+
+            pizza.getPizzaGarnitures().add(association);
+        }
     }
 
-    private Pizza trouverPizza(Long id) {
-        return pizzaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Pizza introuvable avec l'identifiant : " + id));
-    }
+    // Convertir une entité Pizza en réponse
+    private PizzaResponse toResponse(Pizza pizza) {
 
-    private PizzaResponse convertirEnResponse(Pizza p) {
+        List<Long> garnitureIds = pizza.getPizzaGarnitures() == null
+                ? Collections.emptyList()
+                : pizza.getPizzaGarnitures()
+                  .stream()
+                  .map(pg -> pg.getGarniture().getIdGarniture())
+                  .toList();
+
         return new PizzaResponse(
-                p.getIdPizza(),
-                p.getNom(),
-                p.getDescription(),
-                p.getPrixBase(),
-                p.isDisponible());
+                pizza.getIdPizza(),
+                pizza.getNom(),
+                pizza.getDescription(),
+                pizza.getImageUrl(),
+                pizza.getPrixBase(),
+                pizza.isDisponible(),
+                garnitureIds
+        );
+    }
+
+    // Supprimer une pizza
+    @Transactional
+    public void supprimer(Long id) {
+        Pizza pizza = pizzaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Pizza introuvable"));
+
+        pizzaRepository.delete(pizza);
     }
 }

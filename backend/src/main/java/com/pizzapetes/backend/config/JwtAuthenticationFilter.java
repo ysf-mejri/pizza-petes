@@ -5,8 +5,6 @@ import com.pizzapetes.backend.entity.Utilisateur;
 import com.pizzapetes.backend.service.JwtService;
 import com.pizzapetes.backend.service.UtilisateurService;
 
-import io.jsonwebtoken.JwtException;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,64 +43,42 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        // Pas de token : laisser Spring Security traiter la requête
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token = authHeader.substring(7).trim();
-
-        if (token.isEmpty()) {
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Token JWT manquant."
-            );
-            return;
-        }
+        String token = authHeader.substring(7);
 
         try {
-            // Extraire l'email depuis le token
             String email = jwtService.extractEmail(token);
 
-            if (email == null || email.isBlank()) {
-                response.sendError(
-                        HttpServletResponse.SC_UNAUTHORIZED,
-                        "Token JWT invalide."
-                );
-                return;
-            }
+            if (email != null
+                    && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // Ne pas remplacer une authentification existante
-            if (SecurityContextHolder.getContext().getAuthentication() == null) {
-
-                // Chercher l'utilisateur dans PostgreSQL
                 Utilisateur utilisateur =
                         utilisateurService.recupererProfil(email);
 
-                // Vérifier le statut du compte
                 if (!utilisateur.isActif()) {
-                    response.sendError(
-                            HttpServletResponse.SC_UNAUTHORIZED,
-                            "Compte désactivé."
-                    );
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }
 
-                // Récupérer le rôle CLIENT ou ADMIN
                 String role = utilisateur.getRole().name();
 
-                System.out.println("EMAIL CONNECTE : " + email);
-                System.out.println("ROLE RECUPERE : " + role);
-                
-                SimpleGrantedAuthority authority =
+                // Temporary diagnostic messages
+                System.out.println("JWT EMAIL: " + email);
+                System.out.println("USER ROLE: " + role);
+                System.out.println("USER ACTIVE: " + utilisateur.isActif());
+
+                SimpleGrantedAuthority autorite =
                         new SimpleGrantedAuthority("ROLE_" + role);
 
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
-                                utilisateur.getEmail(),
+                                email,
                                 null,
-                                List.of(authority)
+                                List.of(autorite)
                         );
 
                 authentication.setDetails(
@@ -114,14 +90,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         .setAuthentication(authentication);
             }
 
-        } catch (JwtException | IllegalArgumentException e) {
-            // Token expiré, invalide ou utilisateur introuvable
-            SecurityContextHolder.clearContext();
-
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Token JWT invalide ou expiré."
-            );
+        } catch (Exception e) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 

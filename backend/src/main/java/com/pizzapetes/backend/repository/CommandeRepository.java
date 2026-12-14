@@ -12,14 +12,13 @@ import java.util.List;
 public interface CommandeRepository extends JpaRepository<Commande, Long> {
 
     @Query("""
-        SELECT c FROM Commande c
-        JOIN c.utilisateur u
+        SELECT c FROM Commande c JOIN c.utilisateur u
         WHERE (:statut IS NULL OR c.statut = :statut)
           AND (
-              CAST(:search AS string) IS NULL
-              OR LOWER(u.nom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
-              OR LOWER(u.prenom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
-              OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+               CAST(:search AS string) IS NULL
+               OR LOWER(u.nom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+               OR LOWER(u.prenom) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+               OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
           )
         ORDER BY c.dateCommande DESC
         """)
