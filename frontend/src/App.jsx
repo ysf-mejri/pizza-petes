@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -11,45 +12,118 @@ import Inscription from './Pages/Inscription';
 import Profil from './Pages/Profil';
 import Admin from './Pages/Admin';
 import Client from './Pages/Client';
+import GestionUtilisateurs from './Pages/GestionUtilisateurs';
+import GestionCommandes from './Pages/GestionCommandes';
+import GestionPizzas from './Pages/GestionPizzas';
+import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
+
+// Frontend protection
+function ProtectedRoute({ children, allowedRole }) {
+  const token = localStorage.getItem('token');
+  const role = localStorage.getItem('role');
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRole && role !== allowedRole) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
 
 function App() {
-
   return (
-
     <BrowserRouter>
-
       <Routes>
 
-        {/* Page d'accueil principale */}
+        {/* Page d'accueil */}
         <Route path="/" element={<Home />} />
 
-        {/* Page de connexion */}
+        {/* Connexion */}
         <Route path="/login" element={<Login />} />
 
-        {/* Page d'inscription */}
+        {/* Inscription */}
         <Route path="/inscription" element={<Inscription />} />
+        <Route path="/register" element={<Inscription />} />
 
-        {/* Page du profil client */}
-        <Route path="/profil" element={<Profil />} />
-
-        {/* Page d'accueil administrateur */}
-        <Route path="/admin" element={<Admin />} />
-
-        {/* Page d'accueil client */}
-        <Route path="/client" element={<Client />} />
-
-        {/* Redirection si la page demandée n'existe pas */}
+        {/* Profil client - Protégé */}
         <Route
-          path="*"
-          element={<Navigate to="/" replace />}
+          path="/profil"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Profil />
+            </ProtectedRoute>
+          }
         />
 
+        {/* Espace administrateur - Protégé */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRole="ADMIN">
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Gestion des clients - Protégée */}
+        <Route
+          path="/admin/clients"
+          element={
+            <ProtectedRoute allowedRole="ADMIN">
+              <GestionUtilisateurs />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Gestion des commandes - Protégée */}
+        <Route
+          path="/admin/commandes"
+          element={
+            <ProtectedRoute allowedRole="ADMIN">
+              <GestionCommandes />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Gestion du catalogue - Protégé */}
+        <Route
+          path="/admin/catalogue"
+          element={
+            <ProtectedRoute allowedRole="ADMIN">
+              <GestionPizzas />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Gestion des options - Protégée */}
+        <Route
+          path="/admin/options"
+          element={
+            <ProtectedRoute allowedRole="ADMIN">
+              <OptionsPersonnalisation />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Espace client - Protégé */}
+        <Route
+          path="/client"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Client />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Redirection si la page n'existe pas */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+
       </Routes>
-
     </BrowserRouter>
-
   );
-
 }
 
 export default App;

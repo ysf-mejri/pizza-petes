@@ -30,14 +30,14 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(
                 List.of(
-                    "http://localhost:5173",
-                    "http://localhost:5174",
-                    "http://localhost:5175"
+                        "http://localhost:5173",
+                        "http://localhost:5174",
+                        "http://localhost:5175"
                 )
         );
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );
 
         configuration.setAllowedHeaders(List.of("*"));
@@ -55,34 +55,44 @@ public class SecurityConfig {
             throws Exception {
 
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
-            .authorizeHttpRequests(auth -> auth
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .authorizeHttpRequests(auth -> auth
 
-                // Requêtes CORS
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Authentication routes
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                // Inscription et connexion accessibles sans authentification
-                .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
-                // Profil réservé aux clients
-                .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
-                .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
+                        // Public access to pizza images
+                        .requestMatchers(HttpMethod.GET, "/uploads/pizzas/**").permitAll()
 
-                // Routes administrateur
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Client profile routes
+                        .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
+                        .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
-                // Autres routes : utilisateur connecté obligatoire
-                .anyRequest().authenticated()
-            )
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            );
+                        // Administration routes
+                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                        .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
+
+                        // US26: Customization options
+                        .requestMatchers(
+                                "/api/tailles/**",
+                                "/api/pates/**",
+                                "/api/garnitures/**"
+                        ).hasRole("ADMIN")
+
+                        // Other routes
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(
+                        jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
         return http.build();
     }

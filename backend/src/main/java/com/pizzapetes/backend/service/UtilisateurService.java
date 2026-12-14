@@ -8,6 +8,8 @@ import com.pizzapetes.backend.repository.UtilisateurRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class UtilisateurService {
 
@@ -94,6 +96,7 @@ public class UtilisateurService {
         utilisateur.setVille(ville);
         utilisateur.setTelephone(telephone);
 
+        // Hachage du mot de passe avant son enregistrement
         utilisateur.setPassword(
                 passwordEncoder.encode(password)
         );
@@ -194,9 +197,11 @@ public class UtilisateurService {
 
         Utilisateur utilisateur = utilisateurRepository
                 .findByEmail(email.trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Email ou mot de passe incorrect."
-                ));
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Email ou mot de passe incorrect."
+                        )
+                );
 
         if (!utilisateur.isActif()) {
             throw new IllegalArgumentException(
@@ -214,8 +219,98 @@ public class UtilisateurService {
 
         return utilisateur;
     }
+
+    // ==========================================
+    // GENERATION DU TOKEN JWT
+    // ==========================================
+
     public String login(String email, String password) {
+
         Utilisateur utilisateur = authentifier(email, password);
+
         return jwtService.generateToken(utilisateur.getEmail());
+    }
+
+    // ==========================================
+    // RECUPERATION DE TOUS LES UTILISATEURS
+    // ==========================================
+
+    public List<Utilisateur> recupererTousLesUtilisateurs() {
+        return utilisateurRepository.findAll();
+    }
+    // ==========================================
+    // MODIFICATION D'UN UTILISATEUR (US-16)
+    // ==========================================
+
+    public Utilisateur modifierUtilisateur(
+            Long id,
+            Utilisateur nouvellesInformations) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+
+        String nouvelEmail = nouvellesInformations.getEmail();
+
+        if (nouvelEmail == null || nouvelEmail.isBlank()) {
+            throw new IllegalArgumentException("L'email est obligatoire.");
+        }
+
+        nouvelEmail = nouvelEmail.trim().toLowerCase();
+
+        // Vérifier si l'email est déjà utilisé par un autre utilisateur
+        if (!utilisateur.getEmail().equalsIgnoreCase(nouvelEmail)
+                && utilisateurRepository.existsByEmail(nouvelEmail)) {
+            throw new IllegalArgumentException("Cet email est déjà utilisé.");
+        }
+
+        utilisateur.setNom(nouvellesInformations.getNom().trim());
+        utilisateur.setPrenom(nouvellesInformations.getPrenom().trim());
+        utilisateur.setEmail(nouvelEmail);
+        utilisateur.setTelephone(nouvellesInformations.getTelephone());
+        utilisateur.setAdresse(nouvellesInformations.getAdresse());
+        utilisateur.setVille(nouvellesInformations.getVille());
+        utilisateur.setRole(nouvellesInformations.getRole());
+        utilisateur.setActif(nouvellesInformations.isActif());
+
+        // On ne modifie pas le mot de passe
+        return utilisateurRepository.save(utilisateur);
+    }
+
+    // ==========================================
+    // SUPPRESSION D'UN UTILISATEUR (US-18)
+    // ==========================================
+
+    public void supprimerUtilisateur(Long id) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+
+        utilisateurRepository.delete(utilisateur);
+    }
+
+    // ==========================================
+    // ACTIVATION / DESACTIVATION (US-17)
+    // ==========================================
+
+    public Utilisateur changerStatut(Long id, boolean actif) {
+
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Utilisateur introuvable."
+                        )
+                );
+
+        utilisateur.setActif(actif);
+
+        return utilisateurRepository.save(utilisateur);
     }
 }

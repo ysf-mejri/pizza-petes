@@ -1,8 +1,10 @@
 
 import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import './Profil.css';
 
 function Profil() {
+  const navigate = useNavigate();
 
   // Informations personnelles du client
   const [profil, setProfil] = useState({
@@ -27,25 +29,34 @@ function Profil() {
   const [chargement, setChargement] = useState(true);
   const [enregistrement, setEnregistrement] = useState(false);
 
+  // Gestion de l'expiration de la session
+  const gererSessionExpiree = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+
+    sessionStorage.setItem(
+      'welcomeToast',
+      'Votre session a expiré. Veuillez vous reconnecter.'
+    );
+
+    navigate('/login', { replace: true });
+  };
+
   // ==========================================
   // RECUPERATION DU PROFIL DEPUIS LE BACKEND
   // ==========================================
 
   useEffect(() => {
-
     const chargerProfil = async () => {
-
-      // Récupération du token JWT
       const token = localStorage.getItem('token');
 
       if (!token) {
-        setMessage('Veuillez vous connecter pour consulter votre profil.');
         setChargement(false);
+        gererSessionExpiree();
         return;
       }
 
       try {
-
         const response = await fetch(
           'http://localhost:8080/api/auth/profil',
           {
@@ -57,33 +68,29 @@ function Profil() {
           }
         );
 
-        if (!response.ok) {
-          if (response.status === 401) {
-            throw new Error('Session expirée. Veuillez vous reconnecter.');
-          }
+        if (response.status === 401) {
+          gererSessionExpiree();
+          return;
+        }
 
+        if (!response.ok) {
           throw new Error('Impossible de récupérer votre profil.');
         }
 
         const donnees = await response.json();
 
-        // Mise à jour des informations du profil
         setProfil(donnees);
         setFormData(donnees);
 
       } catch (error) {
-
         setMessage(error.message);
 
       } finally {
-
         setChargement(false);
-
       }
     };
 
     chargerProfil();
-
   }, []);
 
   // ==========================================
@@ -91,7 +98,6 @@ function Profil() {
   // ==========================================
 
   const handleChange = (e) => {
-
     const { name, value } = e.target;
 
     setFormData((ancienFormData) => ({
@@ -107,11 +113,9 @@ function Profil() {
   // ==========================================
 
   const handleModifier = () => {
-
     setFormData({ ...profil });
     setMessage('');
     setModeModification(true);
-
   };
 
   // ==========================================
@@ -119,7 +123,6 @@ function Profil() {
   // ==========================================
 
   const handleEnregistrer = async (e) => {
-
     e.preventDefault();
 
     // Vérification du nom
@@ -146,7 +149,7 @@ function Profil() {
     const token = localStorage.getItem('token');
 
     if (!token) {
-      setMessage('Votre session a expiré. Veuillez vous reconnecter.');
+      gererSessionExpiree();
       return;
     }
 
@@ -160,7 +163,6 @@ function Profil() {
     };
 
     try {
-
       setEnregistrement(true);
       setMessage('');
 
@@ -176,12 +178,12 @@ function Profil() {
         }
       );
 
+      if (response.status === 401) {
+        gererSessionExpiree();
+        return;
+      }
+
       if (!response.ok) {
-
-        if (response.status === 401) {
-          throw new Error('Session expirée. Veuillez vous reconnecter.');
-        }
-
         const erreur = await response.text();
 
         throw new Error(
@@ -202,13 +204,10 @@ function Profil() {
       setMessage('Votre profil a été modifié avec succès !');
 
     } catch (error) {
-
       setMessage(error.message);
 
     } finally {
-
       setEnregistrement(false);
-
     }
   };
 
@@ -217,16 +216,12 @@ function Profil() {
   // ==========================================
 
   const handleAnnuler = () => {
-
     setFormData({ ...profil });
     setModeModification(false);
     setMessage('');
-
   };
 
   return (
-
-    // Conteneur principal de la page
     <main className="profil-page">
 
       {/* HEADER : LOGO ET PRÉSENTATION */}
@@ -254,9 +249,10 @@ function Profil() {
 
         </div>
 
-        <span className="profil-account-label">
+        {/* Bouton Mon compte */}
+        <Link to="/client" className="profil-account-label">
           Mon compte
-        </span>
+        </Link>
 
       </header>
 
@@ -520,5 +516,4 @@ function Profil() {
   );
 }
 
-// Exportation du composant Profil
 export default Profil;

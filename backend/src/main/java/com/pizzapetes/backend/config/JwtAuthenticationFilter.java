@@ -26,7 +26,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UtilisateurService utilisateurService;
 
-    // Injection des services nécessaires
     public JwtAuthenticationFilter(
             JwtService jwtService,
             UtilisateurService utilisateurService) {
@@ -42,7 +41,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        // Récupération du token envoyé par le frontend
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -53,30 +51,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(7);
 
         try {
-            // Extraction de l'email depuis le JWT
             String email = jwtService.extractEmail(token);
 
             if (email != null
                     && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                // Récupération de l'utilisateur depuis PostgreSQL
                 Utilisateur utilisateur =
                         utilisateurService.recupererProfil(email);
 
-                // Refuser l'accès si le compte est désactivé
                 if (!utilisateur.isActif()) {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }
 
-                // Récupération du rôle CLIENT ou ADMIN
                 String role = utilisateur.getRole().name();
 
-                // Création de l'autorité Spring Security
+                // Temporary diagnostic messages
+                System.out.println("JWT EMAIL: " + email);
+                System.out.println("USER ROLE: " + role);
+                System.out.println("USER ACTIVE: " + utilisateur.isActif());
+
                 SimpleGrantedAuthority autorite =
                         new SimpleGrantedAuthority("ROLE_" + role);
 
-                // Création de l'authentification avec le rôle
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
                                 email,
