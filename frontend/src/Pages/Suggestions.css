@@ -1,0 +1,399 @@
+
+.suggestions-page {
+  min-height: 100vh;
+  background: #fff8f0;
+  color: #2b2b2b;
+  font-family: "Poppins", sans-serif;
+}
+
+/* Header */
+
+.client-header {
+  min-height: 75px;
+  padding: 0 5%;
+  background: #fff;
+  border-bottom: 1px solid #e5ddd3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.client-logo {
+  color: #d62828;
+  font-size: 23px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.client-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.client-navigation a,
+.header-cart {
+  color: #444;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.client-navigation a:hover,
+.client-navigation a.active {
+  color: #d62828;
+}
+
+.client-navigation a.active {
+  font-weight: 700;
+}
+
+.header-cart {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.cart-icon {
+  font-size: 19px;
+}
+
+/* Main content */
+
+.suggestions-container {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 40px 25px 60px;
+}
+
+/* Heading */
+
+.suggestions-heading {
+  margin-bottom: 30px;
+}
+
+.suggestions-heading h1 {
+  font-size: 32px;
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.suggestions-heading p {
+  color: #777;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* Surprise card */
+
+.surprise-card {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  background: white;
+  border: 1px solid #e5ddd3;
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 45px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.mystery-image,
+.surprise-image {
+  width: 35%;
+  min-width: 250px;
+  height: 250px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.mystery-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff0df;
+  border: 2px dashed #e5bda0;
+}
+
+.mystery-question {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #d62828;
+  color: white;
+  font-size: 65px;
+  font-weight: 700;
+}
+
+.surprise-content {
+  flex: 1;
+}
+
+.surprise-badge {
+  display: inline-block;
+  background: #fff0df;
+  color: #d62828;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.surprise-content h2 {
+  font-size: 23px;
+  margin: 0 0 12px;
+}
+
+.surprise-content p {
+  color: #777;
+  line-height: 1.7;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.accept-surprise,
+.decline-surprise {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.accept-surprise {
+  background: #d62828;
+  color: white;
+  border: 1px solid #d62828;
+}
+
+.accept-surprise:hover {
+  background: #a61e1e;
+}
+
+.decline-surprise {
+  background: white;
+  color: #555;
+  border: 1px solid #e5ddd3;
+}
+
+.decline-surprise:hover {
+  background: #f5f0eb;
+}
+
+.surprise-message {
+  color: #d62828 !important;
+  font-weight: 600;
+  margin-top: 15px;
+}
+
+/* Revealed surprise */
+
+.surprise-details {
+  width: 100%;
+}
+
+.back-surprise {
+  background: transparent;
+  border: none;
+  color: #555;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.surprise-detail-layout {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.surprise-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.surprise-ingredients {
+  color: #555 !important;
+}
+
+.surprise-prices {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.old-price {
+  color: #999;
+  text-decoration: line-through;
+  font-size: 16px;
+}
+
+.new-price {
+  color: #d62828;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.surprise-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Personalized suggestions */
+
+.personalized-section h2 {
+  font-size: 24px;
+  margin-bottom: 22px;
+}
+
+.suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.suggestion-card {
+  background: white;
+  border: 1px solid #e5ddd3;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.suggestion-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.suggestion-image {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+}
+
+.suggestion-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.suggestion-info {
+  padding: 20px;
+}
+
+.suggestion-info h3 {
+  font-size: 19px;
+  margin: 0 0 8px;
+}
+
+.suggestion-info p {
+  min-height: 42px;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.suggestion-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.suggestion-price {
+  color: #d62828;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.add-to-cart-btn {
+  width: 100%;
+  padding: 11px;
+  background: #d62828;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.add-to-cart-btn:hover {
+  background: #a61e1e;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .client-header {
+    flex-wrap: wrap;
+    padding: 18px 4%;
+  }
+
+  .client-navigation {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .suggestions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .client-header {
+    justify-content: center;
+  }
+
+  .client-navigation {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .suggestions-container {
+    padding: 25px 4%;
+  }
+
+  .surprise-card {
+    padding: 20px;
+  }
+
+  .surprise-card,
+  .surprise-detail-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mystery-image,
+  .surprise-image {
+    width: 100%;
+    min-width: 0;
+    height: 210px;
+  }
+
+  .suggestions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .suggestions-heading h1 {
+    font-size: 27px;
+  }
+}

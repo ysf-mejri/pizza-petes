@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -16,6 +15,9 @@ import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
+
+// New suggestions page
+import Suggestions from './pages/Suggestions';
 
 // Frontend protection
 function ProtectedRoute({ children, allowedRole }) {
@@ -47,6 +49,9 @@ function App() {
         {/* Inscription */}
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/register" element={<Inscription />} />
+
+        {/* Temporary suggestions preview */}
+        <Route path="/suggestions" element={<Suggestions />} />
 
         {/* Profil client - Protégé */}
         <Route
