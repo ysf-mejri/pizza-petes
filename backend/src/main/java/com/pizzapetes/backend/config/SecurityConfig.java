@@ -75,6 +75,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
+                        // Client features (US06)
+                        .requestMatchers("/api/client/**").hasRole("CLIENT")
+
                         // Administration routes
                         .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")

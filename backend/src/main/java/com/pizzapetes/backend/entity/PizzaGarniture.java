@@ -1,5 +1,6 @@
 package com.pizzapetes.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,6 +19,7 @@ public class PizzaGarniture {
     @ManyToOne
     @MapsId("idPizza")
     @JoinColumn(name = "id_pizza")
+    @JsonIgnore
     private Pizza pizza;
 
     @ManyToOne

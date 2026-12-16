@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+
 import java.util.List;
 
 @Service
@@ -95,5 +96,14 @@ public class CommandeService {
 
         commande.setStatut(StatutCommande.ANNULEE);
         commandeRepository.save(commande);
+    }
+
+    public List<Pizza> getSuggestions(String email) {
+        return commandeRepository.findPizzasLesPlusCommandees(
+                        email,
+                        StatutCommande.LIVREE
+                ).stream()
+                .limit(3)
+                .toList();
     }
 }
