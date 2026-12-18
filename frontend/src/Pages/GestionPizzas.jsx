@@ -27,11 +27,9 @@ function GestionPizzas() {
 
   const [toast, setToast] = useState(null);
 
-  // Gestion de l'image de la pizza
   const [imageSelectionnee, setImageSelectionnee] = useState(null);
   const [apercuImage, setApercuImage] = useState("");
   const [imageASupprimer, setImageASupprimer] = useState(false);
-  const [gestionImageEnCours, setGestionImageEnCours] = useState(false);
 
   const [nouvellePizza, setNouvellePizza] = useState({
     nom: "",
@@ -41,7 +39,6 @@ function GestionPizzas() {
     garnitureIds: [],
   });
 
-  // Affichage des notifications
   const afficherToast = (message, type = "success") => {
     setToast({ message, type });
   };
@@ -53,8 +50,7 @@ function GestionPizzas() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const formatPrix = (prix) =>
-    `${Number(prix || 0).toFixed(2)} DT`;
+  const formatPrix = (prix) => `${Number(prix || 0).toFixed(2)} DT`;
 
   const getToken = () =>
     localStorage.getItem("token") ||
@@ -79,19 +75,29 @@ function GestionPizzas() {
 
   const getImageUrl = (imageUrl) => {
     if (!imageUrl) return "";
+
     return imageUrl.startsWith("http")
       ? imageUrl
       : `http://localhost:8080${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
   };
 
-  // Déconnexion
+  const normaliserGarnitureIds = (ids) => {
+    if (!Array.isArray(ids)) return [];
+
+    return [...new Set(
+      ids
+        .map((id) => Number(id))
+        .filter((id) => Number.isInteger(id) && id > 0)
+    )];
+  };
+
   const confirmLogout = () => {
     setShowLogoutConfirm(false);
     deconnecter();
     navigate("/login");
   };
 
-  // Charger le catalogue
+  // Charger les pizzas
   const chargerPizzas = async () => {
     setChargement(true);
     setErreur("");
@@ -107,6 +113,7 @@ function GestionPizzas() {
       }
 
       const data = await response.json();
+
       setPizzas(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
@@ -138,9 +145,13 @@ function GestionPizzas() {
 
       const data = await response.json();
 
+      console.table(data);
+
       setGarnitures(
         Array.isArray(data)
-          ? data.filter((g) => g.disponible === true)
+          ? data.filter(
+            (g) => g.disponible === true || g.disponibilite === true
+          )
           : []
       );
     } catch (error) {
@@ -156,7 +167,7 @@ function GestionPizzas() {
     chargerGarnitures();
   }, []);
 
-  // Calcul du prix total du formulaire
+  // Prix des garnitures sélectionnées
   const prixTotalFormulaire = useMemo(() => {
     const prixBase = Number(nouvellePizza.prixBase) || 0;
 
@@ -169,20 +180,12 @@ function GestionPizzas() {
     return prixBase + prixGarnitures;
   }, [nouvellePizza.prixBase, nouvellePizza.garnitureIds, garnitures]);
 
-  // Calcul du prix total d'une pizza dans le catalogue
+  // Le prix de base inclut déjà les garnitures associées par l'administrateur.
   const calculerPrixTotal = (pizza) => {
-    const prixGarnitures = garnitures
-      .filter((g) =>
-        (pizza.garnitureIds || []).some(
-          (id) => Number(id) === Number(g.idGarniture)
-        )
-      )
-      .reduce((total, g) => total + Number(g.prix || 0), 0);
-
-    return Number(pizza.prixBase || 0) + prixGarnitures;
+    return Number(pizza.prixBase || 0);
   };
 
-  // Ouvrir le formulaire d'ajout
+  // Ajouter une pizza
   const ajouterPizza = () => {
     setPizzaEnModification(null);
 
@@ -201,8 +204,14 @@ function GestionPizzas() {
     setModalOuvert(true);
   };
 
-  // Ouvrir le formulaire de modification
+  // Modifier une pizza
   const modifierPizza = (pizza) => {
+    console.log("Pizza reçue :", pizza);
+
+    const ids = normaliserGarnitureIds(pizza.garnitureIds);
+
+    console.log("GARNITURES INITIALES :", ids);
+
     setPizzaEnModification(pizza);
 
     setNouvellePizza({
@@ -210,9 +219,7 @@ function GestionPizzas() {
       description: pizza.description || "",
       prixBase: pizza.prixBase ?? "",
       disponible: pizza.disponible,
-      garnitureIds: Array.isArray(pizza.garnitureIds)
-        ? pizza.garnitureIds.map(Number)
-        : [],
+      garnitureIds: ids,
     });
 
     setImageSelectionnee(null);
@@ -232,12 +239,13 @@ function GestionPizzas() {
     }));
   };
 
-  // Sélectionner une image pour la pizza
+  // Sélectionner une image
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     const formatsAutorises = ["image/jpeg", "image/png", "image/webp"];
+
     if (!formatsAutorises.includes(file.type)) {
       afficherToast("Formats autorisés : JPG, PNG et WEBP.", "error");
       e.target.value = "";
@@ -255,7 +263,7 @@ function GestionPizzas() {
     setImageASupprimer(false);
   };
 
-  // Envoyer l'image après l'enregistrement de la pizza
+  // Envoyer l'image
   const envoyerImage = async (pizzaId, file) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -275,7 +283,7 @@ function GestionPizzas() {
     }
   };
 
-  // Supprimer l'image actuelle
+  // Supprimer l'image
   const supprimerImage = async (pizzaId) => {
     const response = await fetch(
       `http://localhost:8080/api/admin/pizzas/${pizzaId}/image`,
@@ -298,11 +306,15 @@ function GestionPizzas() {
     setNouvellePizza((ancienne) => {
       const dejaSelectionnee = ancienne.garnitureIds.includes(id);
 
+      const nouvellesGarnitures = dejaSelectionnee
+        ? ancienne.garnitureIds.filter((gId) => gId !== id)
+        : [...ancienne.garnitureIds, id];
+
+      console.log("NOUVELLES GARNITURES :", nouvellesGarnitures);
+
       return {
         ...ancienne,
-        garnitureIds: dejaSelectionnee
-          ? ancienne.garnitureIds.filter((gId) => gId !== id)
-          : [...ancienne.garnitureIds, id],
+        garnitureIds: nouvellesGarnitures,
       };
     });
   };
@@ -326,13 +338,18 @@ function GestionPizzas() {
       return;
     }
 
+    const ids = normaliserGarnitureIds(nouvellePizza.garnitureIds);
+
     const pizzaData = {
       nom: nouvellePizza.nom.trim(),
       description: nouvellePizza.description.trim(),
       prixBase: Number(nouvellePizza.prixBase),
       disponible: nouvellePizza.disponible,
-      garnitureIds: nouvellePizza.garnitureIds,
+      garnitureIds: ids,
     };
+
+    console.log("GARNITURES SELECTIONNEES AVANT ENVOI :", ids);
+    console.log("DONNEES ENVOYEES AU BACKEND :", pizzaData);
 
     setEnregistrement(true);
 
@@ -348,20 +365,23 @@ function GestionPizzas() {
         headers: getAuthHeaders(),
         body: JSON.stringify(pizzaData),
       });
-
+      
       if (!response.ok) {
-        const message = await response.text();
-        throw new Error(
-          message ||
-            (estModification
-              ? "Erreur lors de la modification de la pizza."
-              : "Erreur lors de l'ajout de la pizza.")
-        );
-      }
+    const message = await response.text();
+
+    console.error("ERREUR HTTP :", response.status);
+    console.error("DETAILS BACKEND :", message);
+
+    throw new Error(
+      message ||
+      `Erreur HTTP ${response.status} lors de l'enregistrement.`
+     );
+  }
+
+      
 
       const pizzaEnregistree = await response.json();
 
-      // L'image est envoyée séparément, après la création ou modification.
       if (imageSelectionnee) {
         await envoyerImage(pizzaEnregistree.idPizza, imageSelectionnee);
       } else if (imageASupprimer && estModification) {
@@ -403,12 +423,12 @@ function GestionPizzas() {
     setErreur("");
   };
 
-  // Ouvrir la confirmation de suppression
+  // Demander suppression
   const demanderSuppression = (pizza) => {
     setPizzaASupprimer(pizza);
   };
 
-  // Confirmer la suppression
+  // Confirmer suppression
   const confirmerSuppression = async () => {
     if (!pizzaASupprimer) return;
 
@@ -456,10 +476,12 @@ function GestionPizzas() {
         />
       )}
 
-      {/* Toast */}
       {toast && (
         <div
-          className={`pizza-toast ${toast.type === "error" ? "pizza-toast-error" : "pizza-toast-success"}`}
+          className={`pizza-toast ${toast.type === "error"
+              ? "pizza-toast-error"
+              : "pizza-toast-success"
+            }`}
           role="status"
           aria-live="polite"
         >
@@ -475,7 +497,6 @@ function GestionPizzas() {
         </div>
       )}
 
-      {/* Header */}
       <header className="pizzas-admin-header">
         <div className="pizzas-admin-brand">
           <img
@@ -495,7 +516,6 @@ function GestionPizzas() {
         </button>
       </header>
 
-      {/* Contenu principal */}
       <main className="gestion-pizzas-page">
         <button
           type="button"
@@ -534,7 +554,6 @@ function GestionPizzas() {
           </div>
         )}
 
-        {/* Catalogue */}
         <section className="gestion-pizzas-table-container">
           {chargement ? (
             <p className="gestion-pizzas-message">
@@ -576,7 +595,9 @@ function GestionPizzas() {
                             className="pizza-catalogue-image"
                           />
                         ) : (
-                          <span className="pizza-no-image">Aucune image</span>
+                          <span className="pizza-no-image">
+                            Aucune image
+                          </span>
                         )}
                       </td>
 
@@ -638,7 +659,6 @@ function GestionPizzas() {
         </section>
       </main>
 
-      {/* Modal ajout / modification */}
       {modalOuvert && (
         <div className="pizza-modal-overlay">
           <div
@@ -698,19 +718,22 @@ function GestionPizzas() {
                 />
               </div>
 
-              {/* Image de la pizza */}
               <div className="pizza-form-group">
                 <label htmlFor="imagePizza">Image de la pizza</label>
 
-                {(apercuImage || (pizzaEnModification?.imageUrl && !imageASupprimer)) && (
-                  <div className="pizza-image-preview-container">
-                    <img
-                      src={apercuImage || getImageUrl(pizzaEnModification.imageUrl)}
-                      alt="Aperçu de la pizza"
-                      className="pizza-image-preview"
-                    />
-                  </div>
-                )}
+                {(apercuImage ||
+                  (pizzaEnModification?.imageUrl && !imageASupprimer)) && (
+                    <div className="pizza-image-preview-container">
+                      <img
+                        src={
+                          apercuImage ||
+                          getImageUrl(pizzaEnModification.imageUrl)
+                        }
+                        alt="Aperçu de la pizza"
+                        className="pizza-image-preview"
+                      />
+                    </div>
+                  )}
 
                 <input
                   id="imagePizza"
@@ -719,6 +742,7 @@ function GestionPizzas() {
                   onChange={handleImageChange}
                   disabled={enregistrement}
                 />
+
                 <small className="pizza-image-help">
                   JPG, PNG ou WEBP — 5 Mo maximum.
                   {pizzaEnModification?.imageUrl && !imageASupprimer
@@ -726,16 +750,18 @@ function GestionPizzas() {
                     : ""}
                 </small>
 
-                {pizzaEnModification?.imageUrl && !imageASupprimer && !imageSelectionnee && (
-                  <button
-                    type="button"
-                    className="pizza-image-delete-button"
-                    onClick={() => setImageASupprimer(true)}
-                    disabled={enregistrement}
-                  >
-                    Supprimer l'image actuelle
-                  </button>
-                )}
+                {pizzaEnModification?.imageUrl &&
+                  !imageASupprimer &&
+                  !imageSelectionnee && (
+                    <button
+                      type="button"
+                      className="pizza-image-delete-button"
+                      onClick={() => setImageASupprimer(true)}
+                      disabled={enregistrement}
+                    >
+                      Supprimer l'image actuelle
+                    </button>
+                  )}
 
                 {imageASupprimer && (
                   <p className="pizza-image-delete-notice">
@@ -766,47 +792,43 @@ function GestionPizzas() {
                 />
               </div>
 
-              {/* Garnitures */}
               <div className="pizza-form-group">
                 <label>Garnitures disponibles</label>
 
                 {chargementGarnitures ? (
                   <p>Chargement des garnitures...</p>
                 ) : erreurGarnitures ? (
-                  <p className="garniture-error">
-                    {erreurGarnitures}
-                  </p>
+                  <p className="garniture-error">{erreurGarnitures}</p>
                 ) : garnitures.length === 0 ? (
                   <p>Aucune garniture disponible.</p>
                 ) : (
                   <div className="garnitures-selection">
-                    {garnitures.map((garniture) => (
-                      <label
-                        key={garniture.idGarniture}
-                        className="garniture-option"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={nouvellePizza.garnitureIds.includes(
-                            Number(garniture.idGarniture)
-                          )}
-                          onChange={() =>
-                            handleGarnitureChange(garniture.idGarniture)
-                          }
-                        />
+                    {garnitures.map((garniture) => {
+                      const id = Number(garniture.idGarniture);
 
-                        <span>{garniture.nom}</span>
+                      return (
+                        <label
+                          key={id}
+                          className="garniture-option"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={nouvellePizza.garnitureIds.includes(id)}
+                            onChange={() => handleGarnitureChange(id)}
+                          />
 
-                        <span className="garniture-prix">
-                          + {formatPrix(garniture.prix)}
-                        </span>
-                      </label>
-                    ))}
+                          <span>{garniture.nom}</span>
+
+                          <span className="garniture-prix">
+                            + {formatPrix(garniture.prix)}
+                          </span>
+                        </label>
+                      );
+                    })}
                   </div>
                 )}
               </div>
 
-              {/* Récapitulatif du prix */}
               <div className="pizza-price-summary">
                 <div className="pizza-price-row">
                   <span>Prix de base</span>
@@ -837,6 +859,7 @@ function GestionPizzas() {
                   checked={nouvellePizza.disponible}
                   onChange={handleChange}
                 />
+
                 <label htmlFor="disponible">
                   Pizza disponible
                 </label>
@@ -869,7 +892,6 @@ function GestionPizzas() {
         </div>
       )}
 
-      {/* Confirmation de suppression */}
       {pizzaASupprimer && (
         <div
           className="pizza-modal-overlay"
@@ -920,7 +942,6 @@ function GestionPizzas() {
         </div>
       )}
 
-      {/* Footer */}
       <footer className="pizzas-admin-footer">
         <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
         <p>Contact : pizzapetes@gmail.com</p>

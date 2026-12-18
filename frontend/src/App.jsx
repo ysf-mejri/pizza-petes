@@ -16,6 +16,7 @@ import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
+import PersonnaliserPizza from './Pages/PersonnaliserPizza';
 
 // Frontend protection
 function ProtectedRoute({ children, allowedRole }) {
@@ -114,6 +115,16 @@ function App() {
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <Client />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Personnalisation des pizzas - Protégée */}
+        <Route
+          path="/client/personnaliser"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <PersonnaliserPizza />
             </ProtectedRoute>
           }
         />

@@ -75,11 +75,25 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
-                        // Administration routes
+                        // Catalogue : consultation par CLIENT et ADMIN
+                        .requestMatchers(HttpMethod.GET, "/api/admin/pizzas")
+                        .hasAnyRole("CLIENT", "ADMIN")
+
+                        // Administration des pizzas : ADMIN uniquement
                         .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+
+                        // Gestion des utilisateurs : ADMIN uniquement
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
 
-                        // US26: Customization options
+                        // US26 : consultation des options par CLIENT et ADMIN
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/tailles/**",
+                                "/api/pates/**",
+                                "/api/garnitures/**"
+                        ).hasAnyRole("CLIENT", "ADMIN")
+
+                        // Gestion des options : ADMIN uniquement
                         .requestMatchers(
                                 "/api/tailles/**",
                                 "/api/pates/**",
@@ -97,3 +111,4 @@ public class SecurityConfig {
         return http.build();
     }
 }
+

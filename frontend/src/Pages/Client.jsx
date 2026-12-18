@@ -92,7 +92,9 @@ function Client() {
             <div className="client-service-emoji"><Pizza size={32} /></div>
             <h3>Personnaliser</h3>
             <p>Créez votre pizza idéale en choisissant vos ingrédients préférés.</p>
-            <button className="client-access-btn">Accéder</button>
+            <button className="client-access-btn" onClick={() => navigate('/client/personnaliser')}>
+              Accéder
+            </button>
           </div>
 
           <div className="client-service-item">
