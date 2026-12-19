@@ -26,4 +26,10 @@ public interface CommandeRepository extends JpaRepository<Commande, Long> {
             @Param("statut") StatutCommande statut,
             @Param("search") String search
     );
+
+    // US13 : récupérer l'historique des commandes d'un client
+    List<Commande> findByUtilisateur_IdUtilisateurOrderByDateCommandeDesc(
+            Long idUtilisateur
+    );
 }
+

@@ -100,6 +100,9 @@ public class SecurityConfig {
                                 "/api/garnitures/**"
                         ).hasRole("ADMIN")
 
+                        // US13 : historique des commandes réservé au CLIENT
+                        .requestMatchers("/api/client/**").hasRole("CLIENT")
+
                         // Other routes
                         .anyRequest().authenticated()
                 )
@@ -111,4 +114,3 @@ public class SecurityConfig {
         return http.build();
     }
 }
-

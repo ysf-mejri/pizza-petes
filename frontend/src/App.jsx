@@ -17,6 +17,7 @@ import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 import PersonnaliserPizza from './Pages/PersonnaliserPizza';
+import HistoriqueCommandes from './Pages/HistoriqueCommandes';
 
 // Frontend protection
 function ProtectedRoute({ children, allowedRole }) {
@@ -125,6 +126,16 @@ function App() {
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <PersonnaliserPizza />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* US13 : Historique des commandes - Protégé */}
+        <Route
+          path="/client/historique"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <HistoriqueCommandes />
             </ProtectedRoute>
           }
         />

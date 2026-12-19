@@ -16,10 +16,19 @@ import java.util.List;
 public class CommandeService {
 
     private final CommandeRepository commandeRepository;
+    private final UtilisateurService utilisateurService;
 
-    public CommandeService(CommandeRepository commandeRepository) {
+    public CommandeService(
+            CommandeRepository commandeRepository,
+            UtilisateurService utilisateurService) {
+
         this.commandeRepository = commandeRepository;
+        this.utilisateurService = utilisateurService;
     }
+
+    // ==========================================
+    // RECHERCHE DES COMMANDES (ADMIN)
+    // ==========================================
 
     public List<CommandeResponse> rechercher(StatutCommande statut, String search) {
         String s = (search == null || search.isBlank()) ? null : search.trim();
@@ -36,10 +45,71 @@ public class CommandeService {
                 .toList();
     }
 
+    // ==========================================
+    // DETAIL D'UNE COMMANDE (ADMIN)
+    // ==========================================
+
     public CommandeDetailResponse getDetail(Long id) {
         Commande c = commandeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Commande introuvable"));
+
+        return construireDetail(c);
+    }
+
+    // ==========================================
+    // US13 : HISTORIQUE DES COMMANDES DU CLIENT
+    // ==========================================
+
+    public List<CommandeResponse> historiqueClient(String email) {
+
+        Utilisateur utilisateur = utilisateurService.recupererProfil(email);
+
+        return commandeRepository
+                .findByUtilisateur_IdUtilisateurOrderByDateCommandeDesc(
+                        utilisateur.getIdUtilisateur()
+                )
+                .stream()
+                .map(c -> new CommandeResponse(
+                        c.getIdCommande(),
+                        c.getUtilisateur().getPrenom() + " " + c.getUtilisateur().getNom(),
+                        c.getUtilisateur().getEmail(),
+                        c.getDateCommande(),
+                        c.getMethode().name(),
+                        c.getStatut().name(),
+                        c.getTotal()))
+                .toList();
+    }
+
+    // ==========================================
+    // US13 : DETAIL D'UNE COMMANDE DU CLIENT
+    // ==========================================
+
+    public CommandeDetailResponse getDetailClient(Long id, String email) {
+
+        Utilisateur utilisateur = utilisateurService.recupererProfil(email);
+
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Commande introuvable"));
+
+        if (!commande.getUtilisateur().getIdUtilisateur()
+                .equals(utilisateur.getIdUtilisateur())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Vous ne pouvez pas consulter cette commande."
+            );
+        }
+
+        return construireDetail(commande);
+    }
+
+    // ==========================================
+    // CONSTRUCTION DU DETAIL D'UNE COMMANDE
+    // ==========================================
+
+    private CommandeDetailResponse construireDetail(Commande c) {
 
         List<LigneCommandeResponse> lignes = c.getLignes().stream()
                 .map(l -> new LigneCommandeResponse(
@@ -62,6 +132,10 @@ public class CommandeService {
                 lignes);
     }
 
+    // ==========================================
+    // MODIFICATION DU STATUT (ADMIN)
+    // ==========================================
+
     @Transactional
     public void modifierStatut(Long id, StatutCommande nouveauStatut) {
         Commande commande = commandeRepository.findById(id)
@@ -77,6 +151,10 @@ public class CommandeService {
         commande.setStatut(nouveauStatut);
         commandeRepository.save(commande);
     }
+
+    // ==========================================
+    // ANNULATION D'UNE COMMANDE (ADMIN)
+    // ==========================================
 
     @Transactional
     public void annulerCommande(Long id) {

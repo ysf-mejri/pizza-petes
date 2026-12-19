@@ -108,7 +108,12 @@ function Client() {
             <div className="client-service-emoji"><History size={32} /></div>
             <h3>Historique</h3>
             <p>Consultez vos anciennes commandes et retrouvez vos choix.</p>
-            <button className="client-access-btn">Accéder</button>
+            <button
+              className="client-access-btn"
+              onClick={() => navigate('/client/historique')}
+            >
+              Accéder
+            </button>
           </div>
 
           <div className="client-service-item">
