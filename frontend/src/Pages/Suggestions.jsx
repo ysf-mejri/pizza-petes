@@ -3,11 +3,11 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import "./Suggestions.css";
 
-// Temporary images and data.
-// Later, these will come from the database.
 import pepperoniImage from "../Images/pepperoni.png";
 import vegetarianImage from "../Images/mushroom.png";
 import cheeseImage from "../Images/pizza-whole.png";
+
+const API_URL = "http://localhost:8080/api/client";
 
 const suggestions = [
   {
@@ -33,60 +33,88 @@ const suggestions = [
   },
 ];
 
-const surprisePizzas = [
-  {
-    id: 1,
-    name: "Pizza Royale",
-    description: "Une délicieuse combinaison de saveurs.",
-    ingredients: "Mozzarella, jambon, champignons, olives.",
-    price: 24,
-    image: cheeseImage,
-  },
-  {
-    id: 2,
-    name: "Pizza Spéciale",
-    description: "Une pizza généreuse et savoureuse.",
-    ingredients: "Sauce tomate, mozzarella, pepperoni, poivrons.",
-    price: 22,
-    image: pepperoniImage,
-  },
-  {
-    id: 3,
-    name: "Pizza du Chef",
-    description: "Une recette gourmande à découvrir.",
-    ingredients: "Mozzarella, champignons, tomates, olives.",
-    price: 20,
-    image: vegetarianImage,
-  },
-];
-
 function Suggestions() {
   const [surprise, setSurprise] = useState(null);
   const [surpriseView, setSurpriseView] = useState("hidden");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [ordering, setOrdering] = useState(false);
 
-  const surprisePrice = surprise ? surprise.price : 0;
-  const discountedPrice = surprisePrice * 0.5;
+  const token = localStorage.getItem("token");
 
-  // Frontend simulation only.
-  // The backend will handle the real random selection and daily limit.
-  const revealSurprise = () => {
-    const today = new Date().toISOString().split("T")[0];
-    const alreadyViewed = localStorage.getItem("surpriseViewedDate");
-
-    if (alreadyViewed === today) {
-      setMessage("Vous avez déjà découvert votre surprise aujourd'hui.");
+  // Get today's surprise from the backend
+  const revealSurprise = async () => {
+    if (!token) {
+      setMessage("Veuillez vous connecter pour accéder à votre surprise.");
       return;
     }
 
-    const randomIndex = Math.floor(Math.random() * surprisePizzas.length);
-    const selectedPizza = surprisePizzas[randomIndex];
-
-    setSurprise(selectedPizza);
-    setSurpriseView("details");
+    setLoading(true);
     setMessage("");
 
-    localStorage.setItem("surpriseViewedDate", today);
+    try {
+      const response = await fetch(`${API_URL}/surprise`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Impossible de récupérer votre surprise.");
+      }
+
+      const data = await response.json();
+
+      setSurprise(data);
+      setSurpriseView("details");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Accept the surprise and confirm the discounted price
+  const orderSurprise = async () => {
+    if (!token) {
+      setMessage("Veuillez vous connecter.");
+      return;
+    }
+
+    setOrdering(true);
+    setMessage("");
+
+    try {
+      const response = await fetch(`${API_URL}/surprise/accept`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Impossible d'accepter la surprise.");
+      }
+
+      const data = await response.json();
+
+      setMessage(
+        `Surprise acceptée ! Prix confirmé : ${Number(
+          data.discountedPrice
+        ).toFixed(2)} DT.`
+      );
+
+      // The returned data is ready for integration with the cart.
+      console.log("Accepted surprise:", data);
+
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setOrdering(false);
+    }
   };
 
   const passSurprise = () => {
@@ -95,15 +123,13 @@ function Suggestions() {
     setMessage("Vous avez passé votre surprise du jour.");
   };
 
-  const orderSurprise = () => {
-    setMessage("La pizza surprise est prête à être ajoutée au panier.");
-    // Real cart integration will be added with the backend.
-  };
+  const pizza = surprise?.pizza;
+  const originalPrice = pizza ? Number(pizza.prixBase) : 0;
+  const discountedPrice = originalPrice * 0.5;
 
   return (
     <div className="suggestions-page">
 
-      {/* Client navigation header */}
       <header className="client-header">
         <Link to="/" className="client-logo">
           PIZZA PETE'S
@@ -126,7 +152,6 @@ function Suggestions() {
 
       <main className="suggestions-container">
 
-        {/* Page heading */}
         <section className="suggestions-heading">
           <h1>Pour vous</h1>
           <p>
@@ -134,7 +159,6 @@ function Suggestions() {
           </p>
         </section>
 
-        {/* Daily surprise */}
         <section className="surprise-card">
 
           {surpriseView === "hidden" ? (
@@ -159,8 +183,11 @@ function Suggestions() {
                 <button
                   className="accept-surprise"
                   onClick={revealSurprise}
+                  disabled={loading}
                 >
-                  Accéder à la surprise
+                  {loading
+                    ? "Chargement..."
+                    : "Accéder à la surprise"}
                 </button>
 
                 {message && (
@@ -170,6 +197,7 @@ function Suggestions() {
             </>
           ) : (
             <div className="surprise-details">
+
               <button
                 className="back-surprise"
                 onClick={() => setSurpriseView("hidden")}
@@ -178,8 +206,12 @@ function Suggestions() {
               </button>
 
               <div className="surprise-detail-layout">
+
                 <div className="surprise-image">
-                  <img src={surprise.image} alt={surprise.name} />
+                  <img
+                    src={pizza?.imageUrl || cheeseImage}
+                    alt={pizza?.nom || "Pizza surprise"}
+                  />
                 </div>
 
                 <div className="surprise-content">
@@ -187,17 +219,15 @@ function Suggestions() {
                     Votre surprise · −50 %
                   </span>
 
-                  <h2>{surprise.name}</h2>
-                  <p>{surprise.description}</p>
+                  <h2>{pizza?.nom}</h2>
 
-                  <p className="surprise-ingredients">
-                    <strong>Ingrédients :</strong> {surprise.ingredients}
-                  </p>
+                  <p>{pizza?.description}</p>
 
                   <div className="surprise-prices">
                     <span className="old-price">
-                      {surprise.price.toFixed(2)} DT
+                      {originalPrice.toFixed(2)} DT
                     </span>
+
                     <span className="new-price">
                       {discountedPrice.toFixed(2)} DT
                     </span>
@@ -207,13 +237,15 @@ function Suggestions() {
                     <button
                       className="accept-surprise"
                       onClick={orderSurprise}
+                      disabled={ordering}
                     >
-                      Commander
+                      {ordering ? "Chargement..." : "Commander"}
                     </button>
 
                     <button
                       className="decline-surprise"
                       onClick={passSurprise}
+                      disabled={ordering}
                     >
                       Passer
                     </button>
@@ -228,7 +260,6 @@ function Suggestions() {
           )}
         </section>
 
-        {/* Personalized suggestions */}
         <section className="personalized-section">
           <h2>Suggérées pour vous</h2>
 
