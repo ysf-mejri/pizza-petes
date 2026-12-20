@@ -1,0 +1,361 @@
+
+/* PAGE */
+.confirmation-page {
+    min-height: 100vh;
+    background: #fff8f0;
+    font-family: 'Poppins', sans-serif;
+    color: #292929;
+  }
+  
+  /* NAVBAR */
+  .confirmation-navbar {
+    height: 72px;
+    background: #17110e;
+    border-bottom: 3px solid #d62828;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4%;
+  }
+  
+  .confirmation-logo {
+    color: white;
+    font-weight: 800;
+    font-size: 17px;
+    text-decoration: none;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  
+  .confirmation-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+  }
+  
+  .confirmation-nav-links a {
+    color: #f5eee7;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+  }
+  
+  .confirmation-nav-links a:hover {
+    color: #f4a300;
+  }
+  
+  .confirmation-cart-button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #d62828;
+    color: white;
+    padding: 9px 15px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  
+  .confirmation-cart-button span {
+    background: #f4a300;
+    color: #33200a;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+  }
+  
+  /* MAIN */
+  .confirmation-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px 25px 50px;
+  }
+  
+  .confirmation-container > h1 {
+    font-size: 27px;
+    margin: 0 0 15px;
+    font-weight: 800;
+  }
+  
+  /* STEPS */
+  .confirmation-steps {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .step {
+    background: #fff0c9;
+    color: #85631b;
+    border-radius: 25px;
+    padding: 7px 15px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .step.active {
+    background: #d62828;
+    color: white;
+  }
+  
+  /* LAYOUT */
+  .confirmation-layout {
+    display: grid;
+    grid-template-columns: 2.1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  
+  .confirmation-left {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  
+  /* CARDS */
+  .confirmation-card {
+    background: white;
+    border: 1px solid #e8e1d8;
+    border-radius: 14px;
+    padding: 22px;
+  }
+  
+  .confirmation-card h2 {
+    font-size: 17px;
+    margin: 0 0 15px;
+    font-weight: 750;
+  }
+  
+  /* RECEPTION */
+  .reception-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  
+  .reception-option {
+    background: white;
+    border: 1.5px solid #dedbd7;
+    border-radius: 12px;
+    padding: 16px 14px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-family: inherit;
+    transition: 0.2s;
+    min-height: 80px;
+  }
+  
+  .reception-option strong {
+    font-size: 14px;
+    color: #292929;
+  }
+  
+  .reception-option span {
+    color: #666;
+    font-size: 12px;
+  }
+  
+  .reception-option.selected {
+    background: #fff0ee;
+    border: 2px solid #d62828;
+  }
+  
+  /* ADDRESS */
+  .address-card {
+    padding-bottom: 25px;
+  }
+  
+  .address-description {
+    color: #888;
+    font-size: 13px;
+    margin: -5px 0 15px;
+  }
+  
+  .confirmation-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  
+  .confirmation-form-group label {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .confirmation-form-group input {
+    height: 46px;
+    border: 1px solid #e1ded9;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+  }
+  
+  .confirmation-form-group input:focus {
+    border-color: #d62828;
+    box-shadow: 0 0 0 2px rgba(214, 40, 40, 0.08);
+  }
+  
+  .confirmation-form-group input::placeholder {
+    color: #999;
+  }
+  
+  /* RECAP */
+  .recap-card {
+    padding: 22px 20px;
+  }
+  
+  .recap-items {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  
+  .recap-item,
+  .recap-delivery {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+  }
+  
+  .recap-item strong,
+  .recap-delivery strong {
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  
+  .recap-delivery {
+    margin-top: 14px;
+  }
+  
+  .recap-total {
+    border-top: 1px solid #e8e1d8;
+    margin-top: 16px;
+    padding-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .recap-total h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+  
+  .recap-total strong {
+    color: #d62828;
+    font-size: 19px;
+  }
+  .confirmation-error {
+    color: #d62828;
+    background: #fff0f0;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 14px;
+  }
+  
+  .confirmation-success {
+    color: #267a3e;
+    background: #eaf8ee;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 14px;
+  }
+  
+  .confirm-order-button {
+    width: 100%;
+    margin-top: 17px;
+    padding: 14px 10px;
+    background: #d62828;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .confirm-order-button:hover {
+    background: #a91d1d;
+  }
+  
+  .recap-note {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    margin: 12px 0 0;
+  }
+  
+  /* RESPONSIVE */
+  @media (max-width: 850px) {
+    .confirmation-layout {
+      grid-template-columns: 1fr;
+    }
+  
+    .confirmation-navbar {
+      padding: 0 20px;
+    }
+  
+    .confirmation-nav-links {
+      gap: 15px;
+    }
+  }
+  
+  @media (max-width: 600px) {
+    .confirmation-navbar {
+      height: auto;
+      min-height: 65px;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px;
+    }
+  
+    .confirmation-nav-links {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  
+    .confirmation-nav-links a {
+      font-size: 11px;
+    }
+  
+    .confirmation-container {
+      padding: 22px 14px;
+    }
+  
+    .confirmation-container > h1 {
+      font-size: 22px;
+    }
+  
+    .reception-options {
+      grid-template-columns: 1fr;
+    }
+  
+    .confirmation-steps {
+      gap: 6px;
+    }
+  
+    .step {
+      padding: 7px 10px;
+      font-size: 10px;
+    }
+  }
+  

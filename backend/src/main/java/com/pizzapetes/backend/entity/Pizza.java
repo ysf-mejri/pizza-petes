@@ -34,6 +34,10 @@ public class Pizza {
     @Column(nullable = false)
     private boolean disponible = true;
 
-    @OneToMany(mappedBy = "pizza", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "pizza",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     private List<PizzaGarniture> pizzaGarnitures = new ArrayList<>();
 }

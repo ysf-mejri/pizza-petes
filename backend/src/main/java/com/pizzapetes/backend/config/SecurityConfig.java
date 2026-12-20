@@ -85,6 +85,7 @@ public class SecurityConfig {
                                 "/api/pates/**",
                                 "/api/garnitures/**"
                         ).hasRole("ADMIN")
+                        .requestMatchers("/api/commandes/**").hasRole("CLIENT")
 
                         // Other routes
                         .anyRequest().authenticated()

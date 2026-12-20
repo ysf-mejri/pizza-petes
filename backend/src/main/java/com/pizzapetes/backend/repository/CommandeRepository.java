@@ -1,11 +1,11 @@
 
 package com.pizzapetes.backend.repository;
 
-import com.pizzapetes.backend.entity.Commande;
 import com.pizzapetes.backend.entity.StatutCommande;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import com.pizzapetes.backend.entity.Commande;
 
 import java.util.List;
 

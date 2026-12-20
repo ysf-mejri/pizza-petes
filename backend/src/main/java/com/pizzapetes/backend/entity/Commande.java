@@ -7,6 +7,8 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "commande")
@@ -37,6 +39,15 @@ public class Commande {
     @Column(nullable = false)
     private BigDecimal total;
 
+    @Column(name = "adresse_livraison")
+    private String adresseLivraison;
+
+    @Column(name = "ville_livraison")
+    private String villeLivraison;
+
+    @Column(name = "telephone_livraison")
+    private String telephoneLivraison;
+
     @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL)
-    private java.util.List<LigneCommande> lignes = new java.util.ArrayList<>();
+    private List<LigneCommande> lignes = new ArrayList<>();
 }
