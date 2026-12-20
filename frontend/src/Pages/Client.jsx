@@ -137,7 +137,18 @@ function Client() {
           <p className="client-section-description">
             Suivez l'avancement de votre commande et restez informé.
           </p>
-          <button className="client-access-btn">Accéder</button>
+                  <section className="client-card">
+          <div className="client-card-emoji"><Package size={32} /></div>
+          <h2>Suivi de commande</h2>
+          <p className="client-section-description">
+            Suivez l'avancement de votre commande et restez informé.
+          </p>
+          <button
+            className="client-access-btn"
+            onClick={() => navigate('/client/suivi')}
+          >
+            Accéder
+          </button>
         </section>
 
       </div>

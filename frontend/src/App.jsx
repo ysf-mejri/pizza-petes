@@ -16,7 +16,7 @@ import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
-
+import SuiviCommande from "./Pages/SuiviCommande";
 // Frontend protection
 function ProtectedRoute({ children, allowedRole }) {
   const token = localStorage.getItem('token');
@@ -37,7 +37,6 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* Page d'accueil */}
         <Route path="/" element={<Home />} />
 
@@ -117,10 +116,25 @@ function App() {
             </ProtectedRoute>
           }
         />
-
+        {/* Suivi de commande - Protégé */}
+        <Route
+          path="/client/suivi"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <SuiviCommande />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/client/suivi/:id"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <SuiviCommande />
+            </ProtectedRoute>
+          }
+        />
         {/* Redirection si la page n'existe pas */}
         <Route path="*" element={<Navigate to="/" replace />} />
-
       </Routes>
     </BrowserRouter>
   );
