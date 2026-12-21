@@ -6,7 +6,8 @@ import com.pizzapetes.backend.entity.StatutCommande;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
+import com.pizzapetes.backend.entity.Utilisateur;
+import java.util.Optional;
 import java.util.List;
 
 public interface CommandeRepository extends JpaRepository<Commande, Long> {
@@ -26,4 +27,9 @@ public interface CommandeRepository extends JpaRepository<Commande, Long> {
             @Param("statut") StatutCommande statut,
             @Param("search") String search
     );
+
+    Optional<Commande> findByIdCommandeAndUtilisateur(
+        Long idCommande,
+        Utilisateur utilisateur
+);
 }

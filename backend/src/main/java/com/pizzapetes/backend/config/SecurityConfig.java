@@ -20,12 +20,14 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
@@ -55,38 +57,89 @@ public class SecurityConfig {
             throws Exception {
 
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
+                )
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
                 )
                 .authorizeHttpRequests(auth -> auth
 
-                        // Authentication routes
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Requêtes OPTIONS
+                        .requestMatchers(
+                                HttpMethod.OPTIONS, "/**"
+                        ).permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        // Authentification
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/register"
+                        ).permitAll()
 
-                        // Public access to pizza images
-                        .requestMatchers(HttpMethod.GET, "/uploads/pizzas/**").permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/login"
+                        ).permitAll()
 
-                        // Client profile routes
-                        .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
-                        .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
+                        // Images des pizzas
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/uploads/pizzas/**"
+                        ).permitAll()
 
-                        // Administration routes
-                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
+                        // Profil client
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/auth/profil"
+                        ).hasRole("CLIENT")
 
-                        // US26: Customization options
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/auth/profil"
+                        ).hasRole("CLIENT")
+
+                        // Catalogue client
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/pizzas"
+                        ).hasRole("CLIENT")
+
+                        // Favoris client
+                        .requestMatchers(
+                                "/api/favoris/**"
+                        ).hasRole("CLIENT")
+
+                        // Consultation des options par CLIENT et ADMIN
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/tailles",
+                                "/api/tailles/**",
+                                "/api/pates",
+                                "/api/pates/**",
+                                "/api/garnitures",
+                                "/api/garnitures/**"
+                        ).hasAnyRole("CLIENT", "ADMIN")
+
+                        // Administration
+                        .requestMatchers(
+                                "/api/admin/**"
+                        ).hasAuthority("ROLE_ADMIN")
+
+                        .requestMatchers(
+                                "/api/utilisateurs/**"
+                        ).hasRole("ADMIN")
+
+                        // Gestion des options : ADMIN uniquement
                         .requestMatchers(
                                 "/api/tailles/**",
                                 "/api/pates/**",
                                 "/api/garnitures/**"
                         ).hasRole("ADMIN")
 
-                        // Other routes
+                        // Toutes les autres routes nécessitent une authentification
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

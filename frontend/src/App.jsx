@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -12,12 +11,17 @@ import Inscription from './Pages/Inscription';
 import Profil from './Pages/Profil';
 import Admin from './Pages/Admin';
 import Client from './Pages/Client';
+import Menu from './Pages/Menu';
+import Panier from './Pages/Panier';
+import Favoris from './Pages/Favoris';
+import Suggestions from './Pages/Suggestions';
+import MesCommandes from './Pages/MesCommandes';
 import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 
-// Frontend protection
+// Protection des routes
 function ProtectedRoute({ children, allowedRole }) {
   const token = localStorage.getItem('token');
   const role = localStorage.getItem('role');
@@ -48,7 +52,7 @@ function App() {
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/register" element={<Inscription />} />
 
-        {/* Profil client - Protégé */}
+        {/* Profil client */}
         <Route
           path="/profil"
           element={
@@ -58,7 +62,7 @@ function App() {
           }
         />
 
-        {/* Espace administrateur - Protégé */}
+        {/* Espace administrateur */}
         <Route
           path="/admin"
           element={
@@ -68,7 +72,7 @@ function App() {
           }
         />
 
-        {/* Gestion des clients - Protégée */}
+        {/* Gestion des clients */}
         <Route
           path="/admin/clients"
           element={
@@ -78,7 +82,7 @@ function App() {
           }
         />
 
-        {/* Gestion des commandes - Protégée */}
+        {/* Gestion des commandes */}
         <Route
           path="/admin/commandes"
           element={
@@ -88,7 +92,7 @@ function App() {
           }
         />
 
-        {/* Gestion du catalogue - Protégé */}
+        {/* Gestion du catalogue */}
         <Route
           path="/admin/catalogue"
           element={
@@ -98,7 +102,7 @@ function App() {
           }
         />
 
-        {/* Gestion des options - Protégée */}
+        {/* Gestion des options */}
         <Route
           path="/admin/options"
           element={
@@ -108,7 +112,7 @@ function App() {
           }
         />
 
-        {/* Espace client - Protégé */}
+        {/* Espace client */}
         <Route
           path="/client"
           element={
@@ -118,7 +122,57 @@ function App() {
           }
         />
 
-        {/* Redirection si la page n'existe pas */}
+        {/* Catalogue client */}
+        <Route
+          path="/menu"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Menu />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Panier client */}
+        <Route
+          path="/panier"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Panier />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Favoris */}
+        <Route
+          path="/favoris"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Favoris />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Suggestions */}
+        <Route
+          path="/suggestions"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Suggestions />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Historique des commandes */}
+        <Route
+          path="/mes-commandes"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <MesCommandes />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Page inexistante */}
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>

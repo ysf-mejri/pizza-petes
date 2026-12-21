@@ -144,3 +144,74 @@ export const utilisateurAPI = {
       method: "PATCH",
     }),
 };
+
+// ======================================
+// PROFIL DU CLIENT CONNECTÉ
+// ======================================
+
+export const profilAPI = {
+  getProfil: () => request("/auth/profil"),
+};
+
+// ======================================
+// CATALOGUE CLIENT
+// ======================================
+
+export const pizzaAPI = {
+  getCatalogueClient: () => request("/pizzas"),
+};
+
+// ======================================
+// GESTION DES FAVORIS 
+// ======================================
+
+export const favoriAPI = {
+  // Récupérer les pizzas favorites
+  getPizzas: () => request("/favoris/pizzas"),
+
+  // Ajouter une pizza aux favoris
+  ajouterPizza: (idPizza) =>
+    request(`/favoris/pizzas/${idPizza}`, {
+      method: "POST",
+    }),
+
+  // Retirer une pizza des favoris
+  supprimerPizza: (idPizza) =>
+    request(`/favoris/pizzas/${idPizza}`, {
+      method: "DELETE",
+    }),
+
+  // Récupérer les commandes favorites
+  getCommandes: () => request("/favoris/commandes"),
+
+  // Ajouter une commande aux favoris
+  ajouterCommande: (idCommande) =>
+    request(`/favoris/commandes/${idCommande}`, {
+      method: "POST",
+    }),
+
+  // Retirer une commande des favoris
+  supprimerCommande: (idCommande) =>
+    request(`/favoris/commandes/${idCommande}`, {
+      method: "DELETE",
+    }),
+};
+
+// ======================================
+// GESTION DU PANIER
+// ======================================
+
+export const panierAPI = {
+  // Consulter les articles du panier
+  getAll: () => request("/panier"),
+
+  // Consulter le prix total du panier
+  getTotal: () => request("/panier/total"),
+
+  // Ajouter une pizza personnalisée au panier
+  ajouter: (data) =>
+    request("/panier/ajouter", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};
