@@ -7,6 +7,9 @@ import { History, Eye, Package } from 'lucide-react';
 import './GestionCommandes.css';
 import './GestionPizzas.css';
 
+import ClientPageHeader from '../components/HeadersFooter/ClientPageHeader';
+import Footer from '../components/HeadersFooter/Footer';
+
 const API_URL = 'http://localhost:8080/api/client/commandes';
 
 function HistoriqueCommandes() {
@@ -21,7 +24,6 @@ function HistoriqueCommandes() {
     const [error, setError] = useState('');
     const [detailsError, setDetailsError] = useState('');
 
-    // Récupération du token JWT
     const getAuthHeaders = () => {
         const token = localStorage.getItem('token');
 
@@ -34,7 +36,6 @@ function HistoriqueCommandes() {
         };
     };
 
-    // Gestion de la session expirée
     const gererSessionExpiree = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('role');
@@ -47,7 +48,6 @@ function HistoriqueCommandes() {
         navigate('/login', { replace: true });
     };
 
-    // Formatage de la date
     const formatDate = (date) => {
         if (!date) return '-';
 
@@ -60,7 +60,6 @@ function HistoriqueCommandes() {
         });
     };
 
-    // Formatage du prix
     const formatPrice = (price) => {
         if (price === null || price === undefined) {
             return '0.000 DT';
@@ -69,7 +68,6 @@ function HistoriqueCommandes() {
         return `${Number(price).toFixed(3)} DT`;
     };
 
-    // Traduction du statut
     const getStatusLabel = (status) => {
         const labels = {
             EN_ATTENTE: 'En attente',
@@ -82,14 +80,12 @@ function HistoriqueCommandes() {
         return labels[status] || status;
     };
 
-    // Classe CSS du statut
     const getStatusClass = (status) => {
         return status
             ? status.toLowerCase().replaceAll('_', '-')
             : '';
     };
 
-    // Charger l'historique des commandes
     useEffect(() => {
         const controller = new AbortController();
 
@@ -146,7 +142,6 @@ function HistoriqueCommandes() {
         return () => controller.abort();
     }, []);
 
-    // Consulter les détails d'une commande
     const afficherDetails = async (id) => {
         try {
             setDetailsLoading(true);
@@ -197,30 +192,23 @@ function HistoriqueCommandes() {
     return (
         <div className="historique-page">
 
-            {/* HEADER */}
-            <header className="client-header">
-                <div className="client-header-brand">
-                    <img
-                        src="/Logo.jpg"
-                        alt="Logo Pizza Pete's"
-                    />
+            {/* HEADER PARTAGÉ */}
+            <ClientPageHeader />
 
-                    <h2>Mon historique de commandes</h2>
-                </div>
-
+            {/* RETOUR À L'ESPACE CLIENT */}
+            <div className="historique-back-container">
                 <button
                     type="button"
-                    className="client-logout"
+                    className="historique-back-button"
                     onClick={() => navigate('/client')}
                 >
-                    Accueil
+                    ← Retour à l'espace client
                 </button>
-            </header>
+            </div>
 
             {/* CONTENU PRINCIPAL */}
             <main className="gestion-commandes-page">
 
-                {/* INTRODUCTION */}
                 <div className="admin-orders-header">
                     <div>
                         <h1>
@@ -235,7 +223,6 @@ function HistoriqueCommandes() {
                     </div>
                 </div>
 
-                {/* LISTE DES COMMANDES */}
                 <div className="orders-list-card">
 
                     <div className="orders-card-header">
@@ -274,12 +261,8 @@ function HistoriqueCommandes() {
                                 <tbody>
                                     {commandes.length === 0 ? (
                                         <tr>
-                                            <td
-                                                colSpan="6"
-                                                className="empty-orders"
-                                            >
+                                            <td colSpan="6" className="empty-orders">
                                                 <Package size={32} />
-
                                                 <p>
                                                     Vous n'avez aucune commande
                                                     pour le moment.
@@ -289,42 +272,30 @@ function HistoriqueCommandes() {
                                     ) : (
                                         commandes.map(commande => (
                                             <tr key={commande.idCommande}>
-                                                <td>
-                                                    #{commande.idCommande}
-                                                </td>
+                                                <td>#{commande.idCommande}</td>
 
                                                 <td>
-                                                    {formatDate(
-                                                        commande.dateCommande
-                                                    )}
+                                                    {formatDate(commande.dateCommande)}
                                                 </td>
 
-                                                <td>
-                                                    {commande.methode}
-                                                </td>
+                                                <td>{commande.methode}</td>
 
                                                 <td>
                                                     <span
                                                         className={`status-badge ${getStatusClass(commande.statut)}`}
                                                     >
-                                                        {getStatusLabel(
-                                                            commande.statut
-                                                        )}
+                                                        {getStatusLabel(commande.statut)}
                                                     </span>
                                                 </td>
 
-                                                <td>
-                                                    {formatPrice(commande.total)}
-                                                </td>
+                                                <td>{formatPrice(commande.total)}</td>
 
                                                 <td>
                                                     <button
                                                         type="button"
                                                         className="details-button"
                                                         onClick={() =>
-                                                            afficherDetails(
-                                                                commande.idCommande
-                                                            )
+                                                            afficherDetails(commande.idCommande)
                                                         }
                                                     >
                                                         <Eye size={16} />
@@ -397,17 +368,13 @@ function HistoriqueCommandes() {
                                     <div className="order-info-item">
                                         <span>Date</span>
                                         <strong>
-                                            {formatDate(
-                                                selectedOrder.dateCommande
-                                            )}
+                                            {formatDate(selectedOrder.dateCommande)}
                                         </strong>
                                     </div>
 
                                     <div className="order-info-item">
                                         <span>Méthode</span>
-                                        <strong>
-                                            {selectedOrder.methode}
-                                        </strong>
+                                        <strong>{selectedOrder.methode}</strong>
                                     </div>
 
                                     <div className="order-info-item">
@@ -415,9 +382,7 @@ function HistoriqueCommandes() {
                                         <strong
                                             className={`status-badge ${getStatusClass(selectedOrder.statut)}`}
                                         >
-                                            {getStatusLabel(
-                                                selectedOrder.statut
-                                            )}
+                                            {getStatusLabel(selectedOrder.statut)}
                                         </strong>
                                     </div>
 
@@ -447,34 +412,26 @@ function HistoriqueCommandes() {
 
                                         <tbody>
                                             {selectedOrder.lignes?.length > 0 ? (
-                                                selectedOrder.lignes.map(
-                                                    (ligne, index) => (
-                                                        <tr key={index}>
-                                                            <td>{ligne.pizza}</td>
-                                                            <td>{ligne.taille}</td>
-                                                            <td>{ligne.pate}</td>
-                                                            <td>
-                                                                {ligne.garnitures?.length > 0
-                                                                    ? ligne.garnitures.join(', ')
-                                                                    : 'Aucune'}
-                                                            </td>
-                                                            <td>{ligne.quantite}</td>
-                                                            <td>
-                                                                {formatPrice(
-                                                                    ligne.prixUnitaire
-                                                                )}
-                                                            </td>
-                                                        </tr>
-                                                    )
-                                                )
+                                                selectedOrder.lignes.map((ligne, index) => (
+                                                    <tr key={index}>
+                                                        <td>{ligne.pizza}</td>
+                                                        <td>{ligne.taille}</td>
+                                                        <td>{ligne.pate}</td>
+                                                        <td>
+                                                            {ligne.garnitures?.length > 0
+                                                                ? ligne.garnitures.join(', ')
+                                                                : 'Aucune'}
+                                                        </td>
+                                                        <td>{ligne.quantite}</td>
+                                                        <td>
+                                                            {formatPrice(ligne.prixUnitaire)}
+                                                        </td>
+                                                    </tr>
+                                                ))
                                             ) : (
                                                 <tr>
-                                                    <td
-                                                        colSpan="6"
-                                                        className="empty-orders"
-                                                    >
-                                                        Aucun article dans cette
-                                                        commande.
+                                                    <td colSpan="6" className="empty-orders">
+                                                        Aucun article dans cette commande.
                                                     </td>
                                                 </tr>
                                             )}
@@ -495,12 +452,8 @@ function HistoriqueCommandes() {
                 </div>
             )}
 
-            {/* FOOTER */}
-            <footer className="client-footer">
-                <p>Pizza Pete's — Votre pizza, votre plaisir !</p>
-                <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
-                <p>Contact : pizzapetes@gmail.com</p>
-            </footer>
+            {/* FOOTER PARTAGÉ */}
+            <Footer />
 
         </div>
     );

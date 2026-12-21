@@ -1,15 +1,17 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
     tailleAPI,
     pateAPI,
     garnitureAPI
 } from "../services/api";
+
+import ClientPageHeader from "../components/HeadersFooter/ClientPageHeader";
+import Footer from "../components/HeadersFooter/Footer";
+
 import "./PersonnaliserPizza.css";
 
 function PersonnaliserPizza() {
-    const navigate = useNavigate();
 
     const [pizzas, setPizzas] = useState([]);
     const [tailles, setTailles] = useState([]);
@@ -154,7 +156,6 @@ function PersonnaliserPizza() {
         );
 
         // Les garnitures de base sont incluses dans le prix.
-        // Les retirer ne diminue donc pas le prix.
         // Seules les nouvelles garnitures ajoutées sont payantes.
         const garnituresDeBase = (
             pizzaSelectionnee.garnitureIds || []
@@ -304,25 +305,8 @@ function PersonnaliserPizza() {
     return (
         <div className="personnalisation-page">
 
-            {/* HEADER */}
-
-            <header className="client-header">
-                <div className="client-header-brand">
-                    <img
-                        src="/Logo.jpg"
-                        alt="Logo Pizza Pete's"
-                    />
-
-                    <h2>Personnaliser ma pizza</h2>
-                </div>
-
-                <button
-                    className="client-logout"
-                    onClick={() => navigate("/client")}
-                >
-                    Accueil
-                </button>
-            </header>
+            {/* HEADER PARTAGÉ */}
+            <ClientPageHeader />
 
             {!pizzaSelectionnee ? (
 
@@ -623,13 +607,8 @@ function PersonnaliserPizza() {
 
             )}
 
-            {/* FOOTER */}
-
-            <footer className="client-footer">
-                <p>Pizza Pete's — Votre pizza, votre plaisir !</p>
-                <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
-                <p>Contact : pizzapetes@gmail.com</p>
-            </footer>
+            {/* FOOTER PARTAGÉ */}
+            <Footer />
 
         </div>
     );
