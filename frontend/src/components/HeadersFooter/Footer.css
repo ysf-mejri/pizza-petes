@@ -1,0 +1,20 @@
+
+.shared-footer {
+  margin-top: auto;
+  background: #d62828;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.shared-footer p {
+  margin: 5px 0;
+}
+
+@media (max-width: 500px) {
+  .shared-footer {
+    padding: 15px 10px;
+    font-size: 13px;
+  }
+}
