@@ -1,0 +1,115 @@
+
+/* =========================================
+   HEADER DES PAGES CLIENT
+========================================= */
+
+.client-page-header {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 12px 40px;
+  background: #fff8f0;
+  border-bottom: 2px solid #f4a300;
+  gap: 30px;
+}
+
+/* LOGO */
+
+.client-page-header-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.client-page-header-logo img {
+  width: 140px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* NAVIGATION */
+
+.client-page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 28px;
+  flex: 1;
+}
+
+.client-page-nav a {
+  color: #5b2418;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 0;
+  border-bottom: 3px solid transparent;
+  transition: 0.3s;
+}
+
+.client-page-nav a:hover,
+.client-page-nav a.active {
+  color: #d62828;
+  border-bottom-color: #f4a300;
+}
+
+/* BOUTON PANIER - STYLE INES */
+
+.menu-cart-link {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #d62828;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.menu-cart-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  background: #d62828;
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .client-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 20px;
+    gap: 10px;
+  }
+
+  .client-page-header-logo img {
+    width: 110px;
+  }
+
+  .client-page-nav {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+  }
+
+  .client-page-nav a {
+    font-size: 14px;
+  }
+
+  .menu-cart-link {
+    align-self: flex-end;
+  }
+}
