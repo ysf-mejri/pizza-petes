@@ -1,0 +1,36 @@
+.panier-boutons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.panier-boutons button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #d9531e;
+    background: white;
+    color: #d9531e;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.panier-boutons button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.panier-boutons span {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.panier-boutons .panier-supprimer {
+    border-color: #b00020;
+    color: #b00020;
+    margin-left: 8px;
+}
