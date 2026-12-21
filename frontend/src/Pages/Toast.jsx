@@ -3,20 +3,30 @@ import { useEffect, useState } from "react";
 import { CheckCircle } from "lucide-react";
 import "./Toast.css";
 
-function Toast() {
+function Toast({ message: externalMessage = "", title }) {
   const [message, setMessage] = useState("");
+  const [toastTitle, setToastTitle] = useState("Connexion réussie !");
 
-  // Récupérer le message après la connexion
+  // Message reçu depuis une autre page ou message de connexion
   useEffect(() => {
+    if (externalMessage) {
+      setMessage(externalMessage);
+      setToastTitle(title || "Opération réussie !");
+      return;
+    }
+
     const welcomeMessage = sessionStorage.getItem("welcomeToast");
 
     if (welcomeMessage) {
       setMessage(welcomeMessage);
+      setToastTitle("Connexion réussie !");
       sessionStorage.removeItem("welcomeToast");
+    } else {
+      setMessage("");
     }
-  }, []);
+  }, [externalMessage, title]);
 
-  // Faire disparaître la notification après 4 secondes
+  // Disparition après 4 secondes
   useEffect(() => {
     if (!message) return;
 
@@ -32,8 +42,9 @@ function Toast() {
   return (
     <div className="toast-notification">
       <CheckCircle size={24} className="toast-icon" />
+
       <div className="toast-content">
-        <strong>Connexion réussie !</strong>
+        <strong>{toastTitle}</strong>
         <p>{message}</p>
       </div>
     </div>

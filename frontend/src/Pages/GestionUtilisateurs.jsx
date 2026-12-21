@@ -14,12 +14,10 @@ function GestionUtilisateurs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Confirmation de déconnexion
+  // Déconnexion
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-  const handleLogout = () => {
-    setShowLogoutConfirm(true);
-  };
+  const handleLogout = () => setShowLogoutConfirm(true);
 
   const confirmLogout = () => {
     setShowLogoutConfirm(false);
@@ -27,7 +25,32 @@ function GestionUtilisateurs() {
     navigate("/login");
   };
 
-  // US-16 : Modification des utilisateurs
+  // Gestion des notifications
+  const [toast, setToast] = useState(null);
+
+  const showToast = (message, type = "success") => {
+    setToast({ message, type });
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // Session expirée
+  const gererSessionExpiree = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    sessionStorage.setItem(
+      "welcomeToast",
+      "Votre session a expiré. Veuillez vous reconnecter."
+    );
+    navigate("/login", { replace: true });
+  };
+
+  // Modification utilisateur
   const [selectedUser, setSelectedUser] = useState(null);
 
   const [formData, setFormData] = useState({
@@ -43,6 +66,10 @@ function GestionUtilisateurs() {
 
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
+
+  // Suppression utilisateur
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Récupérer les utilisateurs
   useEffect(() => {
@@ -64,9 +91,11 @@ function GestionUtilisateurs() {
         console.error("Erreur API:", err.response || err);
 
         if (err.response?.status === 401) {
-          setError("Session expirée ou authentification invalide. Veuillez vous reconnecter.");
+          gererSessionExpiree();
         } else if (err.response?.status === 403) {
-          setError("Accès refusé : seuls les administrateurs peuvent consulter cette page.");
+          setError(
+            "Accès refusé : seuls les administrateurs peuvent consulter cette page."
+          );
         } else {
           setError(
             `Erreur ${err.response?.status || ""}: ${
@@ -83,12 +112,16 @@ function GestionUtilisateurs() {
   }, []);
 
   // Supprimer un utilisateur
-  const supprimerUtilisateur = async (id) => {
+  const supprimerUtilisateur = async () => {
+    if (!userToDelete) return;
+
     try {
+      setDeleting(true);
+
       const token = localStorage.getItem("token");
 
       await axios.delete(
-        `http://localhost:8080/api/utilisateurs/${id}`,
+        `http://localhost:8080/api/utilisateurs/${userToDelete.idUtilisateur}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -97,17 +130,27 @@ function GestionUtilisateurs() {
       );
 
       setUtilisateurs((prev) =>
-        prev.filter((user) => user.idUtilisateur !== id)
+        prev.filter(
+          (user) => user.idUtilisateur !== userToDelete.idUtilisateur
+        )
       );
 
-      alert("Utilisateur supprimé avec succès.");
+      setUserToDelete(null);
+      showToast("Utilisateur supprimé avec succès.");
     } catch (err) {
       console.error("Erreur suppression :", err.response || err);
 
-      alert(
-        err.response?.data?.message ||
-        "Erreur lors de la suppression de l'utilisateur."
-      );
+      if (err.response?.status === 401) {
+        gererSessionExpiree();
+      } else {
+        showToast(
+          err.response?.data?.message ||
+            "Erreur lors de la suppression de l'utilisateur.",
+          "error"
+        );
+      }
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -129,24 +172,29 @@ function GestionUtilisateurs() {
 
       setUtilisateurs((prev) =>
         prev.map((user) =>
-          user.idUtilisateur === id
-            ? { ...user, actif }
-            : user
+          user.idUtilisateur === id ? { ...user, actif } : user
         )
       );
 
-      alert(`Utilisateur ${actif ? "activé" : "désactivé"} avec succès.`);
+      showToast(
+        `Utilisateur ${actif ? "activé" : "désactivé"} avec succès.`
+      );
     } catch (err) {
       console.error("Erreur changement statut :", err.response || err);
 
-      alert(
-        err.response?.data?.message ||
-        "Erreur lors du changement de statut."
-      );
+      if (err.response?.status === 401) {
+        gererSessionExpiree();
+      } else {
+        showToast(
+          err.response?.data?.message ||
+            "Erreur lors du changement de statut.",
+          "error"
+        );
+      }
     }
   };
 
-  // Ouvrir le modal avec les informations de l'utilisateur
+  // Ouvrir le modal de modification
   const handleEdit = (user) => {
     setSelectedUser(user);
 
@@ -164,8 +212,8 @@ function GestionUtilisateurs() {
     setFormErrors({});
   };
 
-  // Fermer le modal
   const handleCloseModal = () => {
+    if (saving) return;
     setSelectedUser(null);
     setFormErrors({});
   };
@@ -185,7 +233,7 @@ function GestionUtilisateurs() {
     }));
   };
 
-  // Validation des informations
+  // Validation
   const validateForm = () => {
     const errors = {};
 
@@ -218,7 +266,6 @@ function GestionUtilisateurs() {
     }
 
     setFormErrors(errors);
-
     return Object.keys(errors).length === 0;
   };
 
@@ -226,9 +273,7 @@ function GestionUtilisateurs() {
   const handleSave = async (e) => {
     e.preventDefault();
 
-    if (!validateForm() || !selectedUser) {
-      return;
-    }
+    if (!validateForm() || !selectedUser) return;
 
     try {
       setSaving(true);
@@ -256,23 +301,27 @@ function GestionUtilisateurs() {
         )
       );
 
-      handleCloseModal();
-      alert("Utilisateur modifié avec succès.");
+      setSelectedUser(null);
+      setFormErrors({});
+      showToast("Utilisateur modifié avec succès.");
     } catch (err) {
       console.error("Erreur modification :", err.response || err);
 
-      if (err.response?.status === 400) {
+      if (err.response?.status === 401) {
+        gererSessionExpiree();
+      } else if (err.response?.status === 400) {
         const erreursBackend = err.response.data;
 
         if (typeof erreursBackend === "object" && erreursBackend !== null) {
           setFormErrors(erreursBackend);
         } else {
-          alert("Les informations saisies sont invalides.");
+          showToast("Les informations saisies sont invalides.", "error");
         }
       } else {
-        alert(
+        showToast(
           err.response?.data?.message ||
-          "Erreur lors de la modification de l'utilisateur."
+            "Erreur lors de la modification de l'utilisateur.",
+          "error"
         );
       }
     } finally {
@@ -298,12 +347,19 @@ function GestionUtilisateurs() {
   return (
     <div className="users-page">
 
-      {/* MODAL DE CONFIRMATION DE DÉCONNEXION */}
+      {/* MODAL DE DÉCONNEXION */}
       {showLogoutConfirm && (
         <ConfirmLogout
           onConfirm={confirmLogout}
           onCancel={() => setShowLogoutConfirm(false)}
         />
+      )}
+
+      {/* TOAST */}
+      {toast && (
+        <div className={`users-toast ${toast.type}`} role="status">
+          {toast.message}
+        </div>
       )}
 
       {/* HEADER */}
@@ -314,7 +370,6 @@ function GestionUtilisateurs() {
             alt="Logo Pizza Pete's"
             className="users-logo"
           />
-
           <h2>Espace administratif</h2>
         </div>
 
@@ -329,11 +384,11 @@ function GestionUtilisateurs() {
 
       {/* CONTENU PRINCIPAL */}
       <main className="users-container">
-
         <div className="users-page-header">
           <button
+            type="button"
             className="back-button"
-            onClick={() => window.history.back()}
+            onClick={() => navigate(-1)}
           >
             ← Retour
           </button>
@@ -341,9 +396,7 @@ function GestionUtilisateurs() {
           <h1 className="users-title">Gestion des utilisateurs</h1>
           <div className="users-title-line"></div>
 
-          <p>
-            Consultez et gérez les utilisateurs de Pizza Pete's.
-          </p>
+          <p>Consultez et gérez les utilisateurs de Pizza Pete's.</p>
         </div>
 
         <div className="users-card">
@@ -389,9 +442,7 @@ function GestionUtilisateurs() {
                         <td>{user.email}</td>
 
                         <td>
-                          <span className="role-badge">
-                            {user.role}
-                          </span>
+                          <span className="role-badge">{user.role}</span>
                         </td>
 
                         <td>
@@ -417,10 +468,7 @@ function GestionUtilisateurs() {
                             className="toggle-button"
                             type="button"
                             onClick={() =>
-                              changerStatut(
-                                user.idUtilisateur,
-                                !user.actif
-                              )
+                              changerStatut(user.idUtilisateur, !user.actif)
                             }
                           >
                             {user.actif ? "Désactiver" : "Activer"}
@@ -429,15 +477,7 @@ function GestionUtilisateurs() {
                           <button
                             className="delete-button"
                             type="button"
-                            onClick={() => {
-                              const confirmation = window.confirm(
-                                `Voulez-vous vraiment supprimer le compte de ${user.prenom} ${user.nom} ?`
-                              );
-
-                              if (confirmation) {
-                                supprimerUtilisateur(user.idUtilisateur);
-                              }
-                            }}
+                            onClick={() => setUserToDelete(user)}
                           >
                             Supprimer
                           </button>
@@ -457,6 +497,52 @@ function GestionUtilisateurs() {
           )}
         </div>
       </main>
+
+      {/* MODAL DE CONFIRMATION DE SUPPRESSION */}
+      {userToDelete && (
+        <div
+          className="delete-modal-overlay"
+          onClick={() => !deleting && setUserToDelete(null)}
+        >
+          <div
+            className="delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="delete-modal-title">Confirmer la suppression</h2>
+
+            <p>
+              Voulez-vous vraiment supprimer le compte de{" "}
+              <strong>
+                {userToDelete.prenom} {userToDelete.nom}
+              </strong>{" "}
+              ?
+            </p>
+
+            <div className="delete-modal-actions">
+              <button
+                type="button"
+                className="modal-cancel-button"
+                onClick={() => setUserToDelete(null)}
+                disabled={deleting}
+              >
+                Annuler
+              </button>
+
+              <button
+                type="button"
+                className="modal-save-button delete-confirm-button"
+                onClick={supprimerUtilisateur}
+                disabled={deleting}
+              >
+                {deleting ? "Suppression..." : "Confirmer"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL DE MODIFICATION */}
       {selectedUser && (
@@ -478,6 +564,7 @@ function GestionUtilisateurs() {
                 type="button"
                 className="modal-close-button"
                 onClick={handleCloseModal}
+                disabled={saving}
               >
                 ×
               </button>
@@ -485,7 +572,6 @@ function GestionUtilisateurs() {
 
             <form onSubmit={handleSave}>
               <div className="edit-form-grid">
-
                 <div className="edit-form-group">
                   <label htmlFor="nom">Nom</label>
                   <input
@@ -592,7 +678,6 @@ function GestionUtilisateurs() {
                     Compte actif
                   </label>
                 </div>
-
               </div>
 
               <div className="edit-modal-actions">
@@ -623,7 +708,6 @@ function GestionUtilisateurs() {
         <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
         <p>Contact : pizzapetes@gmail.com</p>
       </footer>
-
     </div>
   );
 }

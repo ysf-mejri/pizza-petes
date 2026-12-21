@@ -68,6 +68,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
+                        // Public access to pizza images
+                        .requestMatchers(HttpMethod.GET, "/uploads/pizzas/**").permitAll()
+
                         // Client profile routes
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")

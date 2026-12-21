@@ -1,4 +1,3 @@
-
 /* =========================================
    1. PAGE PRINCIPALE
 ========================================= */
@@ -7,30 +6,31 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg);
   font-family: var(--font-main);
+  background-color: #1b0f0a;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(214, 40, 40, 0.2), transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(244, 163, 0, 0.12), transparent 40%);
 }
 
 /* =========================================
-   2. HEADER
+   2. HEADER (transparent)
 ========================================= */
 
 .login-header {
-  height: 80px;
   flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 6%;
-  box-sizing: border-box;
-  background-color: #fff8f0;
-  border-bottom: 2px solid var(--color-primary);
+  padding: 14px 6%;
 }
 
 .login-logo {
   width: 145px;
   height: 72px;
   object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .login-home-link {
@@ -38,17 +38,17 @@
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  color: var(--color-primary);
+  color: white;
   font-weight: bold;
-  padding: 8px 18px;
-  border: 2px solid var(--color-primary);
+  padding: 10px 20px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
   border-radius: 8px;
   transition: 0.3s;
 }
 
 .login-home-link:hover {
-  background-color: var(--color-primary);
-  color: white;
+  background-color: white;
+  color: var(--color-primary);
 }
 
 /* =========================================
@@ -66,68 +66,174 @@
 }
 
 /* =========================================
-   4. ORGANISATION EN DEUX COLONNES
+   4. DEUX COLONNES (apparition en douceur)
 ========================================= */
 
 .login-layout {
   width: 100%;
-  max-width: 1100px;
-  min-height: 600px;
+  max-width: 1000px;
+  min-height: 580px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: 18px;
   background: var(--color-surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  animation: login-enter 0.6s ease both;
+}
+
+@keyframes login-enter {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* =========================================
-   5. PARTIE GAUCHE : IMAGE
+   5. PARTIE GAUCHE : PHOTO + ANIMATIONS
 ========================================= */
 
 .login-visual {
+  position: relative;
+  display: flex;
+  align-items: flex-start; /* le texte est en haut (zone sombre de la photo) */
+  padding: 40px var(--space-5);
+  color: white;
+  overflow: hidden;
+  /* mis à jour par le JS avec la souris (-1 à 1) */
+  --mx: 0;
+  --my: 0;
+}
+
+/* Photo : zoom lent et continu */
+.login-visual-bg {
+  position: absolute;
+  inset: 0;
   background-size: cover;
   background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-5);
+  animation: login-kenburns 20s ease-in-out infinite alternate;
+}
+
+@keyframes login-kenburns {
+  from { transform: scale(1); }
+  to   { transform: scale(1.1); }
+}
+
+/* Voile sombre : fort en haut (texte lisible) et léger en bas */
+.login-visual-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(20, 10, 6, 0.8) 0%,
+    rgba(20, 10, 6, 0.1) 45%,
+    rgba(20, 10, 6, 0.55) 100%
+  );
+}
+
+.login-visual-text {
+  position: relative;
+  z-index: 3;
+  animation: login-fade-up 0.7s ease 0.4s both;
+}
+
+.login-visual-text h2 {
   color: white;
-  text-align: center;
+  font-size: 1.8rem;
+  line-height: 1.25;
+  margin-bottom: var(--space-2);
 }
 
-.visual-content h1 {
-  font-size: 2.5rem;
-  margin-bottom: var(--space-3);
+.login-visual-text p {
+  color: rgba(255, 244, 230, 0.88);
+  line-height: 1.6;
+  max-width: 320px;
 }
 
-.visual-line {
-  width: 70px;
-  height: 4px;
-  background: var(--color-accent);
-  margin: var(--space-3) auto;
-  border-radius: 4px;
+/* Ingrédients + parallax */
+.login-floaters {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
 }
 
-.visual-content h2 {
-  margin-bottom: var(--space-3);
+.login-floater {
+  position: absolute;
+  transform: translate3d(
+    calc(var(--mx) * var(--depth) * 30px),
+    calc(var(--my) * var(--depth) * 30px),
+    0
+  );
+  transition: transform 0.3s ease-out;
 }
 
-.visual-content p {
-  line-height: 1.7;
+.login-floater img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+  animation: login-bob ease-in-out infinite;
+}
+
+@keyframes login-bob {
+  0%, 100% { transform: translateY(0) rotate(-10deg); }
+  50%      { transform: translateY(-16px) rotate(12deg); }
+}
+
+/* Livreur : traverse la photo toutes les ~9 secondes */
+.login-scooter {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  width: 34%;
+  z-index: 4;
+  pointer-events: none;
+  transform: translateX(-110%);
+  animation: login-ride 9s linear 1.6s infinite;
+}
+
+.login-scooter::after {
+  /* ombre au sol */
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -2px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  filter: blur(4px);
+  z-index: -1;
+}
+
+.login-scooter img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: login-bump 0.35s ease-in-out infinite;
+}
+
+/* Traverse en ~5 s, puis attend hors cadre */
+@keyframes login-ride {
+  0%       { transform: translateX(-110%); }
+  55%, 100% { transform: translateX(300%); }
+}
+
+@keyframes login-bump {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
 }
 
 /* =========================================
-   6. FORMULAIRE DE CONNEXION
+   6. PARTIE DROITE : FORMULAIRE
 ========================================= */
 
-.login-card {
+.login-layout .login-card {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: var(--space-5);
+  padding: 48px;
   border-radius: 0;
   box-shadow: none;
+  background: var(--color-bg);
 }
 
 .login-heading {
@@ -135,13 +241,8 @@
 }
 
 .login-heading h1 {
-  color: var(--color-primary);
-  font-size: 2rem;
-  margin-bottom: var(--space-3);
-}
-
-.login-heading h2 {
   color: var(--color-text);
+  font-size: 2rem;
   margin-bottom: var(--space-2);
 }
 
@@ -149,8 +250,70 @@
   color: var(--color-muted);
 }
 
+.login-card label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.login-card .input {
+  padding: 12px 14px;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-card .input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.15);
+}
+
+.login-card .input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.login-card .error-text {
+  display: block;
+  margin-top: 6px;
+}
+
+/* Les éléments du formulaire apparaissent l'un après l'autre */
+.login-card .login-heading,
+.login-card .login-form .form-group,
+.login-card .login-submit,
+.login-card .register-link {
+  opacity: 0;
+  animation: login-fade-up 0.55s ease forwards;
+}
+
+.login-card .login-heading                       { animation-delay: 0.35s; }
+.login-card .login-form .form-group:nth-of-type(1) { animation-delay: 0.45s; }
+.login-card .login-form .form-group:nth-of-type(2) { animation-delay: 0.55s; }
+.login-card .login-submit                        { animation-delay: 0.65s; }
+.login-card .register-link                       { animation-delay: 0.75s; }
+
+@keyframes login-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Petite secousse quand la connexion échoue */
+.login-form.login-shake {
+  animation: login-shake 0.45s ease;
+}
+
+@keyframes login-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-8px); }
+  40%      { transform: translateX(8px); }
+  60%      { transform: translateX(-5px); }
+  80%      { transform: translateX(5px); }
+}
+
 /* =========================================
-   7. MOT DE PASSE
+   7. MOT DE PASSE (icône œil)
 ========================================= */
 
 .password-wrapper {
@@ -160,26 +323,98 @@
 }
 
 .password-wrapper input {
-  padding-right: 65px;
+  padding-right: 48px;
 }
 
 .password-toggle {
   position: absolute;
-  right: 10px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
   border: none;
+  border-radius: 8px;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--color-muted);
   cursor: pointer;
-  font-weight: 600;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.password-toggle:hover {
+  color: var(--color-primary);
+  background-color: rgba(214, 40, 40, 0.08);
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
 }
 
 /* =========================================
-   8. BOUTON CONNEXION
+   8. ERREUR SERVEUR + BOUTON
 ========================================= */
 
-.login-submit {
+.login-card .login-server-error {
+  margin-top: var(--space-3);
+  padding: 10px 12px;
+  border-left: 4px solid var(--color-danger);
+  border-radius: 8px;
+  background: rgba(198, 40, 40, 0.08);
+}
+
+.login-card .login-submit {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   margin-top: var(--space-3);
+  padding: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(214, 40, 40, 0.3);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Reflet qui traverse le bouton au survol */
+.login-card .login-submit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+}
+
+.login-card .login-submit:hover:not(:disabled)::after {
+  left: 130%;
+}
+
+.login-card .login-submit:hover:not(:disabled) {
+  box-shadow: 0 8px 24px rgba(214, 40, 40, 0.45);
+}
+
+.login-card .login-submit:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.login-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: login-spin 0.7s linear infinite;
+}
+
+@keyframes login-spin {
+  to { transform: rotate(360deg); }
 }
 
 /* =========================================
@@ -198,22 +433,40 @@
   text-decoration: none;
 }
 
+.register-link a:hover {
+  text-decoration: underline;
+}
+
 /* =========================================
    10. FOOTER
 ========================================= */
 
-.home-footer {
-  background-color: var(--color-primary);
-  color: white;
-  text-align: center;
-  padding: 15px;
-  margin-top: auto;
+.login-footer {
   flex-shrink: 0;
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 18px 6%;
+  background-color: #1b0f0a;
+  color: rgba(255, 244, 230, 0.75);
+  border-top: 3px solid var(--color-primary);
+  font-size: 14px;
 }
 
-.home-footer p {
-  margin: 5px 0;
-  font-size: 14px;
+.login-footer p {
+  margin: 0;
+}
+
+.login-footer a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.login-footer a:hover {
+  text-decoration: underline;
 }
 
 /* =========================================
@@ -222,8 +475,7 @@
 
 @media (max-width: 768px) {
   .login-header {
-    height: 70px;
-    padding: 0 15px;
+    padding: 10px 15px;
   }
 
   .login-logo {
@@ -232,18 +484,79 @@
   }
 
   .login-home-link {
-    padding: 7px 12px;
+    padding: 8px 14px;
   }
 
   .login-layout {
     grid-template-columns: 1fr;
+    min-height: 0;
   }
 
   .login-visual {
-    min-height: 250px;
+    min-height: 260px;
+    padding: var(--space-4);
   }
 
-  .login-card {
+  .login-visual-text h2 {
+    font-size: 1.4rem;
+  }
+
+  .login-visual-text p {
+    display: none;
+  }
+
+  .login-floater:nth-child(n + 4) {
+    display: none;
+  }
+
+  .login-floater {
+    transform: none; /* pas de parallax sur mobile */
+  }
+
+  .login-scooter {
+    width: 46%;
+  }
+
+  .login-scooter {
+    animation-name: login-ride-mobile;
+  }
+
+  .login-layout .login-card {
     padding: var(--space-4);
+  }
+
+  .login-footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Sur mobile le cadre est plus étroit : le scooter doit aller plus loin */
+@keyframes login-ride-mobile {
+  0%        { transform: translateX(-110%); }
+  55%, 100% { transform: translateX(230%); }
+}
+
+/* Respect de "réduire les animations" */
+@media (prefers-reduced-motion: reduce) {
+  .login-layout,
+  .login-visual-bg,
+  .login-visual-text,
+  .login-floater img,
+  .login-scooter img,
+  .login-form.login-shake {
+    animation: none;
+  }
+
+  .login-scooter {
+    display: none;
+  }
+
+  .login-card .login-heading,
+  .login-card .login-form .form-group,
+  .login-card .login-submit,
+  .login-card .register-link {
+    animation: none;
+    opacity: 1;
   }
 }

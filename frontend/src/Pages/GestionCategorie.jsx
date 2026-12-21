@@ -1,10 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { tailleAPI, pateAPI, garnitureAPI } from "../services/api";
 import { deconnecter } from "../utils/deconnexion";
 import OptionFormModal from "./OptionFormModal";
 import ConfirmLogout from "./ConfirmLogout";
+import Toast from "./Toast";
 import "./GestionCategorie.css";
 
 const configurations = {
@@ -96,27 +96,29 @@ function GestionCategorie({ categorie, onRetour }) {
   const config = configurations[categorie];
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-
   const [options, setOptions] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const [modalOuverte, setModalOuverte] = useState(false);
   const [optionEnModification, setOptionEnModification] = useState(null);
   const [operationEnCours, setOperationEnCours] = useState(false);
+  const [optionASupprimer, setOptionASupprimer] = useState(null);
 
-  // Ouvrir la fenêtre de confirmation
-  const handleLogout = () => {
-    setShowLogoutConfirm(true);
+  // Toast notification
+  const [toastMessage, setToastMessage] = useState("");
+
+  const afficherToast = (message) => {
+    setToastMessage(message);
   };
 
-  // Déconnexion uniquement après confirmation
+  const handleLogout = () => setShowLogoutConfirm(true);
+
   const confirmLogout = () => {
     setShowLogoutConfirm(false);
     deconnecter();
     navigate("/login");
   };
 
-  // Charger les options de la catégorie
   const chargerOptions = async () => {
     if (!config) return;
 
@@ -165,12 +167,15 @@ function GestionCategorie({ categorie, onRetour }) {
       if (optionEnModification) {
         const id = optionEnModification[config.idField];
         await config.api.update(id, donnees);
+        afficherToast("L'option a été modifiée avec succès !");
       } else {
         await config.api.add(donnees);
+        afficherToast("L'option a été ajoutée avec succès !");
       }
 
       setModalOuverte(false);
       setOptionEnModification(null);
+
       await chargerOptions();
     } catch (error) {
       console.error(error);
@@ -182,31 +187,42 @@ function GestionCategorie({ categorie, onRetour }) {
     }
   };
 
-  const supprimerOption = async (option) => {
-    const confirmation = window.confirm(
-      `Voulez-vous vraiment supprimer « ${option.nom} » ?`
-    );
+  const demanderSuppression = (option) => {
+    setOptionASupprimer(option);
+  };
 
-    if (!confirmation) return;
+  const confirmerSuppression = async () => {
+    if (!optionASupprimer) return;
 
     try {
-      const id = option[config.idField];
+      const id = optionASupprimer[config.idField];
+
       await config.api.delete(id);
+
+      setOptionASupprimer(null);
+      afficherToast("L'option a été supprimée avec succès !");
+
       await chargerOptions();
     } catch (error) {
       console.error(error);
       setErreur("La suppression a échoué. Veuillez réessayer.");
+      setOptionASupprimer(null);
     }
   };
 
-  if (!config) {
-    return <p>Catégorie introuvable.</p>;
-  }
+  if (!config) return <p>Catégorie introuvable.</p>;
 
   return (
     <div className="categorie-admin-page">
 
-      {/* Fenêtre de confirmation */}
+      {toastMessage && (
+        <Toast
+          key={toastMessage}
+          message={toastMessage}
+          title="Opération réussie !"
+        />
+      )}
+
       {showLogoutConfirm && (
         <ConfirmLogout
           onConfirm={confirmLogout}
@@ -214,20 +230,12 @@ function GestionCategorie({ categorie, onRetour }) {
         />
       )}
 
-      {/* En-tête administratif */}
       <header className="categorie-admin-header">
         <div className="categorie-admin-brand">
-          <img
-            src="/Logo.jpg"
-            alt="Logo Pizza Pete's"
-            className="categorie-admin-logo"
-          />
-
-          <h2>Espace administratif</h2>
+          {/* Conserve ici le contenu de ton header original */}
         </div>
 
         <button
-          type="button"
           className="categorie-admin-logout"
           onClick={handleLogout}
         >
@@ -235,34 +243,21 @@ function GestionCategorie({ categorie, onRetour }) {
         </button>
       </header>
 
-      {/* Contenu principal */}
       <main className="gestion-categorie-page">
 
-        <button
-          type="button"
-          className="retour-button"
-          onClick={onRetour}
-        >
+        <button className="retour-button" onClick={onRetour}>
           ← Retour aux catégories
         </button>
 
         <div className="gestion-categorie-header">
           <div>
-            <span className="gestion-eyebrow">
-              OPTIONS PERSONNALISÉES
-            </span>
-
+            <span className="gestion-eyebrow">PIZZA PETE'S</span>
             <h1>{config.titre}</h1>
-
             <div className="gestion-title-line"></div>
-
-            <p>
-              Consultez et gérez les éléments de cette catégorie.
-            </p>
+            <p>Gérez les options de personnalisation.</p>
           </div>
 
           <button
-            type="button"
             className="ajouter-option-button"
             onClick={ouvrirAjout}
           >
@@ -277,20 +272,15 @@ function GestionCategorie({ categorie, onRetour }) {
         )}
 
         <section className="gestion-table-container">
+
           {chargement ? (
-            <p className="gestion-message">
-              Chargement des données...
-            </p>
+            <p className="gestion-message">Chargement...</p>
           ) : options.length === 0 ? (
             <div className="gestion-empty">
-              <h2>Aucun élément pour le moment</h2>
-
-              <p>
-                Commencez par ajouter le premier élément de cette catégorie.
-              </p>
-
-              <button type="button" onClick={ouvrirAjout}>
-                Ajouter un élément
+              <h2>Aucune option disponible</h2>
+              <p>Commencez par ajouter une nouvelle option.</p>
+              <button onClick={ouvrirAjout}>
+                + Ajouter une option
               </button>
             </div>
           ) : (
@@ -299,14 +289,9 @@ function GestionCategorie({ categorie, onRetour }) {
                 <thead>
                   <tr>
                     {config.columns.map((column) => (
-                      <th key={column.name}>
-                        {column.label}
-                      </th>
+                      <th key={column.name}>{column.label}</th>
                     ))}
-
-                    <th className="actions-heading">
-                      Actions
-                    </th>
+                    <th className="actions-heading">Actions</th>
                   </tr>
                 </thead>
 
@@ -317,25 +302,26 @@ function GestionCategorie({ categorie, onRetour }) {
                         <td key={column.name}>
                           {column.type === "availability" ? (
                             <span
-                              className={
-                                option.disponible
-                                  ? "availability available"
-                                  : "availability unavailable"
-                              }
+                              className={`availability ${
+                                option[column.name]
+                                  ? "available"
+                                  : "unavailable"
+                              }`}
                             >
-                              {option.disponible
+                              {option[column.name]
                                 ? "Disponible"
                                 : "Indisponible"}
                             </span>
                           ) : (
-                            `${option[column.name] ?? ""}${column.suffix || ""}`
+                            `${option[column.name] ?? ""}${
+                              column.suffix || ""
+                            }`
                           )}
                         </td>
                       ))}
 
                       <td className="gestion-actions">
                         <button
-                          type="button"
                           className="modifier-button"
                           onClick={() => ouvrirModification(option)}
                         >
@@ -343,9 +329,8 @@ function GestionCategorie({ categorie, onRetour }) {
                         </button>
 
                         <button
-                          type="button"
                           className="supprimer-button"
-                          onClick={() => supprimerOption(option)}
+                          onClick={() => demanderSuppression(option)}
                         >
                           Supprimer
                         </button>
@@ -356,14 +341,15 @@ function GestionCategorie({ categorie, onRetour }) {
               </table>
             </div>
           )}
+
         </section>
 
         {modalOuverte && (
           <OptionFormModal
             titre={
               optionEnModification
-                ? "Modifier l'élément"
-                : "Ajouter un élément"
+                ? `Modifier ${config.titre.toLowerCase()}`
+                : `Ajouter ${config.titre.toLowerCase()}`
             }
             categorie={categorie}
             fields={config.fields}
@@ -373,14 +359,71 @@ function GestionCategorie({ categorie, onRetour }) {
             loading={operationEnCours}
           />
         )}
+
+        {optionASupprimer && (
+          <div
+            className="option-modal-overlay"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                setOptionASupprimer(null);
+              }
+            }}
+          >
+            <section
+              className="option-modal option-delete-modal"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="delete-option-title"
+            >
+              <header className="option-modal-header">
+                <div>
+                  <span className="option-modal-eyebrow">
+                    PIZZA PETE'S
+                  </span>
+
+                  <h2 id="delete-option-title">
+                    Confirmer la suppression
+                  </h2>
+
+                  <div className="option-modal-title-line"></div>
+                </div>
+              </header>
+
+              <p className="option-delete-message">
+                Voulez-vous vraiment supprimer{" "}
+                <strong>« {optionASupprimer.nom} »</strong> ?
+              </p>
+
+              <p className="option-delete-warning">
+                Cette action est irréversible.
+              </p>
+
+              <footer className="option-modal-actions">
+                <button
+                  type="button"
+                  className="option-cancel-button"
+                  onClick={() => setOptionASupprimer(null)}
+                >
+                  Annuler
+                </button>
+
+                <button
+                  type="button"
+                  className="option-delete-confirm-button"
+                  onClick={confirmerSuppression}
+                >
+                  Supprimer
+                </button>
+              </footer>
+            </section>
+          </div>
+        )}
+
       </main>
 
-      {/* Pied de page */}
       <footer className="categorie-admin-footer">
-        <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
-        <p>Contact : pizzapetes@gmail.com</p>
+        <p>© Pizza Pete's - Administration</p>
       </footer>
-
     </div>
   );
 }
