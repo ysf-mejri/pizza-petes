@@ -1,29 +1,19 @@
 .suivi-page {
     min-height: 100vh;
-    padding: 24px;
+    display: flex;
+    flex-direction: column;
     font-family: 'Poppins', sans-serif;
     background: #fff8f0;
 }
 
-.suivi-header {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
+.suivi-contenu {
+    flex: 1;
+    padding: 24px;
 }
 
-.suivi-header h1 {
-    margin: 0;
+.suivi-contenu h1 {
+    margin: 0 0 20px;
     font-size: 1.6rem;
-}
-
-.suivi-back {
-    border: 1px solid #d9531e;
-    background: white;
-    color: #d9531e;
-    border-radius: 8px;
-    padding: 8px 14px;
-    cursor: pointer;
 }
 
 .suivi-form {
