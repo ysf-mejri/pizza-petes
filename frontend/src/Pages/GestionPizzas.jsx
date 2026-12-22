@@ -81,7 +81,7 @@ function GestionPizzas() {
     if (!imageUrl) return "";
     return imageUrl.startsWith("http")
       ? imageUrl
-      : `http://localhost:8080${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
+      : `http://localhost:8081${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
   };
 
   // Déconnexion
@@ -98,7 +98,7 @@ function GestionPizzas() {
 
     try {
       const response = await fetch(
-        "http://localhost:8080/api/admin/pizzas",
+        "http://localhost:8081/api/admin/pizzas",
         { headers: getAuthHeaders() }
       );
 
@@ -123,7 +123,7 @@ function GestionPizzas() {
 
     try {
       const response = await fetch(
-        "http://localhost:8080/api/garnitures",
+        "http://localhost:8081/api/garnitures",
         {
           method: "GET",
           headers: getAuthHeaders(),
@@ -261,7 +261,7 @@ function GestionPizzas() {
     formData.append("file", file);
 
     const response = await fetch(
-      `http://localhost:8080/api/admin/pizzas/${pizzaId}/image`,
+      `http://localhost:8081/api/admin/pizzas/${pizzaId}/image`,
       {
         method: "POST",
         headers: getAuthHeaders(false),
@@ -278,7 +278,7 @@ function GestionPizzas() {
   // Supprimer l'image actuelle
   const supprimerImage = async (pizzaId) => {
     const response = await fetch(
-      `http://localhost:8080/api/admin/pizzas/${pizzaId}/image`,
+      `http://localhost:8081/api/admin/pizzas/${pizzaId}/image`,
       {
         method: "DELETE",
         headers: getAuthHeaders(false),
@@ -340,8 +340,8 @@ function GestionPizzas() {
       const estModification = pizzaEnModification !== null;
 
       const url = estModification
-        ? `http://localhost:8080/api/admin/pizzas/${pizzaEnModification.idPizza}`
-        : "http://localhost:8080/api/admin/pizzas";
+        ? `http://localhost:8081/api/admin/pizzas/${pizzaEnModification.idPizza}`
+        : "http://localhost:8081/api/admin/pizzas";
 
       const response = await fetch(url, {
         method: estModification ? "PUT" : "POST",
@@ -416,7 +416,7 @@ function GestionPizzas() {
 
     try {
       const response = await fetch(
-        `http://localhost:8080/api/admin/pizzas/${pizzaASupprimer.idPizza}`,
+        `http://localhost:8081/api/admin/pizzas/${pizzaASupprimer.idPizza}`,
         {
           method: "DELETE",
           headers: getAuthHeaders(),

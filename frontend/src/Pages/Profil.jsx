@@ -58,7 +58,7 @@ function Profil() {
 
       try {
         const response = await fetch(
-          'http://localhost:8080/api/auth/profil',
+          'http://localhost:8081/api/auth/profil',
           {
             method: 'GET',
             headers: {
@@ -167,7 +167,7 @@ function Profil() {
       setMessage('');
 
       const response = await fetch(
-        'http://localhost:8080/api/auth/profil',
+        'http://localhost:8081/api/auth/profil',
         {
           method: 'PUT',
           headers: {

@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.service;
 
 import com.pizzapetes.backend.dto.*;
@@ -10,38 +11,37 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
+@Transactional
 public class ClientCommandeService {
 
     private final CommandeRepository commandeRepository;
     private final UtilisateurRepository utilisateurRepository;
-    private final PizzaRepository pizzaRepository;
-    private final TailleRepository tailleRepository;
-    private final PateRepository pateRepository;
+    private final PanierRepository panierRepository;
+    private final ArticlePanierRepository articlePanierRepository;
 
     public ClientCommandeService(
             CommandeRepository commandeRepository,
             UtilisateurRepository utilisateurRepository,
-            PizzaRepository pizzaRepository,
-            TailleRepository tailleRepository,
-            PateRepository pateRepository) {
+            PanierRepository panierRepository,
+            ArticlePanierRepository articlePanierRepository) {
 
         this.commandeRepository = commandeRepository;
         this.utilisateurRepository = utilisateurRepository;
-        this.pizzaRepository = pizzaRepository;
-        this.tailleRepository = tailleRepository;
-        this.pateRepository = pateRepository;
+        this.panierRepository = panierRepository;
+        this.articlePanierRepository = articlePanierRepository;
     }
 
-    @Transactional
     public CommandeCreeResponse creerCommande(
             CreerCommandeRequest request,
             String emailClient) {
 
-        // 1. Vérifier le client
+        // 1. Vérifier le client connecté
         Utilisateur utilisateur = utilisateurRepository
                 .findByEmail(emailClient)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -49,15 +49,8 @@ public class ClientCommandeService {
                         "Utilisateur introuvable"
                 ));
 
-        // 2. Vérifier le panier
-        if (request.lignes() == null || request.lignes().isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Le panier est vide"
-            );
-        }
-
-        if (request.methode() == null) {
+        // 2. Vérifier la requête
+        if (request == null || request.methode() == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Veuillez choisir un mode de réception"
@@ -81,37 +74,60 @@ public class ClientCommandeService {
             }
         }
 
-        // 4. Créer la commande
+        // 4. Récupérer le panier du client
+        Panier panier = panierRepository
+                .findByUtilisateur(utilisateur)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Votre panier est vide"
+                ));
+
+        // 5. Récupérer les articles du panier
+        List<ArticlePanier> articles =
+                articlePanierRepository.findByPanier(panier);
+
+        if (articles.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Votre panier est vide"
+            );
+        }
+
+        // 6. Créer la commande
         Commande commande = new Commande();
 
         commande.setUtilisateur(utilisateur);
-        commande.setDateCommande(java.time.LocalDateTime.now());
+        commande.setDateCommande(LocalDateTime.now());
         commande.setMethode(request.methode());
         commande.setStatut(StatutCommande.EN_ATTENTE);
 
         if (request.methode() == MethodeCommande.LIVRAISON) {
-            commande.setAdresseLivraison(request.adresseLivraison().trim());
-            commande.setVilleLivraison(request.villeLivraison().trim());
-            commande.setTelephoneLivraison(request.telephoneLivraison().trim());
+            commande.setAdresseLivraison(
+                    request.adresseLivraison().trim()
+            );
+            commande.setVilleLivraison(
+                    request.villeLivraison().trim()
+            );
+            commande.setTelephoneLivraison(
+                    request.telephoneLivraison().trim()
+            );
         }
 
         BigDecimal totalCommande = BigDecimal.ZERO;
 
-        // 5. Traiter chaque ligne
-        for (LigneCommandeRequest ligneRequest : request.lignes()) {
+        // 7. Transformer chaque article du panier en ligne de commande
+        for (ArticlePanier article : articles) {
 
-            if (ligneRequest.quantite() <= 0) {
+            if (article.getQuantite() <= 0) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "La quantité doit être supérieure à zéro"
                 );
             }
 
-            Pizza pizza = pizzaRepository.findById(ligneRequest.idPizza())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Pizza introuvable"
-                    ));
+            Pizza pizza = article.getPizza();
+            Taille taille = article.getTaille();
+            Pate pate = article.getPate();
 
             if (!pizza.isDisponible()) {
                 throw new ResponseStatusException(
@@ -120,24 +136,11 @@ public class ClientCommandeService {
                 );
             }
 
-            Taille taille = tailleRepository.findById(ligneRequest.idTaille())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Taille introuvable"
-                    ));
-
-            Pate pate = pateRepository.findById(ligneRequest.idPate())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Pâte introuvable"
-                    ));
-
-            // 6. Vérifier les garnitures de cette pizza
-            Set<Long> garnitureIds = ligneRequest.garnitureIds() == null
-                    ? new HashSet<>()
-                    : ligneRequest.garnitureIds();
-
-            Set<Garniture> garnituresSelectionnees = new HashSet<>();
+            // 8. Vérifier les garnitures sélectionnées
+            Set<Garniture> garnituresSelectionnees =
+                    article.getGarnitures() == null
+                            ? new HashSet<>()
+                            : new HashSet<>(article.getGarnitures());
 
             Set<Long> garnituresAutorisees = new HashSet<>();
 
@@ -145,59 +148,67 @@ public class ClientCommandeService {
                 garnituresAutorisees.add(
                         pg.getGarniture().getIdGarniture()
                 );
+            }
 
-                if (garnitureIds.contains(
-                        pg.getGarniture().getIdGarniture())) {
+            for (Garniture garniture : garnituresSelectionnees) {
 
-                    if (!pg.getGarniture().isDisponible()) {
-                        throw new ResponseStatusException(
-                                HttpStatus.BAD_REQUEST,
-                                "Une garniture sélectionnée est indisponible"
-                        );
-                    }
+                if (!garnituresAutorisees.contains(
+                        garniture.getIdGarniture())) {
 
-                    garnituresSelectionnees.add(pg.getGarniture());
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Une garniture ne correspond pas à cette pizza"
+                    );
+                }
+
+                if (!garniture.isDisponible()) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Une garniture sélectionnée est indisponible"
+                    );
                 }
             }
 
-            if (!garnituresAutorisees.containsAll(garnitureIds)) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Une garniture ne correspond pas à cette pizza"
-                );
-            }
-
-            // 7. Calculer le prix côté serveur
+            // 9. Calculer le prix unitaire avec les garnitures
             BigDecimal prixUnitaire = pizza.getPrixBase()
                     .add(taille.getSupplement())
                     .add(pate.getSupplement());
 
+            for (Garniture garniture : garnituresSelectionnees) {
+                prixUnitaire = prixUnitaire.add(garniture.getPrix());
+            }
+
+            // 10. Calculer le sous-total
             BigDecimal sousTotal = prixUnitaire.multiply(
-                    BigDecimal.valueOf(ligneRequest.quantite())
+                    BigDecimal.valueOf(article.getQuantite())
             );
 
             totalCommande = totalCommande.add(sousTotal);
 
-            // 8. Créer la ligne de commande
+            // 11. Créer la ligne de commande
             LigneCommande ligne = new LigneCommande();
 
             ligne.setCommande(commande);
             ligne.setPizza(pizza);
             ligne.setTaille(taille);
             ligne.setPate(pate);
-            ligne.setQuantite(ligneRequest.quantite());
+            ligne.setQuantite(article.getQuantite());
             ligne.setPrixUnitaire(prixUnitaire);
             ligne.setGarnitures(garnituresSelectionnees);
 
             commande.getLignes().add(ligne);
         }
 
-        // 9. Enregistrer la commande et ses lignes
+        // 12. Enregistrer la commande
         commande.setTotal(totalCommande);
 
         Commande commandeEnregistree =
                 commandeRepository.save(commande);
 
+        // 13. Vider le panier après l'enregistrement réussi
+        articlePanierRepository.deleteAll(articles);
+
+        // 14. Retourner la confirmation
         return new CommandeCreeResponse(
                 commandeEnregistree.getIdCommande(),
                 commandeEnregistree.getDateCommande(),

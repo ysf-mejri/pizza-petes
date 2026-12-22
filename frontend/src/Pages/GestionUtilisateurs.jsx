@@ -78,7 +78,7 @@ function GestionUtilisateurs() {
         const token = localStorage.getItem("token");
 
         const response = await axios.get(
-          "http://localhost:8080/api/utilisateurs",
+          "http://localhost:8081/api/utilisateurs",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -121,7 +121,7 @@ function GestionUtilisateurs() {
       const token = localStorage.getItem("token");
 
       await axios.delete(
-        `http://localhost:8080/api/utilisateurs/${userToDelete.idUtilisateur}`,
+        `http://localhost:8081/api/utilisateurs/${userToDelete.idUtilisateur}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -160,7 +160,7 @@ function GestionUtilisateurs() {
       const token = localStorage.getItem("token");
 
       await axios.patch(
-        `http://localhost:8080/api/utilisateurs/${id}/statut`,
+        `http://localhost:8081/api/utilisateurs/${id}/statut`,
         null,
         {
           params: { actif },
@@ -281,7 +281,7 @@ function GestionUtilisateurs() {
       const token = localStorage.getItem("token");
 
       const response = await axios.put(
-        `http://localhost:8080/api/utilisateurs/${selectedUser.idUtilisateur}`,
+        `http://localhost:8081/api/utilisateurs/${selectedUser.idUtilisateur}`,
         formData,
         {
           headers: {

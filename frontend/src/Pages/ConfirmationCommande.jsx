@@ -1,5 +1,11 @@
-import { useState } from 'react';
+
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { panierAPI, commandeAPI } from '../services/api';
+
+import ClientPageHeader from '../components/HeadersFooter/ClientPageHeader';
+import Footer from '../components/HeadersFooter/Footer';
+
 import './ConfirmationCommande.css';
 
 function ConfirmationCommande() {
@@ -9,31 +15,73 @@ function ConfirmationCommande() {
   const [ville, setVille] = useState('');
   const [telephone, setTelephone] = useState('');
 
+  const [panier, setPanier] = useState([]);
+  const [chargement, setChargement] = useState(true);
+  const [confirmationEnCours, setConfirmationEnCours] = useState(false);
+
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
+  const [commandeCreee, setCommandeCreee] = useState(null);
 
-  // Données temporaires en attendant l'intégration du panier
-  const panier = [
-    { id: 1, nom: 'Margherita (Grande)', quantite: 1, prix: null },
-    { id: 2, nom: 'Pepperoni (Moyenne)', quantite: 2, prix: null },
-    { id: 3, nom: 'Pizza surprise', quantite: 1, prix: null }
-  ];
+  // Charger les articles du panier
+  useEffect(() => {
+    const chargerPanier = async () => {
+      try {
+        setChargement(true);
+        setErreur('');
 
-  const fraisLivraison = null;
+        const articles = await panierAPI.getAll();
+        setPanier(Array.isArray(articles) ? articles : []);
+      } catch (error) {
+        console.error('Erreur chargement panier :', error);
+        setErreur('Impossible de récupérer votre panier. Veuillez réessayer.');
+      } finally {
+        setChargement(false);
+      }
+    };
 
-  const handleConfirmation = (e) => {
+    chargerPanier();
+  }, []);
+
+  // Nombre total d'articles
+  const nombreArticles = panier.reduce(
+    (total, item) => total + (Number(item.quantite) || 0),
+    0
+  );
+
+  // Total du panier
+  const totalCommande = panier.reduce(
+    (total, item) => total + (Number(item.sousTotal) || 0),
+    0
+  );
+
+  // Formater les prix
+  const formaterPrix = (prix) => {
+    if (prix === null || prix === undefined) {
+      return 'Prix indisponible';
+    }
+
+    return `${Number(prix).toFixed(2)} DT`;
+  };
+
+  // Confirmer la commande
+  const handleConfirmation = async (e) => {
     e.preventDefault();
 
     setErreur('');
     setMessage('');
+    setCommandeCreee(null);
 
-    // Vérifier si le panier contient des produits
-    if (!panier || panier.length === 0) {
+    if (chargement) {
+      setErreur('Veuillez patienter pendant le chargement du panier.');
+      return;
+    }
+
+    if (panier.length === 0) {
       setErreur('Votre panier est vide. Ajoutez des pizzas avant de continuer.');
       return;
     }
 
-    // Vérifier les quantités
     const panierInvalide = panier.some(
       (item) => !item.quantite || item.quantite <= 0
     );
@@ -43,13 +91,11 @@ function ConfirmationCommande() {
       return;
     }
 
-    // Vérifier le mode de réception
     if (!modeReception) {
       setErreur('Veuillez choisir un mode de réception.');
       return;
     }
 
-    // Vérifier les informations de livraison
     if (modeReception === 'livraison') {
       if (!adresse.trim() || !ville.trim() || !telephone.trim()) {
         setErreur('Veuillez remplir tous les champs de livraison.');
@@ -62,32 +108,48 @@ function ConfirmationCommande() {
       }
     }
 
-    // Validation réussie, mais pas encore d'enregistrement Backend
-    setMessage(
-      'Les informations sont valides. La création de la commande sera intégrée avec le Backend.'
-    );
+    try {
+      setConfirmationEnCours(true);
+
+      const donneesCommande = {
+        methode: modeReception === 'livraison' ? 'LIVRAISON' : 'EMPORTER',
+
+        adresseLivraison:
+          modeReception === 'livraison' ? adresse.trim() : null,
+
+        villeLivraison:
+          modeReception === 'livraison' ? ville.trim() : null,
+
+        telephoneLivraison:
+          modeReception === 'livraison' ? telephone.trim() : null,
+
+        // Le backend récupère les articles depuis le panier connecté
+        lignes: []
+      };
+
+      const resultat = await commandeAPI.creer(donneesCommande);
+
+      setCommandeCreee(resultat);
+      setMessage('Votre commande a été créée avec succès !');
+
+      // Le backend vide automatiquement le panier après la commande
+      setPanier([]);
+
+    } catch (error) {
+      console.error('Erreur création commande :', error);
+      setErreur(
+        error.message || 'Une erreur est survenue lors de la création de la commande.'
+      );
+    } finally {
+      setConfirmationEnCours(false);
+    }
   };
 
   return (
     <div className="confirmation-page">
 
-      {/* NAVBAR */}
-      <header className="confirmation-navbar">
-        <Link to="/client" className="confirmation-logo">
-          PIZZA PETE’S
-        </Link>
-
-        <nav className="confirmation-nav-links">
-          <Link to="/client">Menu</Link>
-          <Link to="/client">Suggestions</Link>
-          <Link to="/client">Favoris</Link>
-          <Link to="/client">Mes commandes</Link>
-        </nav>
-
-        <Link to="/client" className="confirmation-cart-button">
-          Panier <span>{panier.reduce((total, item) => total + item.quantite, 0)}</span>
-        </Link>
-      </header>
+      {/* HEADER CLIENT */}
+      <ClientPageHeader nombreArticles={nombreArticles} />
 
       {/* CONTENU */}
       <main className="confirmation-container">
@@ -101,157 +163,222 @@ function ConfirmationCommande() {
           <span className="step">3 · Confirmation</span>
         </div>
 
-        <div className="confirmation-layout">
+        {commandeCreee ? (
+          <section className="confirmation-card">
+            <h2>Commande confirmée !</h2>
 
-          {/* COLONNE GAUCHE */}
-          <div className="confirmation-left">
+            <p>{message}</p>
 
-            {/* MODE DE RECEPTION */}
-            <section className="confirmation-card">
-              <h2>Mode de réception</h2>
-
-              <div className="reception-options">
-
-                <button
-                  type="button"
-                  className={`reception-option ${
-                    modeReception === 'livraison' ? 'selected' : ''
-                  }`}
-                  onClick={() => {
-                    setModeReception('livraison');
-                    setErreur('');
-                    setMessage('');
-                  }}
-                >
-                  <strong>Livraison à domicile</strong>
-                  <span>Livrée à l’adresse de votre choix.</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`reception-option ${
-                    modeReception === 'retrait' ? 'selected' : ''
-                  }`}
-                  onClick={() => {
-                    setModeReception('retrait');
-                    setErreur('');
-                    setMessage('');
-                  }}
-                >
-                  <strong>Retrait sur place</strong>
-                  <span>À récupérer au restaurant.</span>
-                </button>
-
-              </div>
-            </section>
-
-            {/* ADRESSE */}
-            {modeReception === 'livraison' && (
-              <section className="confirmation-card address-card">
-                <h2>Adresse de livraison</h2>
-
-                <p className="address-description">
-                  Pré-remplie avec les informations de votre compte.
-                </p>
-
-                <div className="confirmation-form-group">
-                  <label htmlFor="adresse">Adresse</label>
-                  <input
-                    id="adresse"
-                    type="text"
-                    placeholder="Adresse du client"
-                    value={adresse}
-                    onChange={(e) => setAdresse(e.target.value)}
-                  />
-                </div>
-
-                <div className="confirmation-form-group">
-                  <label htmlFor="ville">Ville</label>
-                  <input
-                    id="ville"
-                    type="text"
-                    placeholder="Ville"
-                    value={ville}
-                    onChange={(e) => setVille(e.target.value)}
-                  />
-                </div>
-
-                <div className="confirmation-form-group">
-                  <label htmlFor="telephone">Téléphone</label>
-                  <input
-                    id="telephone"
-                    type="tel"
-                    placeholder="8 chiffres"
-                    value={telephone}
-                    onChange={(e) => setTelephone(e.target.value)}
-                  />
-                </div>
-
-              </section>
-            )}
-
-          </div>
-
-          {/* COLONNE DROITE */}
-          <aside className="confirmation-card recap-card">
-
-            <h2>Récapitulatif</h2>
-
-            <div className="recap-items">
-              {panier.map((item) => (
-                <div className="recap-item" key={item.id}>
-                  <span>
-                    {item.quantite} × {item.nom}
-                  </span>
-                  <strong>[PRIX]</strong>
-                </div>
-              ))}
-            </div>
-
-            <div className="recap-delivery">
-              <span>
-                {modeReception === 'livraison'
-                  ? 'Livraison'
-                  : 'Retrait sur place'}
-              </span>
-              <strong>
-                {modeReception === 'livraison' ? '[PRIX]' : 'Gratuit'}
-              </strong>
-            </div>
-
-            <div className="recap-total">
-              <h3>Total</h3>
-              <strong>[PRIX] DT</strong>
-            </div>
-
-            {erreur && (
-              <p className="confirmation-error">
-                {erreur}
-              </p>
-            )}
-
-            {message && (
-              <p className="confirmation-success">
-                {message}
-              </p>
-            )}
-
-            <button
-              type="button"
-              className="confirm-order-button"
-              onClick={handleConfirmation}
-            >
-              Confirmer la commande
-            </button>
-
-            <p className="recap-note">
-              Vous pouvez encore modifier votre panier.
+            <p>
+              Numéro de commande :
+              <strong> #{commandeCreee.idCommande}</strong>
             </p>
 
-          </aside>
+            <p>
+              Statut :
+              <strong> {commandeCreee.statut}</strong>
+            </p>
 
-        </div>
+            <p>
+              Total :
+              <strong> {formaterPrix(commandeCreee.total)}</strong>
+            </p>
+
+            <Link to="/client" className="confirm-order-button">
+              Retour au menu
+            </Link>
+          </section>
+
+        ) : chargement ? (
+          <section className="confirmation-card">
+            <p>Chargement de votre panier...</p>
+          </section>
+
+        ) : (
+          <div className="confirmation-layout">
+
+            {/* COLONNE GAUCHE */}
+            <div className="confirmation-left">
+
+              {/* MODE DE RECEPTION */}
+              <section className="confirmation-card">
+                <h2>Mode de réception</h2>
+
+                <div className="reception-options">
+
+                  <button
+                    type="button"
+                    className={`reception-option ${
+                      modeReception === 'livraison' ? 'selected' : ''
+                    }`}
+                    onClick={() => {
+                      setModeReception('livraison');
+                      setErreur('');
+                      setMessage('');
+                    }}
+                  >
+                    <strong>Livraison à domicile</strong>
+                    <span>Livrée à l’adresse de votre choix.</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`reception-option ${
+                      modeReception === 'retrait' ? 'selected' : ''
+                    }`}
+                    onClick={() => {
+                      setModeReception('retrait');
+                      setErreur('');
+                      setMessage('');
+                    }}
+                  >
+                    <strong>Retrait sur place</strong>
+                    <span>À récupérer au restaurant.</span>
+                  </button>
+
+                </div>
+              </section>
+
+              {/* ADRESSE */}
+              {modeReception === 'livraison' && (
+                <section className="confirmation-card address-card">
+                  <h2>Adresse de livraison</h2>
+
+                  <p className="address-description">
+                    Veuillez saisir vos informations de livraison.
+                  </p>
+
+                  <div className="confirmation-form-group">
+                    <label htmlFor="adresse">Adresse</label>
+                    <input
+                      id="adresse"
+                      type="text"
+                      placeholder="Adresse du client"
+                      value={adresse}
+                      onChange={(e) => setAdresse(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="confirmation-form-group">
+                    <label htmlFor="ville">Ville</label>
+                    <input
+                      id="ville"
+                      type="text"
+                      placeholder="Ville"
+                      value={ville}
+                      onChange={(e) => setVille(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="confirmation-form-group">
+                    <label htmlFor="telephone">Téléphone</label>
+                    <input
+                      id="telephone"
+                      type="tel"
+                      placeholder="8 chiffres"
+                      value={telephone}
+                      onChange={(e) => setTelephone(e.target.value)}
+                    />
+                  </div>
+
+                </section>
+              )}
+
+            </div>
+
+            {/* COLONNE DROITE */}
+            <aside className="confirmation-card recap-card">
+
+              <h2>Récapitulatif</h2>
+
+              <div className="recap-items">
+
+                {panier.map((item) => (
+                  <div className="recap-item" key={item.idArticle}>
+
+                    <div>
+                      <span>
+                        {item.quantite} × {item.nomPizza}
+                      </span>
+
+                      <p>
+                        {item.nomTaille} · {item.nomPate}
+                      </p>
+
+                      {item.garnitures?.length > 0 && (
+                        <p>
+                          Garnitures : {item.garnitures.join(', ')}
+                        </p>
+                      )}
+                    </div>
+
+                    <strong>{formaterPrix(item.sousTotal)}</strong>
+
+                  </div>
+                ))}
+
+                {panier.length === 0 && (
+                  <p>Votre panier est vide.</p>
+                )}
+
+              </div>
+
+              <div className="recap-delivery">
+                <span>
+                  {modeReception === 'livraison'
+                    ? 'Frais de livraison'
+                    : 'Retrait sur place'}
+                </span>
+
+                <strong>
+                  {modeReception === 'livraison'
+                    ? 'Non définis'
+                    : 'Gratuit'}
+                </strong>
+              </div>
+
+              <div className="recap-total">
+                <h3>Total</h3>
+                <strong>{formaterPrix(totalCommande)}</strong>
+              </div>
+
+              {erreur && (
+                <p className="confirmation-error">
+                  {erreur}
+                </p>
+              )}
+
+              {message && (
+                <p className="confirmation-success">
+                  {message}
+                </p>
+              )}
+
+              <button
+                type="button"
+                className="confirm-order-button"
+                onClick={handleConfirmation}
+                disabled={confirmationEnCours || panier.length === 0}
+              >
+                {confirmationEnCours
+                  ? 'Création en cours...'
+                  : 'Confirmer la commande'}
+              </button>
+
+              <p className="recap-note">
+                Vous pouvez encore modifier votre panier.
+              </p>
+
+            </aside>
+
+          </div>
+        )}
+
       </main>
+
+      {/* FOOTER */}
+      <Footer />
+
     </div>
   );
 }

@@ -1,7 +1,10 @@
 
-const API_URL = "http://localhost:8080/api";
+const API_URL = "http://localhost:8081/api";
 
-// Récupérer automatiquement le token JWT
+// ======================================
+// RÉCUPÉRATION DU TOKEN JWT
+// ======================================
+
 function getToken() {
   const keys = ["token", "jwt", "accessToken"];
 
@@ -18,7 +21,10 @@ function getToken() {
   return null;
 }
 
-// Fonction commune pour toutes les requêtes API
+// ======================================
+// FONCTION COMMUNE POUR LES REQUÊTES API
+// ======================================
+
 async function request(endpoint, options = {}) {
   const token = getToken();
 
@@ -27,7 +33,7 @@ async function request(endpoint, options = {}) {
     ...options.headers,
   };
 
-  // Ajouter le token JWT si disponible
+  // Ajouter le token JWT
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -37,6 +43,7 @@ async function request(endpoint, options = {}) {
     headers,
   });
 
+  // Gestion des erreurs
   if (!response.ok) {
     const errorMessage = await response.text();
 
@@ -45,6 +52,7 @@ async function request(endpoint, options = {}) {
     );
   }
 
+  // Réponse sans contenu
   if (response.status === 204) {
     return null;
   }
@@ -134,7 +142,6 @@ export const garnitureAPI = {
 // ======================================
 
 export const utilisateurAPI = {
-
   // Récupérer la liste des utilisateurs
   getAll: () => request("/admin/utilisateurs"),
 
@@ -142,5 +149,34 @@ export const utilisateurAPI = {
   changerStatut: (id, actif) =>
     request(`/admin/utilisateurs/${id}/statut?actif=${actif}`, {
       method: "PATCH",
+    }),
+};
+
+// ======================================
+// GESTION DU PANIER CLIENT
+// ======================================
+
+export const panierAPI = {
+  // Ajouter un article au panier
+  ajouter: (data) =>
+    request("/panier/ajouter", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  // Récupérer tous les articles du panier
+  getAll: () => request("/panier"),
+};
+
+// ======================================
+// GESTION DES COMMANDES CLIENT
+// ======================================
+
+export const commandeAPI = {
+  // Créer une commande
+  creer: (data) =>
+    request("/commandes", {
+      method: "POST",
+      body: JSON.stringify(data),
     }),
 };

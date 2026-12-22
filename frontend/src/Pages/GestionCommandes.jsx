@@ -8,7 +8,7 @@ import Toast from './Toast';
 import './GestionCommandes.css';
 import './GestionPizzas.css';
 
-const API_URL = "http://localhost:8080/api/admin/commandes";
+const API_URL = "http://localhost:8081/api/admin/commandes";
 
 const statuts = [
     { value: '', label: 'Tous les statuts' },
