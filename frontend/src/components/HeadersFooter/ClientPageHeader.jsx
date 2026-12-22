@@ -4,27 +4,25 @@ import { NavLink, Link } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
 import "./ClientPageHeader.css";
 
-function ClientPageHeader() {
+function ClientPageHeader({ nombreArticles = 0 }) {
   return (
     <header className="client-page-header">
-
       <div className="client-page-header-logo">
         <img src="/Logo.jpg" alt="Logo Pizza Pete's" />
       </div>
 
       <nav className="client-page-nav">
-        <NavLink to="/client/menu">Menu</NavLink>
-        <NavLink to="/client/suggestions">Suggestions</NavLink>
-        <NavLink to="/client/favoris">Favoris</NavLink>
-        <NavLink to="/client/historique">Mes commandes</NavLink>
+        <NavLink to="/menu">Menu</NavLink>
+        <NavLink to="/suggestions">Suggestions</NavLink>
+        <NavLink to="/favoris">Favoris</NavLink>
+        <NavLink to="/commandes">Mes commandes</NavLink>
       </nav>
 
       <Link to="/panier" className="menu-cart-link">
         <ShoppingCart size={20} />
         Panier
-        <span className="menu-cart-count">0</span>
+        <span className="menu-cart-count">{nombreArticles}</span>
       </Link>
-
     </header>
   );
 }

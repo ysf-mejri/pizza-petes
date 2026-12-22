@@ -8,7 +8,9 @@ import {
   History,
   Sparkles,
   ShoppingCart,
-  Package
+  Package,
+  SlidersHorizontal,
+  BookOpen
 } from 'lucide-react';
 
 import { deconnecter } from '../utils/deconnexion';
@@ -19,14 +21,12 @@ import './Client.css';
 function Client() {
   const navigate = useNavigate();
 
-  // Affichage de la fenêtre de confirmation
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   const handleLogout = () => {
     setShowLogoutConfirm(true);
   };
 
-  // Confirmer la déconnexion
   const confirmLogout = () => {
     deconnecter();
     navigate('/login');
@@ -35,7 +35,6 @@ function Client() {
   return (
     <div className="client-page">
 
-      {/* FENÊTRE DE CONFIRMATION DE DÉCONNEXION */}
       {showLogoutConfirm && (
         <ConfirmLogout
           onConfirm={confirmLogout}
@@ -43,7 +42,6 @@ function Client() {
         />
       )}
 
-      {/* NOTIFICATION */}
       <Toast />
 
       {/* HEADER */}
@@ -62,7 +60,7 @@ function Client() {
         </button>
       </header>
 
-      {/* BOUTON PROFIL */}
+      {/* PROFIL */}
       <div className="client-profile-section">
         <Link to="/profil" className="client-profile-btn">
           Mon profil
@@ -78,66 +76,181 @@ function Client() {
         </p>
       </section>
 
-      {/* BLOC SERVICES */}
+      {/* SERVICES PRINCIPAUX */}
       <section className="client-card client-services">
+
         <h2>Nos services</h2>
+
         <p className="client-section-description">
-          Laissez libre cours à votre créativité et découvrez
-          toutes les possibilités gourmandes.
+          Découvrez notre catalogue et toutes les possibilités
+          pour composer votre expérience pizza.
         </p>
 
         <div className="client-services-grid">
 
+          {/* CATALOGUE */}
+          <div className="client-service-item ">
+            <div className="client-service-emoji">
+              <BookOpen size={32} />
+            </div>
+
+            <h3>Catalogue</h3>
+
+            <p>
+              Découvrez toutes nos pizzas et choisissez
+              celle qui vous donne envie.
+            </p>
+
+            <button
+              type="button"
+              className="client-access-btn"
+              onClick={() => navigate('/menu')}
+            >
+              Accéder
+            </button>
+          </div>
+
+          {/* PERSONNALISER */}
           <div className="client-service-item">
-            <div className="client-service-emoji"><Pizza size={32} /></div>
+            <div className="client-service-emoji">
+              <SlidersHorizontal size={32} />
+            </div>
+
             <h3>Personnaliser</h3>
-            <p>Créez votre pizza idéale en choisissant vos ingrédients préférés.</p>
-            <button className="client-access-btn">Accéder</button>
+
+            <p>
+              Créez votre pizza idéale en choisissant
+              vos ingrédients préférés.
+            </p>
+
+            <button
+              type="button"
+              className="client-access-btn"
+              onClick={() => navigate('/personnaliser')}
+            >
+              Accéder
+            </button>
           </div>
 
+          {/* FAVORIS */}
           <div className="client-service-item">
-            <div className="client-service-emoji"><Heart size={32} /></div>
+            <div className="client-service-emoji">
+              <Heart size={32} />
+            </div>
+
             <h3>Favoris</h3>
-            <p>Retrouvez facilement vos pizzas préférées.</p>
-            <button className="client-access-btn">Accéder</button>
+
+            <p>
+              Retrouvez facilement vos pizzas préférées.
+            </p>
+
+            <button
+              type="button"
+              className="client-access-btn"
+              onClick={() => navigate('/favoris')}
+            >
+              Accéder
+            </button>
           </div>
 
+          {/* SURPRISE ME */}
           <div className="client-service-item">
-            <div className="client-service-emoji"><History size={32} /></div>
-            <h3>Historique</h3>
-            <p>Consultez vos anciennes commandes et retrouvez vos choix.</p>
-            <button className="client-access-btn">Accéder</button>
-          </div>
+            <div className="client-service-emoji">
+              <Sparkles size={32} />
+            </div>
 
-          <div className="client-service-item">
-            <div className="client-service-emoji"><Sparkles size={32} /></div>
             <h3>Surprise Me!</h3>
-            <p>Découvrez une pizza surprise et profitez d'une offre spéciale.</p>
-            <button className="client-access-btn">Accéder</button>
+
+            <p>
+              Découvrez une pizza surprise et profitez
+              d'une offre spéciale.
+            </p>
+
+            <button
+              type="button"
+              className="client-access-btn"
+              onClick={() => navigate('/suggestions')}
+            >
+              Accéder
+            </button>
           </div>
 
         </div>
       </section>
 
-      {/* BLOCS PANIER ET SUIVI */}
+      {/* COMMANDES : PANIER, SUIVI ET HISTORIQUE */}
       <div className="client-bottom-grid">
 
+        {/* PANIER */}
         <section className="client-card">
-          <div className="client-card-emoji"><ShoppingCart size={32} /></div>
+
+          <div className="client-card-emoji">
+            <ShoppingCart size={32} />
+          </div>
+
           <h2>Mon panier</h2>
+
           <p className="client-section-description">
-            Retrouvez vos pizzas, gérez votre panier et validez votre commande.
+            Retrouvez vos pizzas, gérez votre panier
+            et validez votre commande.
           </p>
-          <button className="client-access-btn">Accéder</button>
+
+          <button
+            type="button"
+            className="client-access-btn"
+            onClick={() => navigate('/panier')}
+          >
+            Accéder
+          </button>
+
         </section>
 
+        {/* SUIVI */}
         <section className="client-card">
-          <div className="client-card-emoji"><Package size={32} /></div>
+
+          <div className="client-card-emoji">
+            <Package size={32} />
+          </div>
+
           <h2>Suivi de commande</h2>
+
           <p className="client-section-description">
-            Suivez l'avancement de votre commande et restez informé.
+            Suivez l'avancement de votre commande
+            et restez informé.
           </p>
-          <button className="client-access-btn">Accéder</button>
+
+          <button
+            type="button"
+            className="client-access-btn"
+            onClick={() => navigate('/commandes')}
+          >
+            Accéder
+          </button>
+
+        </section>
+
+        {/* HISTORIQUE */}
+        <section className="client-card">
+
+          <div className="client-card-emoji">
+            <History size={32} />
+          </div>
+
+          <h2>Historique</h2>
+
+          <p className="client-section-description">
+            Consultez vos anciennes commandes
+            et retrouvez vos choix.
+          </p>
+
+          <button
+            type="button"
+            className="client-access-btn"
+            onClick={() => navigate('/commandes')}
+          >
+            Accéder
+          </button>
+
         </section>
 
       </div>

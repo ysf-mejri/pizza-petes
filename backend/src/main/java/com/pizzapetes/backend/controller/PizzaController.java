@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/pizzas")
 public class PizzaController {
 
     private final PizzaService pizzaService;
@@ -28,21 +27,27 @@ public class PizzaController {
         this.pizzaImageService = pizzaImageService;
     }
 
-    // Afficher le catalogue
-    @GetMapping
-    public ResponseEntity<List<PizzaResponse>> getCatalogue() {
+    // Catalogue client : pizzas disponibles
+    @GetMapping("/api/pizzas")
+    public ResponseEntity<List<PizzaResponse>> getCatalogueClient() {
+        return ResponseEntity.ok(pizzaService.getCatalogueClient());
+    }
+
+    // Catalogue administrateur : toutes les pizzas
+    @GetMapping("/api/admin/pizzas")
+    public ResponseEntity<List<PizzaResponse>> getCatalogueAdmin() {
         return ResponseEntity.ok(pizzaService.getCatalogue());
     }
 
     // Ajouter une pizza
-    @PostMapping
+    @PostMapping("/api/admin/pizzas")
     public ResponseEntity<PizzaResponse> ajouter(
             @Valid @RequestBody PizzaRequest request) {
         return ResponseEntity.ok(pizzaService.ajouter(request));
     }
 
     // Modifier une pizza
-    @PutMapping("/{id}")
+    @PutMapping("/api/admin/pizzas/{id}")
     public ResponseEntity<PizzaResponse> modifier(
             @PathVariable Long id,
             @Valid @RequestBody PizzaRequest request) {
@@ -50,14 +55,14 @@ public class PizzaController {
     }
 
     // Supprimer une pizza
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/api/admin/pizzas/{id}")
     public ResponseEntity<Void> supprimer(@PathVariable Long id) {
         pizzaService.supprimer(id);
         return ResponseEntity.noContent().build();
     }
 
     // Ajouter ou remplacer l'image d'une pizza
-    @PostMapping("/{id}/image")
+    @PostMapping("/api/admin/pizzas/{id}/image")
     public ResponseEntity<Map<String, String>> uploadImage(
             @PathVariable Long id,
             @RequestParam("file") MultipartFile file) {
@@ -68,7 +73,7 @@ public class PizzaController {
     }
 
     // Supprimer l'image d'une pizza
-    @DeleteMapping("/{id}/image")
+    @DeleteMapping("/api/admin/pizzas/{id}/image")
     public ResponseEntity<Void> deleteImage(@PathVariable Long id) {
         pizzaImageService.deleteImage(id);
         return ResponseEntity.noContent().build();

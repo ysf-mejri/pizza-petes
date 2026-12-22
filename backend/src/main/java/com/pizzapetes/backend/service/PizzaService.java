@@ -43,6 +43,13 @@ public class PizzaService {
                 .map(this::toResponse)
                 .toList();
     }
+    // Catalogue des pizzas disponibles pour les clients
+    public List<PizzaResponse> getCatalogueClient() {
+        return pizzaRepository.findByDisponibleTrue()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
     // Ajouter une pizza
     @Transactional

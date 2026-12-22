@@ -3,14 +3,24 @@ package com.pizzapetes.backend.repository;
 
 import com.pizzapetes.backend.entity.Commande;
 import com.pizzapetes.backend.entity.StatutCommande;
+import com.pizzapetes.backend.entity.Utilisateur;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CommandeRepository extends JpaRepository<Commande, Long> {
 
+    // Rechercher une commande appartenant à un utilisateur
+    Optional<Commande> findByIdCommandeAndUtilisateur(
+            Long idCommande,
+            Utilisateur utilisateur
+    );
+
+    // Recherche des commandes pour l'administration
     @Query("""
         SELECT c FROM Commande c JOIN c.utilisateur u
         WHERE (:statut IS NULL OR c.statut = :statut)
