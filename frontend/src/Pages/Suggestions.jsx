@@ -1,37 +1,10 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./Suggestions.css";
 
-import pepperoniImage from "../Images/pepperoni.png";
-import vegetarianImage from "../Images/mushroom.png";
-import cheeseImage from "../Images/pizza-whole.png";
-
 const API_URL = "http://localhost:8080/api/client";
-
-const suggestions = [
-  {
-    id: 1,
-    name: "Pepperoni",
-    reason: "Parce que vous aimez les garnitures épicées.",
-    price: 18,
-    image: pepperoniImage,
-  },
-  {
-    id: 2,
-    name: "Végétarienne",
-    reason: "Parce que vous avez commandé des pizzas végétariennes.",
-    price: 16,
-    image: vegetarianImage,
-  },
-  {
-    id: 3,
-    name: "4 fromages",
-    reason: "Parce que vous appréciez les pizzas au fromage.",
-    price: 20,
-    image: cheeseImage,
-  },
-];
+const BACKEND_URL = "http://localhost:8080";
 
 function Suggestions() {
   const [surprise, setSurprise] = useState(null);
@@ -39,8 +12,36 @@ function Suggestions() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [ordering, setOrdering] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
 
   const token = localStorage.getItem("token");
+
+  // Load personalized suggestions from the backend
+  useEffect(() => {
+    const loadSuggestions = async () => {
+      if (!token) return;
+
+      try {
+        const response = await fetch(`${API_URL}/suggestions`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Impossible de charger les suggestions.");
+        }
+
+        const data = await response.json();
+        setSuggestions(data);
+      } catch (error) {
+        console.error("Suggestions error:", error);
+      }
+    };
+
+    loadSuggestions();
+  }, [token]);
 
   // Get today's surprise from the backend
   const revealSurprise = async () => {
@@ -57,7 +58,6 @@ function Suggestions() {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
         },
       });
 
@@ -91,7 +91,6 @@ function Suggestions() {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
         },
       });
 
@@ -107,9 +106,7 @@ function Suggestions() {
         ).toFixed(2)} DT.`
       );
 
-      // The returned data is ready for integration with the cart.
       console.log("Accepted surprise:", data);
-
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -159,6 +156,7 @@ function Suggestions() {
           </p>
         </section>
 
+        {/* Daily surprise */}
         <section className="surprise-card">
 
           {surpriseView === "hidden" ? (
@@ -185,9 +183,7 @@ function Suggestions() {
                   onClick={revealSurprise}
                   disabled={loading}
                 >
-                  {loading
-                    ? "Chargement..."
-                    : "Accéder à la surprise"}
+                  {loading ? "Chargement..." : "Accéder à la surprise"}
                 </button>
 
                 {message && (
@@ -209,7 +205,11 @@ function Suggestions() {
 
                 <div className="surprise-image">
                   <img
-                    src={pizza?.imageUrl || cheeseImage}
+                    src={
+                      pizza?.imageUrl
+                        ? `${BACKEND_URL}${pizza.imageUrl}`
+                        : ""
+                    }
                     alt={pizza?.nom || "Pizza surprise"}
                   />
                 </div>
@@ -260,23 +260,33 @@ function Suggestions() {
           )}
         </section>
 
+        {/* Personalized suggestions from database */}
         <section className="personalized-section">
           <h2>Suggérées pour vous</h2>
 
           <div className="suggestions-grid">
             {suggestions.map((pizza) => (
-              <article className="suggestion-card" key={pizza.id}>
+              <article className="suggestion-card" key={pizza.idPizza}>
+
                 <div className="suggestion-image">
-                  <img src={pizza.image} alt={pizza.name} />
+                  <img
+                    src={
+                      pizza.imageUrl
+                        ? `${BACKEND_URL}${pizza.imageUrl}`
+                        : ""
+                    }
+                    alt={pizza.nom}
+                  />
                 </div>
 
                 <div className="suggestion-info">
-                  <h3>{pizza.name}</h3>
-                  <p>{pizza.reason}</p>
+                  <h3>{pizza.nom}</h3>
+
+                  <p>{pizza.description}</p>
 
                   <div className="suggestion-bottom">
                     <span className="suggestion-price">
-                      {pizza.price.toFixed(2)} DT
+                      {Number(pizza.prixBase).toFixed(2)} DT
                     </span>
 
                     <button className="add-to-cart-btn">
@@ -287,6 +297,10 @@ function Suggestions() {
               </article>
             ))}
           </div>
+
+          {suggestions.length === 0 && (
+            <p>Aucune suggestion disponible pour le moment.</p>
+          )}
         </section>
 
       </main>
