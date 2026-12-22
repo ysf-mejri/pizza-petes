@@ -19,7 +19,10 @@ import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 import PersonnaliserPizza from './Pages/PersonnaliserPizza';
 import HistoriqueCommandes from './Pages/HistoriqueCommandes';
 
-// Frontend protection
+import Menu from './Pages/Menu';
+import Favoris from './Pages/Favoris';
+
+// Protection des routes
 function ProtectedRoute({ children, allowedRole }) {
   const token = localStorage.getItem('token');
   const role = localStorage.getItem('role');
@@ -40,17 +43,11 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Page d'accueil */}
         <Route path="/" element={<Home />} />
-
-        {/* Connexion */}
         <Route path="/login" element={<Login />} />
-
-        {/* Inscription */}
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/register" element={<Inscription />} />
 
-        {/* Profil client - Protégé */}
         <Route
           path="/profil"
           element={
@@ -60,7 +57,6 @@ function App() {
           }
         />
 
-        {/* Espace administrateur - Protégé */}
         <Route
           path="/admin"
           element={
@@ -70,7 +66,6 @@ function App() {
           }
         />
 
-        {/* Gestion des clients - Protégée */}
         <Route
           path="/admin/clients"
           element={
@@ -80,7 +75,6 @@ function App() {
           }
         />
 
-        {/* Gestion des commandes - Protégée */}
         <Route
           path="/admin/commandes"
           element={
@@ -90,7 +84,6 @@ function App() {
           }
         />
 
-        {/* Gestion du catalogue - Protégé */}
         <Route
           path="/admin/catalogue"
           element={
@@ -100,7 +93,6 @@ function App() {
           }
         />
 
-        {/* Gestion des options - Protégée */}
         <Route
           path="/admin/options"
           element={
@@ -110,7 +102,7 @@ function App() {
           }
         />
 
-        {/* Espace client - Protégé */}
+        {/* Espace client */}
         <Route
           path="/client"
           element={
@@ -120,7 +112,27 @@ function App() {
           }
         />
 
-        {/* Personnalisation des pizzas - Protégée */}
+        {/* Catalogue client */}
+        <Route
+          path="/client/menu"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Menu />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Favoris client */}
+        <Route
+          path="/client/favoris"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Favoris />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Personnalisation US05 */}
         <Route
           path="/client/personnaliser"
           element={
@@ -130,7 +142,7 @@ function App() {
           }
         />
 
-        {/* US13 : Historique des commandes - Protégé */}
+        {/* Historique US13 */}
         <Route
           path="/client/historique"
           element={
@@ -140,7 +152,6 @@ function App() {
           }
         />
 
-        {/* Redirection si la page n'existe pas */}
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>

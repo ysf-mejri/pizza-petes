@@ -62,16 +62,16 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
 
-                        // Authentication routes
+                        // Routes d'authentification
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
-                        // Public access to pizza images
+                        // Accès public aux images des pizzas
                         .requestMatchers(HttpMethod.GET, "/uploads/pizzas/**").permitAll()
 
-                        // Client profile routes
+                        // Profil client
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
@@ -85,7 +85,7 @@ public class SecurityConfig {
                         // Gestion des utilisateurs : ADMIN uniquement
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
 
-                        // US26 : consultation des options par CLIENT et ADMIN
+                        // Consultation des options par CLIENT et ADMIN
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/tailles/**",
@@ -100,10 +100,13 @@ public class SecurityConfig {
                                 "/api/garnitures/**"
                         ).hasRole("ADMIN")
 
-                        // US13 : historique des commandes réservé au CLIENT
+                        // Historique des commandes réservé au CLIENT
                         .requestMatchers("/api/client/**").hasRole("CLIENT")
 
-                        // Other routes
+                        // Gestion des favoris : CLIENT uniquement
+                        .requestMatchers("/api/favoris/**").hasRole("CLIENT")
+
+                        // Autres routes
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

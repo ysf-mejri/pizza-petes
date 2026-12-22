@@ -66,11 +66,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 String role = utilisateur.getRole().name();
 
-                // Temporary diagnostic messages
-                System.out.println("JWT EMAIL: " + email);
-                System.out.println("USER ROLE: " + role);
-                System.out.println("USER ACTIVE: " + utilisateur.isActif());
-
                 SimpleGrantedAuthority autorite =
                         new SimpleGrantedAuthority("ROLE_" + role);
 
@@ -91,6 +86,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (Exception e) {
+            SecurityContextHolder.clearContext();
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }

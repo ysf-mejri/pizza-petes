@@ -27,7 +27,6 @@ async function request(endpoint, options = {}) {
     ...options.headers,
   };
 
-  // Ajouter le token JWT si disponible
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -134,13 +133,63 @@ export const garnitureAPI = {
 // ======================================
 
 export const utilisateurAPI = {
-
-  // Récupérer la liste des utilisateurs
   getAll: () => request("/admin/utilisateurs"),
 
-  // Activer ou désactiver un compte utilisateur
   changerStatut: (id, actif) =>
     request(`/admin/utilisateurs/${id}/statut?actif=${actif}`, {
       method: "PATCH",
+    }),
+};
+
+// ======================================
+// CATALOGUE CLIENT
+// ======================================
+
+export const pizzaAPI = {
+  getCatalogueClient: () => request("/admin/pizzas"),
+};
+
+// ======================================
+// GESTION DU PANIER
+// ======================================
+
+// À adapter aux routes et au format de ton backend panier.
+export const panierAPI = {
+  getAll: () => request("/client/panier"),
+
+  ajouter: (data) =>
+    request("/client/panier", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};
+
+// ======================================
+// GESTION DES FAVORIS
+// ======================================
+
+export const favoriAPI = {
+  getPizzas: () => request("/favoris/pizzas"),
+
+  ajouterPizza: (idPizza) =>
+    request(`/favoris/pizzas/${idPizza}`, {
+      method: "POST",
+    }),
+
+  supprimerPizza: (idPizza) =>
+    request(`/favoris/pizzas/${idPizza}`, {
+      method: "DELETE",
+    }),
+
+  getCommandes: () => request("/favoris/commandes"),
+
+  ajouterCommande: (idCommande) =>
+    request(`/favoris/commandes/${idCommande}`, {
+      method: "POST",
+    }),
+
+  supprimerCommande: (idCommande) =>
+    request(`/favoris/commandes/${idCommande}`, {
+      method: "DELETE",
     }),
 };

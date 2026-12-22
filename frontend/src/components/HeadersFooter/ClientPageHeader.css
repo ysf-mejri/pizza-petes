@@ -48,6 +48,8 @@
   transition: 0.3s;
 }
 
+/* LIEN AU SURVOL OU SÉLECTIONNÉ */
+
 .client-page-nav a:hover,
 .client-page-nav a.active {
   color: #d62828;
@@ -112,4 +114,23 @@
   .menu-cart-link {
     align-self: flex-end;
   }
+}
+.menu-cart-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #5b2418;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 0;
+  transition: 0.3s;
+  flex-shrink: 0;
+}
+
+.menu-cart-link:hover,
+.menu-cart-link.active {
+  color: #d62828;
+  border-bottom-color: #f4a300;
 }

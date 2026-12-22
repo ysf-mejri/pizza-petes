@@ -13,18 +13,18 @@ function ClientPageHeader() {
       </div>
 
       <nav className="client-page-nav">
+        <NavLink to="/client" end>Accueil</NavLink>
         <NavLink to="/client/menu">Menu</NavLink>
         <NavLink to="/client/suggestions">Suggestions</NavLink>
         <NavLink to="/client/favoris">Favoris</NavLink>
         <NavLink to="/client/historique">Mes commandes</NavLink>
       </nav>
 
-      <Link to="/panier" className="menu-cart-link">
-        <ShoppingCart size={20} />
+      <NavLink to="/panier" className="menu-cart-link">
+      <ShoppingCart size={20} />
         Panier
-        <span className="menu-cart-count">0</span>
-      </Link>
-
+      <span className="menu-cart-count">0</span>
+    </NavLink>
     </header>
   );
 }

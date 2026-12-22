@@ -94,7 +94,7 @@ function Client() {
 
             <button
               className="client-access-btn"
-              onClick={() => {}}
+              onClick={() => navigate('/client/menu')}
             >
               Accéder
             </button>
@@ -134,7 +134,7 @@ function Client() {
 
             <button
               className="client-access-btn"
-              onClick={() => {}}
+              onClick={() => navigate('/client/favoris')}
             >
               Accéder
             </button>
