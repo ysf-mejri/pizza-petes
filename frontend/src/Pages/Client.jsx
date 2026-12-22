@@ -1,6 +1,5 @@
-
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   Pizza,
@@ -8,13 +7,13 @@ import {
   History,
   Sparkles,
   ShoppingCart,
-  Package
-} from 'lucide-react';
+  Package,
+} from "lucide-react";
 
-import { deconnecter } from '../utils/deconnexion';
-import Toast from './Toast';
-import ConfirmLogout from './ConfirmLogout';
-import './Client.css';
+import { deconnecter } from "../utils/deconnexion";
+import Toast from "./Toast";
+import ConfirmLogout from "./ConfirmLogout";
+import "./Client.css";
 
 function Client() {
   const navigate = useNavigate();
@@ -29,12 +28,11 @@ function Client() {
   // Confirmer la déconnexion
   const confirmLogout = () => {
     deconnecter();
-    navigate('/login');
+    navigate("/login");
   };
 
   return (
     <div className="client-page">
-
       {/* FENÊTRE DE CONFIRMATION DE DÉCONNEXION */}
       {showLogoutConfirm && (
         <ConfirmLogout
@@ -53,11 +51,7 @@ function Client() {
           <h2>Espace client</h2>
         </div>
 
-        <button
-          type="button"
-          className="client-logout"
-          onClick={handleLogout}
-        >
+        <button type="button" className="client-logout" onClick={handleLogout}>
           Déconnexion
         </button>
       </header>
@@ -73,8 +67,8 @@ function Client() {
       <section className="client-welcome">
         <h1>Bienvenue chez Pizza Pete's !</h1>
         <p>
-          Découvrez nos services et composez votre expérience pizza
-          selon vos envies.
+          Découvrez nos services et composez votre expérience pizza selon vos
+          envies.
         </p>
       </section>
 
@@ -82,48 +76,59 @@ function Client() {
       <section className="client-card client-services">
         <h2>Nos services</h2>
         <p className="client-section-description">
-          Laissez libre cours à votre créativité et découvrez
-          toutes les possibilités gourmandes.
+          Laissez libre cours à votre créativité et découvrez toutes les
+          possibilités gourmandes.
         </p>
 
         <div className="client-services-grid">
-
           <div className="client-service-item">
-            <div className="client-service-emoji"><Pizza size={32} /></div>
+            <div className="client-service-emoji">
+              <Pizza size={32} />
+            </div>
             <h3>Personnaliser</h3>
-            <p>Créez votre pizza idéale en choisissant vos ingrédients préférés.</p>
+            <p>
+              Créez votre pizza idéale en choisissant vos ingrédients préférés.
+            </p>
             <button className="client-access-btn">Accéder</button>
           </div>
 
           <div className="client-service-item">
-            <div className="client-service-emoji"><Heart size={32} /></div>
+            <div className="client-service-emoji">
+              <Heart size={32} />
+            </div>
             <h3>Favoris</h3>
             <p>Retrouvez facilement vos pizzas préférées.</p>
             <button className="client-access-btn">Accéder</button>
           </div>
 
           <div className="client-service-item">
-            <div className="client-service-emoji"><History size={32} /></div>
+            <div className="client-service-emoji">
+              <History size={32} />
+            </div>
             <h3>Historique</h3>
             <p>Consultez vos anciennes commandes et retrouvez vos choix.</p>
             <button className="client-access-btn">Accéder</button>
           </div>
 
           <div className="client-service-item">
-            <div className="client-service-emoji"><Sparkles size={32} /></div>
+            <div className="client-service-emoji">
+              <Sparkles size={32} />
+            </div>
             <h3>Surprise Me!</h3>
-            <p>Découvrez une pizza surprise et profitez d'une offre spéciale.</p>
+            <p>
+              Découvrez une pizza surprise et profitez d'une offre spéciale.
+            </p>
             <button className="client-access-btn">Accéder</button>
           </div>
-
         </div>
       </section>
 
       {/* BLOCS PANIER ET SUIVI */}
       <div className="client-bottom-grid">
-
         <section className="client-card">
-          <div className="client-card-emoji"><ShoppingCart size={32} /></div>
+          <div className="client-card-emoji">
+            <ShoppingCart size={32} />
+          </div>
           <h2>Mon panier</h2>
           <p className="client-section-description">
             Retrouvez vos pizzas, gérez votre panier et validez votre commande.
@@ -132,25 +137,20 @@ function Client() {
         </section>
 
         <section className="client-card">
-          <div className="client-card-emoji"><Package size={32} /></div>
-          <h2>Suivi de commande</h2>
-          <p className="client-section-description">
-            Suivez l'avancement de votre commande et restez informé.
-          </p>
-                  <section className="client-card">
-          <div className="client-card-emoji"><Package size={32} /></div>
+          <div className="client-card-emoji">
+            <Package size={32} />
+          </div>
           <h2>Suivi de commande</h2>
           <p className="client-section-description">
             Suivez l'avancement de votre commande et restez informé.
           </p>
           <button
             className="client-access-btn"
-            onClick={() => navigate('/client/suivi')}
+            onClick={() => navigate("/client/suivi")}
           >
             Accéder
           </button>
         </section>
-
       </div>
 
       {/* FOOTER */}
@@ -159,7 +159,6 @@ function Client() {
         <p>© 2026 Pizza Pete's - Tous droits réservés.</p>
         <p>Contact : pizzapetes@gmail.com</p>
       </footer>
-
     </div>
   );
 }
