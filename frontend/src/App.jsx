@@ -17,6 +17,7 @@ import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 import SuiviCommande from "./Pages/SuiviCommande";
+import Panier from "./Pages/Panier";
 // Frontend protection
 function ProtectedRoute({ children, allowedRole }) {
   const token = localStorage.getItem('token');
@@ -130,6 +131,14 @@ function App() {
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <SuiviCommande />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/panier"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Panier />
             </ProtectedRoute>
           }
         />

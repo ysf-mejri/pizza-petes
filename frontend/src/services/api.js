@@ -133,6 +133,11 @@ export const garnitureAPI = {
 // GESTION DES UTILISATEURS
 // ======================================
 
+// GESTION DU PANIER
+export const panierAPI = {
+  getAll: () => request("/panier"),
+};
+
 export const utilisateurAPI = {
 
   // Récupérer la liste des utilisateurs

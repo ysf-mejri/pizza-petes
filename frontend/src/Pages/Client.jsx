@@ -133,7 +133,7 @@ function Client() {
           <p className="client-section-description">
             Retrouvez vos pizzas, gérez votre panier et validez votre commande.
           </p>
-          <button className="client-access-btn">Accéder</button>
+          <button className="client-access-btn" onClick={() => navigate('/panier')}>Accéder</button>
         </section>
 
         <section className="client-card">
