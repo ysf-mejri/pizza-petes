@@ -17,7 +17,14 @@ import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 
-// Frontend protection
+import PersonnaliserPizza from './Pages/PersonnaliserPizza';
+import HistoriqueCommandes from './Pages/HistoriqueCommandes';
+import Menu from './Pages/Menu';
+import Favoris from './Pages/Favoris';
+import Panier from './Pages/Panier';
+import ValidationCommande from './Pages/ValidationCommande';
+
+// Protection des routes
 function ProtectedRoute({ children, allowedRole }) {
   const token = localStorage.getItem('token');
   const role = localStorage.getItem('role');
@@ -38,17 +45,13 @@ function App() {
     <BrowserRouter>
       <Routes>
 
-        {/* Page d'accueil */}
+        {/* Pages publiques */}
         <Route path="/" element={<Home />} />
-
-        {/* Connexion */}
         <Route path="/login" element={<Login />} />
-
-        {/* Inscription */}
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/register" element={<Inscription />} />
 
-        {/* Profil client - Protégé */}
+        {/* Profil client */}
         <Route
           path="/profil"
           element={
@@ -58,7 +61,7 @@ function App() {
           }
         />
 
-        {/* Espace administrateur - Protégé */}
+        {/* Espace administrateur */}
         <Route
           path="/admin"
           element={
@@ -68,7 +71,7 @@ function App() {
           }
         />
 
-        {/* Gestion des clients - Protégée */}
+        {/* Gestion des clients */}
         <Route
           path="/admin/clients"
           element={
@@ -78,7 +81,7 @@ function App() {
           }
         />
 
-        {/* Gestion des commandes - Protégée */}
+        {/* Gestion des commandes */}
         <Route
           path="/admin/commandes"
           element={
@@ -88,7 +91,7 @@ function App() {
           }
         />
 
-        {/* Gestion du catalogue - Protégé */}
+        {/* Gestion du catalogue */}
         <Route
           path="/admin/catalogue"
           element={
@@ -98,7 +101,7 @@ function App() {
           }
         />
 
-        {/* Gestion des options - Protégée */}
+        {/* Gestion des options */}
         <Route
           path="/admin/options"
           element={
@@ -108,12 +111,72 @@ function App() {
           }
         />
 
-        {/* Espace client - Protégé */}
+        {/* Espace client */}
         <Route
           path="/client"
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <Client />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Catalogue client */}
+        <Route
+          path="/client/menu"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Menu />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Favoris client */}
+        <Route
+          path="/client/favoris"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Favoris />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Panier client */}
+        <Route
+          path="/client/panier"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Panier />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Validation de commande */}
+        <Route
+          path="/client/validation-commande"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <ValidationCommande />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Personnalisation US05 */}
+        <Route
+          path="/client/personnaliser"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <PersonnaliserPizza />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Historique US13 */}
+        <Route
+          path="/client/historique"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <HistoriqueCommandes />
             </ProtectedRoute>
           }
         />

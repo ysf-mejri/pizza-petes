@@ -22,54 +22,6 @@
 }
 
 /* =========================================
-   HEADER
-========================================= */
-
-.client-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px 40px;
-  background: #fff8f0;
-  border-bottom: 2px solid #f4a300;
-}
-
-/* Groupe logo et titre */
-.client-header-brand {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.client-header-brand img {
-  width: 150px;
-  height: auto;
-  object-fit: contain;
-}
-
-/* Titre Espace client */
-.client-header-brand h2 {
-  color: #d62828;
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0;
-}
-
-.client-logout {
-  background: #d62828;
-  color: white;
-  text-decoration: none;
-  padding: 10px 22px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: 0.3s;
-}
-
-.client-logout:hover {
-  background: #a91d1d;
-}
-
-/* =========================================
    BOUTON PROFIL
 ========================================= */
 
@@ -153,12 +105,12 @@
 }
 
 /* =========================================
-   1ER BLOC : SERVICES
+   PREMIÈRE LIGNE : 4 SERVICES
 ========================================= */
 
 .client-services-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -193,7 +145,7 @@
 }
 
 /* =========================================
-   BOUTON ACCEDER
+   BOUTONS ACCEDER
 ========================================= */
 
 .client-access-btn {
@@ -214,12 +166,12 @@
 }
 
 /* =========================================
-   2E ET 3E BLOCS : PANIER ET SUIVI
+   DEUXIÈME LIGNE : 3 CARTES
 ========================================= */
 
 .client-bottom-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   padding: 0 20px;
 }
@@ -233,50 +185,22 @@
 }
 
 /* =========================================
-   FOOTER
-========================================= */
-
-.client-footer {
-  margin-top: auto;
-  background: #d62828;
-  color: white;
-  text-align: center;
-  padding: 20px;
-}
-
-.client-footer p {
-  margin: 5px 0;
-}
-
-/* =========================================
    RESPONSIVE
 ========================================= */
 
-@media (max-width: 1000px) {
-
+@media (max-width: 1100px) {
   .client-services-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-}
-
-/* Tablettes et petits écrans */
-@media (max-width: 700px) {
 
   .client-bottom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .client-bottom-grid {
     grid-template-columns: 1fr;
-  }
-
-  .client-header {
-    padding: 15px 20px;
-  }
-
-  .client-header-brand {
-    gap: 12px;
-  }
-
-  .client-header-brand h2 {
-    font-size: 20px;
   }
 
   .client-profile-section {
@@ -290,12 +214,9 @@
   .client-bottom-grid .client-card {
     margin: 10px 0;
   }
-
 }
 
-/* Mobiles */
 @media (max-width: 500px) {
-
   .client-services-grid {
     grid-template-columns: 1fr;
   }
@@ -303,23 +224,4 @@
   .client-welcome h1 {
     font-size: 24px;
   }
-
-  .client-header img,
-  .client-header-brand img {
-    width: 110px;
-  }
-
-  .client-header-brand {
-    gap: 8px;
-  }
-
-  .client-header-brand h2 {
-    font-size: 16px;
-  }
-
-  .client-logout {
-    padding: 8px 12px;
-    font-size: 13px;
-  }
-
 }

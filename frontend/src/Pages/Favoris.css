@@ -1,0 +1,425 @@
+
+/* =========================================
+   PAGE FAVORIS
+========================================= */
+
+.favoris-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff8f0;
+  color: #2b2b2b;
+  font-family: "Poppins", sans-serif;
+}
+
+.favoris-container {
+  width: 92%;
+  max-width: 1350px;
+  margin: 0 auto;
+  padding: 38px 0 65px;
+  flex: 1;
+}
+
+/* =========================================
+   TITRE
+========================================= */
+
+.favoris-title {
+  margin-bottom: 35px;
+  padding-left: 15px;
+  border-left: 5px solid #f4a300;
+}
+
+.favoris-title h1 {
+  margin: 0 0 8px;
+  color: #d62828;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.favoris-title p {
+  margin: 0;
+  color: #777;
+  font-size: 15px;
+}
+
+/* =========================================
+   SECTIONS
+========================================= */
+
+.favoris-section {
+  margin-top: 35px;
+}
+
+.favoris-section > h2 {
+  margin: 0 0 23px;
+  padding-left: 13px;
+  color: #d62828;
+  border-left: 5px solid #f4a300;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* =========================================
+   CHARGEMENT ET ERREURS
+========================================= */
+
+.favoris-message {
+  padding: 45px 20px;
+  color: #777;
+  text-align: center;
+  font-size: 16px;
+}
+
+.favoris-message.erreur {
+  color: #d62828;
+}
+
+/* =========================================
+   FAVORIS VIDES
+========================================= */
+
+.favoris-vide {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 35px 20px;
+  background: #fff;
+  border: 1px dashed #e5d8cb;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 5px 18px rgba(43, 27, 18, 0.04);
+}
+
+.favoris-vide > svg {
+  color: #d62828;
+}
+
+.favoris-vide h2 {
+  margin: 0;
+  color: #2b2b2b;
+  font-size: 22px;
+}
+
+.favoris-vide p {
+  margin: 0 0 10px;
+  color: #777;
+  font-size: 14px;
+}
+
+.favoris-vide button {
+  min-height: 43px;
+  padding: 10px 22px;
+  color: #fff;
+  background: #d62828;
+  border: 1px solid #d62828;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.favoris-vide button:hover {
+  background: #a61e1e;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   GRILLE DES PIZZAS
+========================================= */
+
+.favoris-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 25px;
+  align-items: stretch;
+}
+
+/* =========================================
+   CARTE PIZZA
+========================================= */
+
+.favoris-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #eee5dc;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px rgba(43, 27, 18, 0.07);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.favoris-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(43, 27, 18, 0.13);
+}
+
+/* =========================================
+   IMAGE
+========================================= */
+
+.favoris-card-image {
+  position: relative;
+  width: 100%;
+  height: 215px;
+  overflow: hidden;
+  background: #f1e5d8;
+}
+
+.favoris-card-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.favoris-card:hover .favoris-card-image img {
+  transform: scale(1.05);
+}
+
+/* =========================================
+   BOUTON COEUR
+========================================= */
+
+.favoris-remove-btn {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  z-index: 2;
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #d62828;
+  background: #fff;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.17);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.favoris-remove-btn:hover {
+  color: #fff;
+  background: #d62828;
+  transform: scale(1.1);
+}
+
+.favoris-remove-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* =========================================
+   CONTENU DE LA CARTE
+========================================= */
+
+.favoris-card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 19px;
+}
+
+.favoris-card-content h3 {
+  margin: 0 0 10px;
+  color: #d62828;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.favoris-card-content > p {
+  min-height: 48px;
+  margin: 0 0 17px;
+  color: #686868;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   PRIX ET PERSONNALISATION
+========================================= */
+
+.favoris-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 13px;
+  border-top: 1px solid #f0e8df;
+}
+
+.favoris-card-bottom strong {
+  color: #d62828;
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.favoris-card-bottom button {
+  min-height: 39px;
+  padding: 9px 15px;
+  color: #fff;
+  background: #d62828;
+  border: 1px solid #d62828;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.favoris-card-bottom button:hover {
+  background: #a61e1e;
+  border-color: #a61e1e;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   COMMANDES FAVORITES
+========================================= */
+
+.favoris-commandes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.favoris-commande-card {
+  min-width: 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #eee5dc;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px rgba(43, 27, 18, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.favoris-commande-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(43, 27, 18, 0.09);
+}
+
+.favoris-commande-card h3 {
+  margin: 0 0 9px;
+  color: #d62828;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.favoris-commande-card p {
+  margin: 0 0 12px;
+  color: #777;
+  font-size: 14px;
+}
+
+.favoris-commande-card strong {
+  color: #2b2b2b;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.client-footer {
+  margin-top: auto;
+  padding: 20px;
+  color: #fff;
+  background: #d62828;
+  text-align: center;
+}
+
+.client-footer p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1150px) {
+  .favoris-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .favoris-card-image {
+    height: 195px;
+  }
+}
+
+@media (max-width: 850px) {
+  .favoris-container {
+    width: 94%;
+    padding-top: 28px;
+  }
+
+  .favoris-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .favoris-commandes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .favoris-container {
+    width: 92%;
+    padding: 24px 0 45px;
+  }
+
+  .favoris-title h1 {
+    font-size: 25px;
+  }
+
+  .favoris-title p {
+    font-size: 13px;
+  }
+
+  .favoris-section > h2 {
+    font-size: 19px;
+  }
+
+  .favoris-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .favoris-card-image {
+    height: 225px;
+  }
+
+  .favoris-card-content {
+    padding: 17px;
+  }
+
+  .favoris-card-bottom {
+    gap: 10px;
+  }
+
+  .favoris-card-bottom button {
+    flex: 1;
+  }
+
+  .favoris-vide {
+    padding: 25px 15px;
+  }
+}

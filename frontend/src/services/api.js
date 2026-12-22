@@ -134,7 +134,6 @@ export const garnitureAPI = {
 // ======================================
 
 export const utilisateurAPI = {
-
   // Récupérer la liste des utilisateurs
   getAll: () => request("/admin/utilisateurs"),
 
@@ -142,5 +141,69 @@ export const utilisateurAPI = {
   changerStatut: (id, actif) =>
     request(`/admin/utilisateurs/${id}/statut?actif=${actif}`, {
       method: "PATCH",
+    }),
+};
+
+// ======================================
+// CATALOGUE CLIENT
+// ======================================
+
+export const pizzaAPI = {
+  getCatalogueClient: () => request("/admin/pizzas"),
+};
+
+// ======================================
+// GESTION DES FAVORIS
+// ======================================
+
+export const favoriAPI = {
+  getPizzas: () => request("/favoris/pizzas"),
+
+  ajouterPizza: (idPizza) =>
+    request(`/favoris/pizzas/${idPizza}`, {
+      method: "POST",
+    }),
+
+  supprimerPizza: (idPizza) =>
+    request(`/favoris/pizzas/${idPizza}`, {
+      method: "DELETE",
+    }),
+
+  getCommandes: () => request("/favoris/commandes"),
+
+  ajouterCommande: (idCommande) =>
+    request(`/favoris/commandes/${idCommande}`, {
+      method: "POST",
+    }),
+
+  supprimerCommande: (idCommande) =>
+    request(`/favoris/commandes/${idCommande}`, {
+      method: "DELETE",
+    }),
+};
+
+// ======================================
+// GESTION DU PANIER
+// ======================================
+
+export const panierAPI = {
+  getAll: () => request("/panier"),
+
+  ajouter: (data) =>
+    request("/panier/ajouter", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};
+
+// ======================================
+// GESTION DES COMMANDES
+// ======================================
+
+export const commandeAPI = {
+  creer: (data) =>
+    request("/commandes", {
+      method: "POST",
+      body: JSON.stringify(data),
     }),
 };

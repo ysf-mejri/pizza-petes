@@ -1,0 +1,749 @@
+
+/* =========================================
+   PAGE PERSONNALISATION
+========================================= */
+
+.personnalisation-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Poppins', sans-serif;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 248, 240, 0.84),
+      rgba(255, 248, 240, 0.84)
+    ),
+    url('../Images/PizzaIncrit.png');
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* =========================================
+   HEADER IDENTIQUE À L'ESPACE CLIENT
+========================================= */
+
+.client-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 40px;
+  background: #fff8f0;
+  border-bottom: 2px solid #f4a300;
+}
+
+.client-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.client-header-brand img {
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
+
+.client-header-brand h2 {
+  color: #d62828;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.client-logout {
+  background: #d62828;
+  color: white;
+  border: none;
+  text-decoration: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.client-logout:hover {
+  background: #a91d1d;
+}
+
+/* =========================================
+   TITRES ET CONTENU GÉNÉRAL
+========================================= */
+
+.catalogue-personnalisation,
+.personnalisation-content {
+  padding: 30px 40px;
+}
+
+.catalogue-personnalisation > h2,
+.pizza-options > h2,
+.pizza-summary > h2 {
+  color: #d62828;
+  font-size: 25px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* =========================================
+   CATALOGUE DES PIZZAS
+========================================= */
+
+.personnalisation-pizzas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.pizza-choice-card {
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #f4a300;
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+  transition: 0.3s;
+}
+
+.pizza-choice-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 7px 18px rgba(214, 40, 40, 0.15);
+}
+
+.pizza-choice-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.pizza-choice-card h3 {
+  color: #d62828;
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+
+.pizza-choice-card p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.pizza-choice-price {
+  color: #d62828 !important;
+  font-size: 17px !important;
+  font-weight: 700;
+  margin: 15px 0;
+}
+
+.pizza-choice-card button {
+  background: #d62828;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 25px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pizza-choice-card button:hover {
+  background: #a91d1d;
+  transform: scale(1.04);
+}
+
+/* =========================================
+   BOUTON CHANGER DE PIZZA
+========================================= */
+
+.changer-pizza-btn {
+  background: #f4a300;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 25px;
+  transition: 0.3s;
+}
+
+.changer-pizza-btn:hover {
+  background: #d68d00;
+}
+
+/* =========================================
+   COLONNES DE PERSONNALISATION
+========================================= */
+
+.personnalisation-columns {
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr 0.9fr;
+  gap: 22px;
+  align-items: start;
+  min-width: 0;
+}
+
+/* =========================================
+   INFORMATIONS DE LA PIZZA
+========================================= */
+
+.pizza-details,
+.pizza-options,
+.pizza-summary {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.10);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pizza-details {
+  text-align: center;
+  border-top: 4px solid #d62828;
+}
+
+.pizza-details img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.pizza-details h2 {
+  color: #d62828;
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.pizza-details p {
+  color: #666;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.pizza-details p:last-child {
+  color: #d62828;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* =========================================
+   OPTIONS DE PERSONNALISATION
+========================================= */
+
+.pizza-options {
+  border-top: 4px solid #f4a300;
+}
+
+.pizza-options > h2 {
+  margin-top: 0;
+}
+
+.option-section {
+  margin-bottom: 28px;
+}
+
+.option-section h3 {
+  color: #d62828;
+  font-size: 18px;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f4a300;
+}
+
+.option-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #fff8f0;
+  border: 1px solid #f4a300;
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  color: #444;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.option-choice:hover {
+  background: #fff0d6;
+  border-color: #d62828;
+}
+
+.option-choice input {
+  accent-color: #d62828;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.option-choice span:first-of-type {
+  flex: 1;
+  font-weight: 500;
+}
+
+.option-choice span:last-child {
+  color: #d62828;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =========================================
+   RÉSUMÉ DE LA COMMANDE
+========================================= */
+
+.pizza-summary {
+  border-top: 4px solid #d62828;
+  position: sticky;
+  top: 20px;
+}
+
+.pizza-summary > h2 {
+  margin-top: 0;
+}
+
+.pizza-summary > p {
+  color: #555;
+  font-size: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.pizza-summary h3 {
+  color: #d62828;
+  font-size: 16px;
+  margin: 20px 0 10px;
+}
+
+.pizza-summary h3 + p {
+  margin-top: 0;
+}
+
+/* =========================================
+   COMMENTAIRE DU CLIENT
+========================================= */
+
+.commentaire-section {
+  width: 100%;
+  margin-bottom: 30px;
+  box-sizing: border-box;
+}
+
+.commentaire-section h2 {
+  color: #d62828;
+  font-size: 22px;
+  text-align: left;
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+
+.commentaire-section p {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.commentaire-section textarea {
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  padding: 13px 15px;
+  box-sizing: border-box;
+
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #444;
+
+  background: #fffaf5;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+
+  resize: vertical;
+  outline: none;
+  transition: 0.3s;
+}
+
+.commentaire-section textarea:focus {
+  border-color: #d62828;
+  box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.10);
+  background: white;
+}
+
+.commentaire-section textarea::placeholder {
+  color: #999;
+  font-size: 12px;
+}
+
+.commentaire-section small {
+  display: block;
+  text-align: right;
+  margin-top: 7px;
+  color: #888;
+  font-size: 12px;
+}
+
+/* =========================================
+   PRIX TOTAL
+========================================= */
+
+.pizza-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2px solid #f4a300;
+  margin-top: 25px;
+  padding: 18px 0;
+  color: #d62828;
+  font-size: 18px;
+}
+
+.pizza-total strong {
+  font-size: 21px;
+}
+
+/* =========================================
+   BOUTONS PANIER ET FAVORIS
+========================================= */
+
+.add-cart-btn{
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 15px;
+  margin-top: 12px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.add-cart-btn {
+  background: #d62828;
+}
+
+.add-cart-btn:hover {
+  background: #a91d1d;
+  transform: scale(1.02);
+}
+
+/* =========================================
+   CHARGEMENT ET ERREURS
+========================================= */
+
+.personnalisation-loading,
+.personnalisation-error {
+  min-height: 70vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+}
+
+.personnalisation-loading {
+  color: #d62828;
+}
+
+.personnalisation-error {
+  color: #a91d1d;
+}
+
+/* =========================================
+   FOOTER IDENTIQUE À L'ESPACE CLIENT
+========================================= */
+
+.client-footer {
+  margin-top: auto;
+  background: #d62828;
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.client-footer p {
+  margin: 5px 0;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .personnalisation-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pizza-summary {
+    grid-column: 1 / -1;
+    position: static;
+  }
+
+  .personnalisation-pizzas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+
+  .client-header {
+    padding: 15px 20px;
+  }
+
+  .client-header-brand {
+    gap: 12px;
+  }
+
+  .client-header-brand h2 {
+    font-size: 20px;
+  }
+
+  .catalogue-personnalisation,
+  .personnalisation-content {
+    padding: 20px;
+  }
+
+  .personnalisation-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .pizza-summary {
+    grid-column: auto;
+  }
+
+  .personnalisation-pizzas {
+    grid-template-columns: 1fr;
+  }
+
+  .pizza-details img {
+    height: 200px;
+  }
+}
+
+@media (max-width: 500px) {
+
+  .client-header-brand img {
+    width: 110px;
+  }
+
+  .client-header-brand {
+    gap: 8px;
+  }
+
+  .client-header-brand h2 {
+    font-size: 16px;
+  }
+
+  .client-logout {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .catalogue-personnalisation,
+  .personnalisation-content {
+    padding: 15px;
+  }
+
+  .pizza-details,
+  .pizza-options,
+  .pizza-summary {
+    padding: 18px;
+  }
+
+  .catalogue-personnalisation > h2 {
+    font-size: 21px;
+  }
+
+  .option-choice {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .commentaire-section h2 {
+    font-size: 20px;
+  }
+
+  .commentaire-section textarea {
+    min-height: 120px;
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   FENÊTRE DE CONFIRMATION
+========================================= */
+
+.confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+    animation: modalFadeIn 0.25s ease;
+}
+
+.confirmation-modal {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    padding: 35px 30px;
+    background: #fff8f0;
+    border-radius: 18px;
+    border-top: 5px solid #f4a300;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+    text-align: center;
+    animation: modalAppear 0.3s ease;
+}
+
+.confirmation-close {
+    position: absolute;
+    top: 13px;
+    right: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #777;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.confirmation-close:hover {
+    color: #d62828;
+    transform: scale(1.1);
+}
+
+.confirmation-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+}
+
+.confirmation-icon.warning {
+    background: #fff0d6;
+    color: #d68d00;
+}
+
+.confirmation-icon.success {
+    background: #ffe5df;
+    color: #d62828;
+}
+
+.confirmation-modal h2 {
+    color: #d62828;
+    font-size: 23px;
+    margin: 0 0 14px;
+}
+
+.confirmation-modal p {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.confirmation-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.confirmation-actions button,
+.confirmation-return-btn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.confirmation-cancel-btn {
+    background: #e8e1d9;
+    color: #555;
+}
+
+.confirmation-cancel-btn:hover {
+    background: #d8cec3;
+}
+
+.confirmation-validate-btn,
+.confirmation-return-btn {
+    background: #d62828;
+    color: white;
+}
+
+.confirmation-validate-btn:hover,
+.confirmation-return-btn:hover {
+    background: #a91d1d;
+    transform: translateY(-2px);
+}
+
+.confirmation-return-btn {
+    width: 100%;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 500px) {
+    .confirmation-modal {
+        padding: 30px 20px;
+    }
+
+    .confirmation-modal h2 {
+        font-size: 20px;
+    }
+
+    .confirmation-actions {
+        flex-direction: column;
+    }
+
+    .confirmation-actions button {
+        width: 100%;
+    }
+}
+

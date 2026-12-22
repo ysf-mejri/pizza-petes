@@ -1,13 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, X } from "lucide-react";
 import "./Toast.css";
 
 function Toast({ message: externalMessage = "", title }) {
   const [message, setMessage] = useState("");
   const [toastTitle, setToastTitle] = useState("Connexion réussie !");
 
-  // Message reçu depuis une autre page ou message de connexion
+  // Récupérer le message à afficher
   useEffect(() => {
     if (externalMessage) {
       setMessage(externalMessage);
@@ -26,7 +26,7 @@ function Toast({ message: externalMessage = "", title }) {
     }
   }, [externalMessage, title]);
 
-  // Disparition après 4 secondes
+  // Disparition automatique après 4 secondes
   useEffect(() => {
     if (!message) return;
 
@@ -40,13 +40,22 @@ function Toast({ message: externalMessage = "", title }) {
   if (!message) return null;
 
   return (
-    <div className="toast-notification">
+    <div className="toast-notification" role="status" aria-live="polite">
       <CheckCircle size={24} className="toast-icon" />
 
       <div className="toast-content">
         <strong>{toastTitle}</strong>
         <p>{message}</p>
       </div>
+
+      <button
+        type="button"
+        className="toast-close"
+        onClick={() => setMessage("")}
+        aria-label="Fermer la notification"
+      >
+        <X size={18} />
+      </button>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.entity;
 
 import jakarta.persistence.*;
@@ -42,9 +43,15 @@ public class LigneCommande {
     @Column(nullable = false)
     private BigDecimal prixUnitaire;
 
+    // Commentaire personnalisé du client
+    @Column(length = 500)
+    private String commentaire;
+
     @ManyToMany
-    @JoinTable(name = "ligne_commande_garniture",
+    @JoinTable(
+            name = "ligne_commande_garniture",
             joinColumns = @JoinColumn(name = "id_ligne_commande"),
-            inverseJoinColumns = @JoinColumn(name = "id_garniture"))
+            inverseJoinColumns = @JoinColumn(name = "id_garniture")
+    )
     private Set<Garniture> garnitures = new HashSet<>();
 }

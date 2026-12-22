@@ -62,31 +62,53 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
 
-                        // Authentication routes
+                        // Routes d'authentification
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
-                        // Public access to pizza images
+                        // Accès public aux images des pizzas
                         .requestMatchers(HttpMethod.GET, "/uploads/pizzas/**").permitAll()
 
-                        // Client profile routes
+                        // Profil client
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
-                        // Administration routes
+                        // Catalogue : consultation par CLIENT et ADMIN
+                        .requestMatchers(HttpMethod.GET, "/api/admin/pizzas")
+                        .hasAnyRole("CLIENT", "ADMIN")
+
+                        // Administration des pizzas : ADMIN uniquement
                         .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+
+                        // Gestion des utilisateurs : ADMIN uniquement
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
 
-                        // US26: Customization options
+                        // Consultation des options par CLIENT et ADMIN
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/tailles/**",
+                                "/api/pates/**",
+                                "/api/garnitures/**"
+                        ).hasAnyRole("CLIENT", "ADMIN")
+
+                        // Gestion des options : ADMIN uniquement
                         .requestMatchers(
                                 "/api/tailles/**",
                                 "/api/pates/**",
                                 "/api/garnitures/**"
                         ).hasRole("ADMIN")
 
-                        // Other routes
+                        // Historique des commandes réservé au CLIENT
+                        .requestMatchers("/api/client/**").hasRole("CLIENT")
+
+                        // Gestion des favoris : CLIENT uniquement
+                        .requestMatchers("/api/favoris/**").hasRole("CLIENT")
+
+                        // Gestion du panier : CLIENT uniquement
+                        .requestMatchers("/api/panier", "/api/panier/**").hasRole("CLIENT")
+
+                        // Autres routes
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

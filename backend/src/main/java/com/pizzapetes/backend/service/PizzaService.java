@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -55,10 +54,10 @@ public class PizzaService {
         pizza.setPrixBase(request.getPrixBase());
         pizza.setDisponible(request.getDisponible());
 
-        // Sauvegarder d'abord la pizza
+        // Enregistrer d'abord la pizza
         pizza = pizzaRepository.save(pizza);
 
-        // Associer les garnitures sélectionnées
+        // Enregistrer ses garnitures
         ajouterGarnitures(pizza, request.getGarnitureIds());
 
         return toResponse(pizza);
@@ -80,49 +79,58 @@ public class PizzaService {
         // Supprimer les anciennes associations
         pizza.getPizzaGarnitures().clear();
 
-        // Sauvegarder les nouvelles associations
+        // Exécuter la suppression avant de recréer les associations
+        pizzaRepository.flush();
+
+        // Enregistrer les nouvelles associations
         ajouterGarnitures(pizza, request.getGarnitureIds());
 
-        return toResponse(pizzaRepository.save(pizza));
+        return toResponse(pizza);
     }
 
-    // Associer les garnitures à une pizza
+    // Associer et enregistrer les garnitures à une pizza
     private void ajouterGarnitures(Pizza pizza, List<Long> garnitureIds) {
 
         if (garnitureIds == null || garnitureIds.isEmpty()) {
             return;
         }
 
-        for (Long garnitureId : garnitureIds) {
+        List<PizzaGarniture> associations = garnitureIds.stream()
+                .distinct()
+                .map(garnitureId -> {
 
-            Garniture garniture = garnitureRepository.findById(garnitureId)
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Garniture introuvable : " + garnitureId));
+                    Garniture garniture = garnitureRepository.findById(garnitureId)
+                            .orElseThrow(() -> new ResponseStatusException(
+                                    HttpStatus.NOT_FOUND,
+                                    "Garniture introuvable : " + garnitureId));
 
-            PizzaGarniture association = new PizzaGarniture();
+                    PizzaGarnitureId associationId = new PizzaGarnitureId();
+                    associationId.setIdPizza(pizza.getIdPizza());
+                    associationId.setIdGarniture(garniture.getIdGarniture());
 
-            PizzaGarnitureId associationId = new PizzaGarnitureId();
-            associationId.setIdPizza(pizza.getIdPizza());
-            associationId.setIdGarniture(garniture.getIdGarniture());
+                    PizzaGarniture association = new PizzaGarniture();
+                    association.setId(associationId);
+                    association.setPizza(pizza);
+                    association.setGarniture(garniture);
 
-            association.setId(associationId);
-            association.setPizza(pizza);
-            association.setGarniture(garniture);
+                    pizza.getPizzaGarnitures().add(association);
 
-            pizza.getPizzaGarnitures().add(association);
-        }
+                    return association;
+                })
+                .toList();
+
+        // Enregistrer explicitement les associations
+        pizzaGarnitureRepository.saveAll(associations);
     }
 
     // Convertir une entité Pizza en réponse
     private PizzaResponse toResponse(Pizza pizza) {
 
-        List<Long> garnitureIds = pizza.getPizzaGarnitures() == null
-                ? Collections.emptyList()
-                : pizza.getPizzaGarnitures()
-                  .stream()
-                  .map(pg -> pg.getGarniture().getIdGarniture())
-                  .toList();
+        List<Long> garnitureIds = pizzaGarnitureRepository
+                .findByPizza_IdPizza(pizza.getIdPizza())
+                .stream()
+                .map(pg -> pg.getGarniture().getIdGarniture())
+                .toList();
 
         return new PizzaResponse(
                 pizza.getIdPizza(),
@@ -138,6 +146,7 @@ public class PizzaService {
     // Supprimer une pizza
     @Transactional
     public void supprimer(Long id) {
+
         Pizza pizza = pizzaRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Pizza introuvable"));

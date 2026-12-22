@@ -48,27 +48,36 @@
   transition: 0.3s;
 }
 
+/* LIEN AU SURVOL OU SÉLECTIONNÉ */
+
 .client-page-nav a:hover,
 .client-page-nav a.active {
   color: #d62828;
   border-bottom-color: #f4a300;
 }
 
-/* BOUTON PANIER - STYLE INES */
+/* BOUTON PANIER */
 
 .menu-cart-link {
-  justify-self: end;
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #d62828;
+  color: #5b2418;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
   background: transparent;
   border: none;
-  cursor: default;
+  padding: 10px 0;
+  transition: 0.3s;
   flex-shrink: 0;
+  cursor: pointer;
+}
+
+.menu-cart-link:hover,
+.menu-cart-link.active {
+  color: #d62828;
+  border-bottom: 3px solid #f4a300;
 }
 
 .menu-cart-count {

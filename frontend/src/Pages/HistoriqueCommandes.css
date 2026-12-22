@@ -1,0 +1,453 @@
+
+/* ================================
+   PAGE HISTORIQUE DES COMMANDES
+================================ */
+
+.historique-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff8f0;
+    font-family: 'Poppins', sans-serif;
+}
+
+.historique-page .gestion-commandes-page {
+    flex: 1;
+    width: 92%;
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 35px 0 60px;
+}
+
+/* ================================
+   BOUTON RETOUR
+================================ */
+
+.historique-back-container {
+    width: 92%;
+    max-width: 1250px;
+    margin: 20px auto 0;
+}
+
+.historique-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #f4a300;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.historique-back-button:hover {
+    background: #d68d00;
+    transform: translateX(-3px);
+}
+
+/* ================================
+   EN-TÊTE DE LA PAGE
+================================ */
+
+.historique-page .admin-orders-header {
+    margin-bottom: 30px;
+}
+
+.historique-page .admin-orders-header h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: #292929;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.historique-page .admin-orders-header h1 svg {
+    color: #d62828;
+}
+
+.historique-page .admin-orders-header p {
+    color: #777;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* ================================
+   CARTE PRINCIPALE
+================================ */
+
+.historique-page .orders-list-card {
+    padding: 25px;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+}
+
+.historique-page .orders-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.historique-page .orders-card-header h2 {
+    color: #292929;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.historique-page .orders-count {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: #fff0e5;
+    color: #d62828;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ================================
+   TABLEAUX
+================================ */
+
+.historique-page .orders-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.historique-page .orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.historique-page .orders-table thead {
+    background: #d62828;
+}
+
+.historique-page .orders-table th {
+    padding: 16px 13px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.historique-page .orders-table td {
+    padding: 16px 13px;
+    border-bottom: 1px solid #f0e9e2;
+    color: #444;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.historique-page .orders-table tbody tr {
+    transition: background 0.2s;
+}
+
+.historique-page .orders-table tbody tr:hover {
+    background: #fffaf5;
+}
+
+/* Commentaire dans les détails de commande */
+
+.historique-page .orders-table td.commentaire-cell {
+    min-width: 180px;
+    max-width: 260px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.historique-page .commentaire-text {
+    display: inline-block;
+    padding: 8px 10px;
+    border-left: 3px solid #f4a300;
+    border-radius: 5px;
+    background: #fff8f0;
+    color: #555;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Bouton détails */
+
+.historique-page .details-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 7px;
+    background: #d62828;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.historique-page .details-button:hover {
+    background: #b71f1f;
+    transform: translateY(-2px);
+}
+
+/* Statuts */
+
+.historique-page .status-badge {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.historique-page .status-badge.en-attente {
+    background: #fff0cc;
+    color: #9a6500;
+}
+
+.historique-page .status-badge.en-preparation {
+    background: #e5edff;
+    color: #2856a6;
+}
+
+.historique-page .status-badge.prete {
+    background: #e4f4e8;
+    color: #28743c;
+}
+
+.historique-page .status-badge.livree {
+    background: #d9f3e7;
+    color: #167348;
+}
+
+.historique-page .status-badge.annulee {
+    background: #ffe2e2;
+    color: #bd2525;
+}
+
+/* Chargement et erreurs */
+
+.historique-page .orders-loading {
+    padding: 30px;
+    color: #d62828;
+    text-align: center;
+    font-weight: 600;
+}
+
+.historique-page .orders-error {
+    padding: 15px;
+    border-radius: 8px;
+    background: #ffe9e9;
+    color: #b71f1f;
+    text-align: center;
+    font-size: 14px;
+}
+
+.historique-page .empty-orders {
+    padding: 45px 15px !important;
+    color: #888 !important;
+    text-align: center;
+    white-space: normal !important;
+}
+
+.historique-page .empty-orders svg {
+    display: block;
+    margin: 0 auto 12px;
+    color: #d62828;
+}
+
+.historique-page .empty-orders p {
+    margin: 0;
+}
+
+/* ================================
+   MODAL DES DÉTAILS
+================================ */
+
+.historique-page .order-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.65);
+    overflow-y: auto;
+}
+
+.historique-page .order-modal {
+    width: 100%;
+    max-width: 950px;
+    max-height: 90vh;
+    padding: 28px;
+    border-radius: 14px;
+    background: white;
+    overflow-y: auto;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+}
+
+.historique-page .details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee;
+}
+
+.historique-page .details-header h2 {
+    color: #292929;
+    font-size: 21px;
+}
+
+.historique-page .close-details-button {
+    padding: 9px 16px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    background: white;
+    color: #555;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.historique-page .close-details-button:hover {
+    border-color: #d62828;
+    color: #d62828;
+}
+
+/* Informations de la commande */
+
+.historique-page .order-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.historique-page .order-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px;
+    border-radius: 9px;
+    background: #fff8f0;
+}
+
+.historique-page .order-info-item span {
+    color: #888;
+    font-size: 12px;
+}
+
+.historique-page .order-info-item strong {
+    color: #333;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* Articles */
+
+.historique-page .order-modal h3 {
+    margin: 25px 0 15px;
+    color: #292929;
+    font-size: 17px;
+}
+
+.historique-page .order-total {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+    padding: 18px;
+    border-radius: 9px;
+    background: #fff3e8;
+    color: #333;
+}
+
+.historique-page .order-total strong {
+    color: #d62828;
+    font-size: 19px;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 768px) {
+    .historique-page .gestion-commandes-page {
+        width: 94%;
+        padding-top: 25px;
+    }
+
+    .historique-back-container {
+        width: 94%;
+    }
+
+    .historique-page .admin-orders-header h1 {
+        font-size: 23px;
+    }
+
+    .historique-page .orders-list-card {
+        padding: 16px;
+    }
+
+    .historique-page .orders-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .historique-page .order-modal {
+        padding: 18px;
+    }
+
+    .historique-page .order-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .historique-page .details-header h2 {
+        font-size: 17px;
+    }
+
+    .historique-page .orders-table td.commentaire-cell {
+        min-width: 150px;
+        max-width: 200px;
+    }
+}
+
+@media (max-width: 480px) {
+    .historique-page .admin-orders-header h1 {
+        font-size: 20px;
+    }
+
+    .historique-back-button {
+        font-size: 12px;
+        padding: 9px 13px;
+    }
+
+    .historique-page .order-modal-overlay {
+        padding: 8px;
+    }
+
+    .historique-page .order-modal {
+        max-height: 95vh;
+        padding: 14px;
+    }
+
+    .historique-page .order-total {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
