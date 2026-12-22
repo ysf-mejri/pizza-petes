@@ -4,11 +4,17 @@ package com.pizzapetes.backend.service;
 import com.pizzapetes.backend.dto.*;
 import com.pizzapetes.backend.entity.*;
 import com.pizzapetes.backend.repository.CommandeRepository;
+import com.pizzapetes.backend.repository.PanierRepository;
+import com.pizzapetes.backend.repository.ArticlePanierRepository;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 
 @Service
@@ -17,21 +23,118 @@ public class CommandeService {
 
     private final CommandeRepository commandeRepository;
     private final UtilisateurService utilisateurService;
+    private final PanierRepository panierRepository;
+    private final ArticlePanierRepository articlePanierRepository;
 
     public CommandeService(
             CommandeRepository commandeRepository,
-            UtilisateurService utilisateurService) {
+            UtilisateurService utilisateurService,
+            PanierRepository panierRepository,
+            ArticlePanierRepository articlePanierRepository) {
 
         this.commandeRepository = commandeRepository;
         this.utilisateurService = utilisateurService;
+        this.panierRepository = panierRepository;
+        this.articlePanierRepository = articlePanierRepository;
+    }
+
+    // ==========================================
+    // CREATION D'UNE COMMANDE (CLIENT)
+    // ==========================================
+
+    @Transactional
+    public Long creerCommande(String email, CreerCommandeRequest request) {
+
+        Utilisateur utilisateur = utilisateurService.recupererProfil(email);
+
+        if (request == null || request.getMethode() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Méthode de commande obligatoire");
+        }
+
+        if (request.getMethode() == MethodeCommande.LIVRAISON) {
+            if (request.getAdresseLivraison() == null
+                    || request.getAdresseLivraison().isBlank()
+                    || request.getVilleLivraison() == null
+                    || request.getVilleLivraison().isBlank()
+                    || request.getTelephoneLivraison() == null
+                    || request.getTelephoneLivraison().isBlank()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Adresse, ville et téléphone obligatoires pour la livraison");
+            }
+        }
+
+        Panier panier = panierRepository.findByUtilisateur(utilisateur)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Panier introuvable"));
+
+        List<ArticlePanier> articles =
+                articlePanierRepository.findByPanier(panier);
+
+        if (articles.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Votre panier est vide");
+        }
+
+        Commande commande = new Commande();
+
+        commande.setUtilisateur(utilisateur);
+        commande.setDateCommande(LocalDateTime.now());
+        commande.setMethode(request.getMethode());
+        commande.setStatut(StatutCommande.EN_ATTENTE);
+
+        if (request.getMethode() == MethodeCommande.LIVRAISON) {
+            commande.setAdresseLivraison(request.getAdresseLivraison());
+            commande.setVilleLivraison(request.getVilleLivraison());
+            commande.setTelephoneLivraison(request.getTelephoneLivraison());
+        }
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (ArticlePanier article : articles) {
+
+            LigneCommande ligne = new LigneCommande();
+
+            ligne.setPizza(article.getPizza());
+            ligne.setTaille(article.getTaille());
+            ligne.setPate(article.getPate());
+            ligne.setQuantite(article.getQuantite());
+            ligne.setPrixUnitaire(article.getPrixUnitaire());
+            ligne.setGarnitures(new HashSet<>(article.getGarnitures()));
+
+            // Transférer le commentaire du panier vers la commande
+            ligne.setCommentaire(article.getCommentaire());
+
+            commande.ajouterLigne(ligne);
+
+            BigDecimal sousTotal = article.getPrixUnitaire()
+                    .multiply(BigDecimal.valueOf(article.getQuantite()));
+
+            total = total.add(sousTotal);
+        }
+
+        commande.setTotal(total);
+
+        Commande commandeEnregistree = commandeRepository.save(commande);
+
+        panier.getArticles().clear();
+        panierRepository.save(panier);
+
+        return commandeEnregistree.getIdCommande();
     }
 
     // ==========================================
     // RECHERCHE DES COMMANDES (ADMIN)
     // ==========================================
 
-    public List<CommandeResponse> rechercher(StatutCommande statut, String search) {
-        String s = (search == null || search.isBlank()) ? null : search.trim();
+    public List<CommandeResponse> rechercher(
+            StatutCommande statut, String search) {
+
+        String s = (search == null || search.isBlank())
+                ? null : search.trim();
 
         return commandeRepository.rechercher(statut, s).stream()
                 .map(c -> new CommandeResponse(
@@ -50,6 +153,7 @@ public class CommandeService {
     // ==========================================
 
     public CommandeDetailResponse getDetail(Long id) {
+
         Commande c = commandeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Commande introuvable"));
@@ -116,9 +220,12 @@ public class CommandeService {
                         l.getPizza().getNom(),
                         l.getTaille().getNom(),
                         l.getPate().getNom(),
-                        l.getGarnitures().stream().map(Garniture::getNom).toList(),
+                        l.getGarnitures().stream()
+                                .map(Garniture::getNom)
+                                .toList(),
                         l.getQuantite(),
-                        l.getPrixUnitaire()))
+                        l.getPrixUnitaire(),
+                        l.getCommentaire()))
                 .toList();
 
         return new CommandeDetailResponse(
@@ -138,6 +245,7 @@ public class CommandeService {
 
     @Transactional
     public void modifierStatut(Long id, StatutCommande nouveauStatut) {
+
         Commande commande = commandeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Commande introuvable"));
@@ -158,6 +266,7 @@ public class CommandeService {
 
     @Transactional
     public void annulerCommande(Long id) {
+
         Commande commande = commandeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Commande introuvable"));
@@ -166,6 +275,7 @@ public class CommandeService {
 
         if (statutActuel != StatutCommande.EN_ATTENTE
                 && statutActuel != StatutCommande.EN_PREPARATION) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Cette commande ne peut pas être annulée.");

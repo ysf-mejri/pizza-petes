@@ -180,7 +180,7 @@ function Client() {
 
           <button
             className="client-access-btn"
-            onClick={() => {}}
+            onClick={() => navigate('/client/panier')}
           >
             Accéder
           </button>

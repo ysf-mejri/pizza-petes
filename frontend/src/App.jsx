@@ -21,6 +21,8 @@ import HistoriqueCommandes from './Pages/HistoriqueCommandes';
 
 import Menu from './Pages/Menu';
 import Favoris from './Pages/Favoris';
+import Panier from './Pages/Panier';
+import ValidationCommande from './Pages/ValidationCommande';
 
 // Protection des routes
 function ProtectedRoute({ children, allowedRole }) {
@@ -128,6 +130,26 @@ function App() {
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <Favoris />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Panier client */}
+        <Route
+          path="/client/panier"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Panier />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Validation de commande */}
+        <Route
+          path="/client/validation-commande"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <ValidationCommande />
             </ProtectedRoute>
           }
         />

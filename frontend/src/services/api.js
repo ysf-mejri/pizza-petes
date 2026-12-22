@@ -150,21 +150,6 @@ export const pizzaAPI = {
 };
 
 // ======================================
-// GESTION DU PANIER
-// ======================================
-
-// À adapter aux routes et au format de ton backend panier.
-export const panierAPI = {
-  getAll: () => request("/client/panier"),
-
-  ajouter: (data) =>
-    request("/client/panier", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
-};
-
-// ======================================
 // GESTION DES FAVORIS
 // ======================================
 
@@ -191,5 +176,31 @@ export const favoriAPI = {
   supprimerCommande: (idCommande) =>
     request(`/favoris/commandes/${idCommande}`, {
       method: "DELETE",
+    }),
+};
+
+// ======================================
+// GESTION DU PANIER
+// ======================================
+
+export const panierAPI = {
+  getAll: () => request("/panier"),
+
+  ajouter: (data) =>
+    request("/panier/ajouter", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+};
+
+// ======================================
+// GESTION DES COMMANDES
+// ======================================
+
+export const commandeAPI = {
+  creer: (data) =>
+    request("/commandes", {
+      method: "POST",
+      body: JSON.stringify(data),
     }),
 };

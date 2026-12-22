@@ -22,7 +22,6 @@ function PersonnaliserPizza() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Récupérer l'identifiant transmis depuis Menu ou Favoris
     const idPizzaTransmise = location.state?.idPizza;
 
     const [pizzas, setPizzas] = useState([]);
@@ -38,14 +37,11 @@ function PersonnaliserPizza() {
 
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState("");
+    const [ajoutEnCours, setAjoutEnCours] = useState(false);
 
-    // Gestion de la fenêtre de confirmation
     const [typeModal, setTypeModal] = useState(null);
 
-    // ======================================
-    // SÉLECTION D'UNE PIZZA
-    // ======================================
-
+    // Sélection d'une pizza
     const selectionnerPizza = (pizza) => {
         setPizzaSelectionnee(pizza);
         setTailleSelectionnee(null);
@@ -53,14 +49,10 @@ function PersonnaliserPizza() {
         setCommentaire("");
 
         const garnituresDeBase = (pizza.garnitureIds || []).map(Number);
-
         setGarnituresSelectionnees(garnituresDeBase);
     };
 
-    // ======================================
-    // CHARGEMENT DES DONNÉES
-    // ======================================
-
+    // Chargement des données
     useEffect(() => {
         const chargerDonnees = async () => {
             try {
@@ -117,7 +109,6 @@ function PersonnaliserPizza() {
                     )
                 );
 
-                // Sélectionner automatiquement la pizza transmise
                 if (idPizzaTransmise) {
                     const pizza = pizzasDisponibles.find(
                         (p) =>
@@ -142,10 +133,7 @@ function PersonnaliserPizza() {
         chargerDonnees();
     }, [idPizzaTransmise]);
 
-    // ======================================
-    // SÉLECTION DES GARNITURES
-    // ======================================
-
+    // Sélection des garnitures
     const changerGarniture = (idGarniture) => {
         const id = Number(idGarniture);
 
@@ -156,10 +144,7 @@ function PersonnaliserPizza() {
         );
     };
 
-    // ======================================
-    // CALCUL DU PRIX TOTAL
-    // ======================================
-
+    // Calcul du prix total
     const calculerPrixTotal = () => {
         if (!pizzaSelectionnee) return 0;
 
@@ -206,68 +191,102 @@ function PersonnaliserPizza() {
         );
     };
 
-    // ======================================
-    // FORMATAGE DU PRIX
-    // ======================================
-
+    // Formatage du prix
     const formatPrix = (prix) => {
         return `${Number(prix).toFixed(2)} DT`;
     };
 
-    // ======================================
-    // AJOUT AU PANIER : CONFIRMATION
-    // ======================================
-
+    // Préparation de l'ajout au panier
     const ajouterAuPanier = () => {
         if (!tailleSelectionnee || !pateSelectionnee) {
             setTypeModal("erreur");
             return;
         }
 
-        const personnalisation = {
-            pizza: pizzaSelectionnee,
-
-            taille: tailles.find(
-                (taille) =>
-                    Number(taille.idTaille) === Number(tailleSelectionnee)
-            ),
-
-            pate: pates.find(
-                (pate) =>
-                    Number(pate.idPate) === Number(pateSelectionnee)
-            ),
-
-            garnitures: garnitures.filter((garniture) =>
-                garnituresSelectionnees.includes(
-                    Number(garniture.idGarniture)
-                )
-            ),
-
-            commentaire: commentaire.trim(),
-            prixTotal: calculerPrixTotal()
-        };
-
-        console.log(
-            "Pizza préparée pour le panier :",
-            personnalisation
-        );
-
         setTypeModal("confirmation");
     };
 
-    // ======================================
-    // CONFIRMATION ET NAVIGATION
-    // ======================================
+    // Ajout réel au panier
+    const confirmerChoix = async () => {
+        if (ajoutEnCours) return;
 
-    const confirmerChoix = () => {
-        setTypeModal(null);
-        navigate("/panier");
+        try {
+            setAjoutEnCours(true);
+
+            const keys = ["token", "jwt", "accessToken"];
+            let token = null;
+
+            for (const key of keys) {
+                token =
+                    localStorage.getItem(key) ||
+                    sessionStorage.getItem(key);
+
+                if (token) break;
+            }
+
+            if (!token) {
+                setTypeModal(null);
+                navigate("/login");
+                return;
+            }
+
+            const garnituresDeBase = (
+                pizzaSelectionnee.garnitureIds || []
+            ).map(Number);
+
+            // Seules les garnitures supplémentaires sont envoyées.
+            const garnitureIdsSupplementaires = garnituresSelectionnees
+                .filter((id) => !garnituresDeBase.includes(Number(id)))
+                .map(Number);
+
+            const requestBody = {
+                idPizza: Number(pizzaSelectionnee.idPizza),
+                idTaille: Number(tailleSelectionnee),
+                idPate: Number(pateSelectionnee),
+                garnitureIds: garnitureIdsSupplementaires,
+                quantite: 1,
+                commentaire: commentaire.trim()
+            };
+
+            const response = await fetch(
+                "http://localhost:8080/api/panier/ajouter",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify(requestBody)
+                }
+            );
+
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                throw new Error(
+                    data?.message ||
+                    "Impossible d'ajouter cette pizza au panier."
+                );
+            }
+
+            setTypeModal(null);
+
+            navigate("/client/panier", {
+                state: {
+                    message: "Votre pizza a été ajoutée au panier."
+                }
+            });
+
+        } catch (error) {
+            console.error("Erreur d'ajout au panier :", error);
+            setTypeModal("erreurAjout");
+            setErreur(error.message);
+        } finally {
+            setAjoutEnCours(false);
+        }
     };
 
-    // ======================================
-    // GESTION DES IMAGES
-    // ======================================
-
+    // Gestion des images
     const obtenirImage = (imageUrl) => {
         if (!imageUrl) return null;
 
@@ -278,10 +297,7 @@ function PersonnaliserPizza() {
         return `http://localhost:8080${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
     };
 
-    // ======================================
-    // AFFICHAGE DU CHARGEMENT
-    // ======================================
-
+    // Chargement
     if (chargement) {
         return (
             <div className="personnalisation-loading">
@@ -290,17 +306,13 @@ function PersonnaliserPizza() {
         );
     }
 
-    if (erreur) {
+    if (erreur && !pizzaSelectionnee) {
         return (
             <div className="personnalisation-error">
                 {erreur}
             </div>
         );
     }
-
-    // ======================================
-    // AFFICHAGE PRINCIPAL
-    // ======================================
 
     return (
         <div className="personnalisation-page">
@@ -331,7 +343,6 @@ function PersonnaliserPizza() {
                                     )}
 
                                     <h3>{pizza.nom}</h3>
-
                                     <p>{pizza.description}</p>
 
                                     <p className="pizza-choice-price">
@@ -382,7 +393,6 @@ function PersonnaliserPizza() {
                             )}
 
                             <h2>{pizzaSelectionnee.nom}</h2>
-
                             <p>{pizzaSelectionnee.description}</p>
 
                             <p>
@@ -394,8 +404,6 @@ function PersonnaliserPizza() {
                         <div className="pizza-options">
 
                             <h2>Personnalisez votre pizza</h2>
-
-                            {/* TAILLES */}
 
                             <div className="option-section">
 
@@ -419,16 +427,11 @@ function PersonnaliserPizza() {
                                         />
 
                                         <span>{taille.nom}</span>
-
-                                        <span>
-                                            + {formatPrix(taille.supplement)}
-                                        </span>
+                                        <span>+ {formatPrix(taille.supplement)}</span>
                                     </label>
                                 ))}
 
                             </div>
-
-                            {/* PÂTES */}
 
                             <div className="option-section">
 
@@ -452,16 +455,11 @@ function PersonnaliserPizza() {
                                         />
 
                                         <span>{pate.nom}</span>
-
-                                        <span>
-                                            + {formatPrix(pate.supplement)}
-                                        </span>
+                                        <span>+ {formatPrix(pate.supplement)}</span>
                                     </label>
                                 ))}
 
                             </div>
-
-                            {/* GARNITURES */}
 
                             <div className="option-section">
 
@@ -482,9 +480,7 @@ function PersonnaliserPizza() {
                                             <input
                                                 type="checkbox"
                                                 checked={garnituresSelectionnees.includes(id)}
-                                                onChange={() =>
-                                                    changerGarniture(id)
-                                                }
+                                                onChange={() => changerGarniture(id)}
                                             />
 
                                             <span>{garniture.nom}</span>
@@ -503,8 +499,6 @@ function PersonnaliserPizza() {
 
                         </div>
 
-                        {/* RÉSUMÉ DE LA COMMANDE */}
-
                         <aside className="pizza-summary">
 
                             <div className="commentaire-section">
@@ -518,9 +512,7 @@ function PersonnaliserPizza() {
 
                                 <textarea
                                     value={commentaire}
-                                    onChange={(e) =>
-                                        setCommentaire(e.target.value)
-                                    }
+                                    onChange={(e) => setCommentaire(e.target.value)}
                                     placeholder="Ex : pâte bien cuite, peu d'olives, sans piments..."
                                     rows={5}
                                     maxLength={500}
@@ -569,19 +561,18 @@ function PersonnaliserPizza() {
                                 ))}
 
                             <div className="pizza-total">
-
                                 <span>Total</span>
 
                                 <strong>
                                     {formatPrix(calculerPrixTotal())}
                                 </strong>
-
                             </div>
 
                             <button
                                 type="button"
                                 className="add-cart-btn"
                                 onClick={ajouterAuPanier}
+                                disabled={ajoutEnCours}
                             >
                                 Ajouter au panier
                             </button>
@@ -594,12 +585,13 @@ function PersonnaliserPizza() {
 
             )}
 
-            {/* FENÊTRE DE CONFIRMATION */}
-
+            {/* Fenêtre de confirmation */}
             {typeModal && (
                 <div
                     className="confirmation-overlay"
-                    onClick={() => setTypeModal(null)}
+                    onClick={() => {
+                        if (!ajoutEnCours) setTypeModal(null);
+                    }}
                 >
                     <div
                         className="confirmation-modal"
@@ -610,6 +602,7 @@ function PersonnaliserPizza() {
                             className="confirmation-close"
                             onClick={() => setTypeModal(null)}
                             aria-label="Fermer"
+                            disabled={ajoutEnCours}
                         >
                             <X size={20} />
                         </button>
@@ -636,6 +629,24 @@ function PersonnaliserPizza() {
                                     Retour à la personnalisation
                                 </button>
                             </>
+                        ) : typeModal === "erreurAjout" ? (
+                            <>
+                                <div className="confirmation-icon warning">
+                                    <AlertCircle size={35} />
+                                </div>
+
+                                <h2>Ajout impossible</h2>
+
+                                <p>{erreur}</p>
+
+                                <button
+                                    type="button"
+                                    className="confirmation-return-btn"
+                                    onClick={() => setTypeModal(null)}
+                                >
+                                    Retour
+                                </button>
+                            </>
                         ) : (
                             <>
                                 <div className="confirmation-icon success">
@@ -646,7 +657,7 @@ function PersonnaliserPizza() {
 
                                 <p>
                                     Votre pizza personnalisée est prête.
-                                    Souhaitez-vous continuer vers votre panier ?
+                                    Souhaitez-vous l'ajouter à votre panier ?
                                 </p>
 
                                 <div className="confirmation-actions">
@@ -655,6 +666,7 @@ function PersonnaliserPizza() {
                                         type="button"
                                         className="confirmation-cancel-btn"
                                         onClick={() => setTypeModal(null)}
+                                        disabled={ajoutEnCours}
                                     >
                                         Annuler
                                     </button>
@@ -663,8 +675,11 @@ function PersonnaliserPizza() {
                                         type="button"
                                         className="confirmation-validate-btn"
                                         onClick={confirmerChoix}
+                                        disabled={ajoutEnCours}
                                     >
-                                        Passer au panier
+                                        {ajoutEnCours
+                                            ? "Ajout en cours..."
+                                            : "Confirmer"}
                                     </button>
 
                                 </div>

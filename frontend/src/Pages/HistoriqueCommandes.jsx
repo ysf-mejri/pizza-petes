@@ -189,6 +189,11 @@ function HistoriqueCommandes() {
         }
     };
 
+    const fermerDetails = () => {
+        setSelectedOrder(null);
+        setDetailsError('');
+    };
+
     return (
         <div className="historique-page">
 
@@ -320,8 +325,7 @@ function HistoriqueCommandes() {
                     className="order-modal-overlay"
                     onClick={() => {
                         if (!detailsLoading) {
-                            setSelectedOrder(null);
-                            setDetailsError('');
+                            fermerDetails();
                         }
                     }}
                 >
@@ -340,10 +344,7 @@ function HistoriqueCommandes() {
                             <button
                                 type="button"
                                 className="close-details-button"
-                                onClick={() => {
-                                    setSelectedOrder(null);
-                                    setDetailsError('');
-                                }}
+                                onClick={fermerDetails}
                             >
                                 Fermer
                             </button>
@@ -405,6 +406,7 @@ function HistoriqueCommandes() {
                                                 <th>Taille</th>
                                                 <th>Pâte</th>
                                                 <th>Garnitures</th>
+                                                <th>Commentaire</th>
                                                 <th>Quantité</th>
                                                 <th>Prix unitaire</th>
                                             </tr>
@@ -415,14 +417,29 @@ function HistoriqueCommandes() {
                                                 selectedOrder.lignes.map((ligne, index) => (
                                                     <tr key={index}>
                                                         <td>{ligne.pizza}</td>
+
                                                         <td>{ligne.taille}</td>
+
                                                         <td>{ligne.pate}</td>
+
                                                         <td>
                                                             {ligne.garnitures?.length > 0
                                                                 ? ligne.garnitures.join(', ')
                                                                 : 'Aucune'}
                                                         </td>
+
+                                                        <td className="commentaire-cell">
+                                                            {ligne.commentaire?.trim()
+                                                                ? (
+                                                                    <span className="commentaire-text">
+                                                                        {ligne.commentaire}
+                                                                    </span>
+                                                                )
+                                                                : 'Aucun'}
+                                                        </td>
+
                                                         <td>{ligne.quantite}</td>
+
                                                         <td>
                                                             {formatPrice(ligne.prixUnitaire)}
                                                         </td>
@@ -430,7 +447,7 @@ function HistoriqueCommandes() {
                                                 ))
                                             ) : (
                                                 <tr>
-                                                    <td colSpan="6" className="empty-orders">
+                                                    <td colSpan="7" className="empty-orders">
                                                         Aucun article dans cette commande.
                                                     </td>
                                                 </tr>

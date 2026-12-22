@@ -106,6 +106,9 @@ public class SecurityConfig {
                         // Gestion des favoris : CLIENT uniquement
                         .requestMatchers("/api/favoris/**").hasRole("CLIENT")
 
+                        // Gestion du panier : CLIENT uniquement
+                        .requestMatchers("/api/panier", "/api/panier/**").hasRole("CLIENT")
+
                         // Autres routes
                         .anyRequest().authenticated()
                 )
