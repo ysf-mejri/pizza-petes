@@ -1,16 +1,18 @@
-
 /* =========================================
    HEADER DES PAGES CLIENT
 ========================================= */
 
 .client-page-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
   display: flex;
-  justify-content: flex-start;
   align-items: center;
-  padding: 12px 40px;
-  background: #fff8f0;
-  border-bottom: 2px solid #f4a300;
-  gap: 30px;
+  gap: 28px;
+  padding: 12px 48px;
+  background: #1b0f0a;
+  border-bottom: 3px solid #d62828;
+  font-family: var(--font-main, 'Poppins', sans-serif);
 }
 
 /* LOGO */
@@ -22,9 +24,11 @@
 }
 
 .client-page-header-logo img {
-  width: 140px;
-  height: auto;
+  display: block;
+  width: 120px;
+  height: 56px;
   object-fit: contain;
+  border-radius: 8px;
 }
 
 /* NAVIGATION */
@@ -32,52 +36,63 @@
 .client-page-nav {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 28px;
+  gap: 6px;
   flex: 1;
 }
 
 .client-page-nav a {
-  color: #5b2418;
+  color: #ffe9cf;
   text-decoration: none;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  padding: 10px 0;
-  border-bottom: 3px solid transparent;
-  transition: 0.3s;
+  padding: 9px 14px;
+  border-radius: 8px;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* LIEN AU SURVOL OU SÉLECTIONNÉ */
+.client-page-nav a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
 
-.client-page-nav a:hover,
+/* Onglet de la page ouverte (classe ajoutée automatiquement par NavLink) */
 .client-page-nav a.active {
-  color: #d62828;
-  border-bottom-color: #f4a300;
+  background: #d62828;
+  color: #fff;
 }
 
-/* BOUTON PANIER */
+.client-page-nav a:focus-visible,
+.menu-cart-link:focus-visible,
+.client-page-logout:focus-visible {
+  outline: 2px solid #f4a300;
+  outline-offset: 2px;
+}
+
+/* ACTIONS : panier + déconnexion */
+
+.client-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+/* PANIER */
 
 .menu-cart-link {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #5b2418;
+  color: #fff;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
-  background: transparent;
-  border: none;
-  padding: 10px 0;
-  transition: 0.3s;
-  flex-shrink: 0;
-  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background-color 0.25s ease;
 }
 
-.menu-cart-link:hover,
-.menu-cart-link.active {
-  color: #d62828;
-  border-bottom: 3px solid #f4a300;
+.menu-cart-link:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .menu-cart-count {
@@ -86,39 +101,65 @@
   justify-content: center;
   min-width: 22px;
   height: 22px;
-  padding: 0 5px;
-  background: #d62828;
-  color: white;
-  border-radius: 50%;
+  padding: 0 6px;
+  background: #f4a300;
+  color: #1b0f0a;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
 }
 
+/* DÉCONNEXION */
+
+.client-page-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.client-page-logout:hover {
+  background: #fff;
+  color: #d62828;
+}
+
 /* RESPONSIVE */
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .client-page-header {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 12px 20px;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 20px;
   }
 
   .client-page-header-logo img {
-    width: 110px;
+    width: 100px;
+    height: 48px;
   }
 
+  .client-page-actions {
+    margin-left: auto;
+  }
+
+  /* Les onglets passent sur une 2e ligne et défilent si besoin */
   .client-page-nav {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 10px 22px;
+    order: 3;
+    width: 100%;
+    flex: none;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
 
   .client-page-nav a {
-    font-size: 14px;
-  }
-
-  .menu-cart-link {
-    align-self: flex-end;
+    white-space: nowrap;
   }
 }
