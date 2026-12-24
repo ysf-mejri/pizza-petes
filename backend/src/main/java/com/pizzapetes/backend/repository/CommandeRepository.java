@@ -40,4 +40,18 @@ public interface CommandeRepository extends JpaRepository<Commande, Long> {
             Long idCommande,
             Utilisateur utilisateur
     );
+
+    @Query("""
+    SELECT lc.pizza
+    FROM LigneCommande lc
+    JOIN lc.commande c
+    WHERE c.utilisateur.email = :email
+      AND c.statut = :statut
+    GROUP BY lc.pizza
+    ORDER BY SUM(lc.quantite) DESC
+    """)
+    List<com.pizzapetes.backend.entity.Pizza> findPizzasLesPlusCommandees(
+            @Param("email") String email,
+            @Param("statut") StatutCommande statut
+    );
 }

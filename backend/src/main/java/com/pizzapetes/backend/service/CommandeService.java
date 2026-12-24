@@ -284,4 +284,12 @@ public class CommandeService {
         commande.setStatut(StatutCommande.ANNULEE);
         commandeRepository.save(commande);
     }
+    public List<Pizza> getSuggestions(String email) {
+        return commandeRepository.findPizzasLesPlusCommandees(
+                        email,
+                        StatutCommande.LIVREE
+                ).stream()
+                .limit(3)
+                .toList();
+    }
 }

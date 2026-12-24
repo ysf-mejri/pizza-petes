@@ -20,6 +20,7 @@ import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
 import PersonnaliserPizza from './Pages/PersonnaliserPizza';
 import HistoriqueCommandes from './Pages/HistoriqueCommandes';
 import Menu from './Pages/Menu';
+import Suggestions from './Pages/Suggestions';
 import Favoris from './Pages/Favoris';
 import Panier from './Pages/Panier';
 import ValidationCommande from './Pages/ValidationCommande';
@@ -127,6 +128,16 @@ function App() {
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <Menu />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Suggestions client */}
+        <Route
+          path="/client/suggestions"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Suggestions />
             </ProtectedRoute>
           }
         />

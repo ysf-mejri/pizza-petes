@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend.service;
 
 import com.pizzapetes.backend.dto.ArticlePanierResponse;
@@ -10,7 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -21,6 +22,9 @@ import java.util.stream.Collectors;
 @Transactional
 public class PanierService {
 
+    // La réduction surprise (50 %) ne concerne QUE le prix de base de la pizza
+    private static final BigDecimal COEFFICIENT_SURPRISE = new BigDecimal("0.50");
+
     private final PanierRepository panierRepository;
     private final ArticlePanierRepository articlePanierRepository;
     private final PizzaRepository pizzaRepository;
@@ -28,6 +32,7 @@ public class PanierService {
     private final PateRepository pateRepository;
     private final GarnitureRepository garnitureRepository;
     private final UtilisateurService utilisateurService;
+    private final SurprisePizzaRepository surprisePizzaRepository;
 
     public PanierService(
             PanierRepository panierRepository,
@@ -36,7 +41,8 @@ public class PanierService {
             TailleRepository tailleRepository,
             PateRepository pateRepository,
             GarnitureRepository garnitureRepository,
-            UtilisateurService utilisateurService) {
+            UtilisateurService utilisateurService,
+            SurprisePizzaRepository surprisePizzaRepository) {
 
         this.panierRepository = panierRepository;
         this.articlePanierRepository = articlePanierRepository;
@@ -45,6 +51,14 @@ public class PanierService {
         this.pateRepository = pateRepository;
         this.garnitureRepository = garnitureRepository;
         this.utilisateurService = utilisateurService;
+        this.surprisePizzaRepository = surprisePizzaRepository;
+    }
+
+    // Prix de base après réduction, arrondi à 2 décimales
+    private BigDecimal appliquerReduction(BigDecimal prixBase) {
+        return prixBase
+                .multiply(COEFFICIENT_SURPRISE)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     // Ajouter une pizza personnalisée au panier
@@ -67,7 +81,6 @@ public class PanierService {
         String commentaire = request.getCommentaire() == null
                 ? ""
                 : request.getCommentaire().trim();
-                System.out.println("COMMENTAIRE REÇU : [" + commentaire + "]");
 
         if (commentaire.length() > 500) {
             throw new IllegalArgumentException(
@@ -91,24 +104,59 @@ public class PanierService {
             );
         }
 
-        // 5. Récupérer la taille
+        // 5. Vérifier l'offre surprise auprès de la base de données
+        boolean pizzaSurprise = request.isPizzaSurprise();
+
+        if (pizzaSurprise) {
+            SurprisePizza surprise = surprisePizzaRepository
+                    .findByUtilisateur_IdUtilisateurAndDateSurprise(
+                            utilisateur.getIdUtilisateur(),
+                            java.time.LocalDate.now()
+                    )
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "Aucune offre surprise disponible aujourd'hui."
+                            )
+                    );
+
+            if (!surprise.getPizza().getIdPizza().equals(pizza.getIdPizza())) {
+                throw new IllegalArgumentException(
+                        "Cette pizza ne correspond pas à votre offre surprise."
+                );
+            }
+
+            if (!surprise.isAcceptee()) {
+                throw new IllegalArgumentException(
+                        "Vous devez accepter la surprise avant de bénéficier de la réduction."
+                );
+            }
+
+            // La réduction ne s'applique qu'à UNE seule pizza
+            if (request.getQuantite() != 1) {
+                throw new IllegalArgumentException(
+                        "La réduction surprise s'applique à une seule pizza."
+                );
+            }
+        }
+
+        // 6. Récupérer la taille
         Taille taille = tailleRepository.findById(request.getIdTaille())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Taille introuvable.")
                 );
 
-        // 6. Récupérer la pâte
+        // 7. Récupérer la pâte
         Pate pate = pateRepository.findById(request.getIdPate())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Pâte introuvable.")
                 );
 
-        // 7. Récupérer les garnitures sélectionnées
+        // 8. Récupérer les garnitures sélectionnées
         List<Long> garnitureIds = request.getGarnitureIds() == null
                 ? List.of()
                 : request.getGarnitureIds().stream()
-                    .distinct()
-                    .toList();
+                  .distinct()
+                  .toList();
 
         List<Garniture> garnitures =
                 garnitureRepository.findAllById(garnitureIds);
@@ -119,7 +167,7 @@ public class PanierService {
             );
         }
 
-        // 8. Vérifier que les garnitures sont disponibles
+        // 9. Vérifier que les garnitures sont disponibles
         for (Garniture garniture : garnitures) {
             if (!garniture.isDisponible()) {
                 throw new IllegalArgumentException(
@@ -128,8 +176,16 @@ public class PanierService {
             }
         }
 
-        // 9. Calculer le prix unitaire
-        BigDecimal prix = pizza.getPrixBase()
+        // 10. Calculer le prix unitaire
+        // La réduction de 50 % ne concerne que le prix de base de la pizza.
+        // La taille, la pâte et les garnitures restent au prix normal.
+        BigDecimal prixBasePizza = pizza.getPrixBase();
+
+        if (pizzaSurprise) {
+            prixBasePizza = appliquerReduction(prixBasePizza);
+        }
+
+        BigDecimal prix = prixBasePizza
                 .add(taille.getSupplement())
                 .add(pate.getSupplement());
 
@@ -137,7 +193,7 @@ public class PanierService {
             prix = prix.add(garniture.getPrix());
         }
 
-        // 10. Récupérer ou créer le panier du client
+        // 11. Récupérer ou créer le panier du client
         Panier panier = panierRepository
                 .findByUtilisateur(utilisateur)
                 .orElseGet(() -> {
@@ -150,10 +206,18 @@ public class PanierService {
                 .map(Garniture::getIdGarniture)
                 .collect(Collectors.toSet());
 
-        // 11. Vérifier si la même personnalisation existe déjà
         List<ArticlePanier> articles =
                 articlePanierRepository.findByPanier(panier);
 
+        // Une seule pizza surprise à la fois dans le panier
+        if (pizzaSurprise
+                && articles.stream().anyMatch(ArticlePanier::isPizzaSurprise)) {
+            throw new IllegalArgumentException(
+                    "Votre pizza surprise est déjà dans votre panier."
+            );
+        }
+
+        // 12. Vérifier si la même personnalisation existe déjà
         for (ArticlePanier article : articles) {
 
             Set<Long> anciennesGarnitures =
@@ -163,10 +227,11 @@ public class PanierService {
 
             boolean memePersonnalisation =
                     article.getPizza().getIdPizza().equals(pizza.getIdPizza())
-                    && article.getTaille().getIdTaille().equals(taille.getIdTaille())
-                    && article.getPate().getIdPate().equals(pate.getIdPate())
-                    && anciennesGarnitures.equals(nouvellesGarnitures)
-                    && Objects.equals(
+                            && article.getTaille().getIdTaille().equals(taille.getIdTaille())
+                            && article.getPate().getIdPate().equals(pate.getIdPate())
+                            && anciennesGarnitures.equals(nouvellesGarnitures)
+                            && article.isPizzaSurprise() == pizzaSurprise
+                            && Objects.equals(
                             article.getCommentaire() == null
                                     ? ""
                                     : article.getCommentaire().trim(),
@@ -182,7 +247,7 @@ public class PanierService {
             }
         }
 
-        // 12. Créer un nouvel article
+        // 13. Créer un nouvel article
         ArticlePanier nouvelArticle = new ArticlePanier();
 
         nouvelArticle.setPanier(panier);
@@ -193,6 +258,7 @@ public class PanierService {
         nouvelArticle.setQuantite(request.getQuantite());
         nouvelArticle.setPrixUnitaire(prix);
         nouvelArticle.setCommentaire(commentaire);
+        nouvelArticle.setPizzaSurprise(pizzaSurprise);
 
         return articlePanierRepository.save(nouvelArticle);
     }
@@ -209,14 +275,16 @@ public class PanierService {
                 .findByUtilisateur(utilisateur)
                 .orElse(null);
 
-        // Si le client n'a pas encore de panier
         if (panier == null) {
             return List.of();
         }
 
-        // 3. Récupérer les articles
+        // 3. Récupérer les articles (toujours dans le même ordre)
         List<ArticlePanier> articles =
-                articlePanierRepository.findByPanier(panier);
+                articlePanierRepository.findByPanier(panier)
+                        .stream()
+                        .sorted(Comparator.comparing(ArticlePanier::getIdArticle))
+                        .toList();
 
         // 4. Transformer les articles en DTO
         List<ArticlePanierResponse> resultat = new ArrayList<>();
@@ -231,6 +299,15 @@ public class PanierService {
                             .map(Garniture::getNom)
                             .toList();
 
+            // Prix sans la réduction surprise (pour l'afficher barré)
+            BigDecimal prixOriginalUnitaire = article.getPrixUnitaire();
+
+            if (article.isPizzaSurprise()) {
+                BigDecimal prixBase = article.getPizza().getPrixBase();
+                BigDecimal remise = prixBase.subtract(appliquerReduction(prixBase));
+                prixOriginalUnitaire = article.getPrixUnitaire().add(remise);
+            }
+
             ArticlePanierResponse dto =
                     new ArticlePanierResponse(
                             article.getIdArticle(),
@@ -242,7 +319,9 @@ public class PanierService {
                             article.getQuantite(),
                             article.getPrixUnitaire(),
                             sousTotal,
-                            article.getCommentaire()
+                            article.getCommentaire(),
+                            article.isPizzaSurprise(),
+                            prixOriginalUnitaire
                     );
 
             resultat.add(dto);
