@@ -72,7 +72,7 @@ const PAGES = [
     icon: Package,
     titre: 'Suivi de commande',
     texte: "Suivez l'avancement de votre commande et restez informé.",
-    to: null, // page pas encore créée : le bouton ne fait rien pour l'instant
+    to: '/client/suivi',
   },
 ];
 

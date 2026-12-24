@@ -16,7 +16,7 @@ import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
-
+import SuiviCommande from './Pages/SuiviCommande';
 import PersonnaliserPizza from './Pages/PersonnaliserPizza';
 import HistoriqueCommandes from './Pages/HistoriqueCommandes';
 import Menu from './Pages/Menu';
@@ -188,6 +188,24 @@ function App() {
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <HistoriqueCommandes />
+            </ProtectedRoute>
+          }
+        />
+        {/* Suivi de commande US14 */}
+        <Route
+          path="/client/suivi"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <SuiviCommande />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/client/suivi/:id"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <SuiviCommande />
             </ProtectedRoute>
           }
         />
