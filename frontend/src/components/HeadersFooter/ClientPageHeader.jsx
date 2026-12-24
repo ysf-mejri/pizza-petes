@@ -1,13 +1,55 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { ShoppingCart, LogOut } from "lucide-react";
+import { panierAPI } from "../../services/api";
 import "./ClientPageHeader.css";
 
-function ClientPageHeader({ onLogout, nombreArticles = 0 }) {
+function ClientPageHeader({ onLogout }) {
+  const [nombreArticles, setNombreArticles] = useState(0);
+
+  useEffect(() => {
+    let actif = true;
+
+    async function chargerCompteur() {
+      try {
+        const panier = await panierAPI.getAll();
+
+        // Adapter la lecture aux formats habituels de réponse.
+        const articles = Array.isArray(panier)
+          ? panier
+          : panier?.articles ??
+            panier?.lignes ??
+            panier?.items ??
+            panier?.lignesPanier ??
+            [];
+
+        const total = articles.reduce(
+          (somme, article) =>
+            somme + Number(article.quantite ?? 0),
+          0
+        );
+
+        if (actif) {
+          setNombreArticles(total);
+        }
+      } catch (error) {
+        console.error("Erreur chargement compteur panier :", error);
+      }
+    }
+
+    chargerCompteur();
+
+    window.addEventListener("panierUpdated", chargerCompteur);
+
+    return () => {
+      actif = false;
+      window.removeEventListener("panierUpdated", chargerCompteur);
+    };
+  }, []);
+
   return (
     <header className="client-page-header">
-
       <Link
         to="/client"
         className="client-page-header-logo"
@@ -42,7 +84,6 @@ function ClientPageHeader({ onLogout, nombreArticles = 0 }) {
           </button>
         )}
       </div>
-
     </header>
   );
 }

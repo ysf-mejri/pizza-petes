@@ -34,3 +34,149 @@
     color: #b00020;
     margin-left: 8px;
 }
+
+/* Confirmation personnalisée de suppression */
+
+.confirmation-panier-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(30, 20, 15, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.confirmation-panier-modal {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: 35px 30px 28px;
+  background: #fff8f0;
+  border: 1px solid #f1dfcf;
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  animation: apparitionConfirmation 0.2s ease-out;
+}
+
+.confirmation-panier-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #f5e9df;
+  color: #6b5145;
+  cursor: pointer;
+}
+
+.confirmation-panier-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff0e8;
+  color: #d62828;
+}
+
+.confirmation-panier-modal h2 {
+  margin: 0 0 12px;
+  color: #35251f;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.confirmation-panier-modal p {
+  margin: 0 auto 27px;
+  color: #76645a;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.confirmation-panier-modal p strong {
+  color: #d62828;
+}
+
+.confirmation-panier-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.confirmation-panier-actions button {
+  min-height: 44px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.confirmation-panier-annuler {
+  border: 1px solid #d8c6b8;
+  background: white;
+  color: #59463c;
+}
+
+.confirmation-panier-annuler:hover {
+  background: #f4e9df;
+}
+
+.confirmation-panier-supprimer {
+  border: 1px solid #d62828;
+  background: #d62828;
+  color: white;
+}
+
+.confirmation-panier-supprimer:hover {
+  background: #b91f1f;
+}
+
+.confirmation-panier-actions button:disabled,
+.confirmation-panier-close:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes apparitionConfirmation {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .confirmation-panier-modal {
+    padding: 32px 20px 24px;
+  }
+
+  .confirmation-panier-actions {
+    flex-direction: column-reverse;
+  }
+
+  .confirmation-panier-actions button {
+    width: 100%;
+  }
+}

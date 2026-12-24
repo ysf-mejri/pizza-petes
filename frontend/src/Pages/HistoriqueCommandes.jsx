@@ -1,43 +1,48 @@
 
 import './HistoriqueCommandes.css';
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { History, Eye, Package } from 'lucide-react';
-
 import './GestionCommandes.css';
 import './GestionPizzas.css';
 
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { History, Eye, Package, Heart, X } from 'lucide-react';
+
 import ClientPageHeader from '../components/HeadersFooter/ClientPageHeader';
 import Footer from '../components/HeadersFooter/Footer';
+import { favoriAPI, pizzaAPI } from '../services/api';
 
-const API_URL = 'http://localhost:8080/api/client/commandes';
+const API_URL = 'http://localhost:8080/api';
+const UPLOADS_URL = 'http://localhost:8080';
 
 function HistoriqueCommandes() {
     const navigate = useNavigate();
 
     const [commandes, setCommandes] = useState([]);
-    const [selectedOrder, setSelectedOrder] = useState(null);
+    const [favoris, setFavoris] = useState([]);
+    const [catalogue, setCatalogue] = useState([]);
 
+    const [selectedOrder, setSelectedOrder] = useState(null);
     const [loading, setLoading] = useState(true);
     const [detailsLoading, setDetailsLoading] = useState(false);
-
     const [error, setError] = useState('');
     const [detailsError, setDetailsError] = useState('');
 
-    const getAuthHeaders = () => {
-        const token = localStorage.getItem('token');
+    const [favoriteEnCours, setFavoriteEnCours] = useState(null);
+    const [toast, setToast] = useState(null);
 
-        if (!token) {
-            throw new Error('SESSION_EXPIRED');
-        }
+    function getToken() {
+        return (
+            localStorage.getItem('token') ||
+            localStorage.getItem('jwt') ||
+            localStorage.getItem('accessToken') ||
+            sessionStorage.getItem('token')
+        );
+    }
 
-        return {
-            Authorization: `Bearer ${token}`
-        };
-    };
-
-    const gererSessionExpiree = () => {
+    function gererSessionExpiree() {
         localStorage.removeItem('token');
+        localStorage.removeItem('jwt');
+        localStorage.removeItem('accessToken');
         localStorage.removeItem('role');
 
         sessionStorage.setItem(
@@ -45,31 +50,124 @@ function HistoriqueCommandes() {
             'Votre session a expiré. Veuillez vous reconnecter.'
         );
 
-        navigate('/login', { replace: true });
-    };
+        navigate('/login');
+    }
 
-    const formatDate = (date) => {
-        if (!date) return '-';
+    function afficherToast(message, type = 'success') {
+        setToast({ message, type });
 
-        return new Date(date).toLocaleString('fr-FR', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    };
+        setTimeout(() => {
+            setToast(null);
+        }, 3000);
+    }
 
-    const formatPrice = (price) => {
-        if (price === null || price === undefined) {
-            return '0.000 DT';
+    function obtenirIdCommande(commande) {
+        return Number(
+            commande?.idCommande ??
+            commande?.id ??
+            commande
+        );
+    }
+
+    function obtenirNomPizza(ligne) {
+        if (typeof ligne?.pizza === 'object' && ligne.pizza !== null) {
+            return ligne.pizza.nom || ligne.pizza.nomPizza || 'Pizza';
         }
 
-        return `${Number(price).toFixed(3)} DT`;
-    };
+        return ligne?.pizza || ligne?.nomPizza || 'Pizza';
+    }
 
-    const getStatusLabel = (status) => {
-        const labels = {
+    function obtenirPizzaCatalogue(ligne) {
+        const pizzaLigne =
+            typeof ligne?.pizza === 'object' ? ligne.pizza : null;
+
+        const idPizza =
+            ligne?.idPizza ??
+            pizzaLigne?.idPizza ??
+            pizzaLigne?.id;
+
+        const nomPizza = obtenirNomPizza(ligne).toLowerCase();
+
+        return catalogue.find(pizza => {
+            const idCatalogue = pizza.idPizza ?? pizza.id;
+            const nomCatalogue = (
+                pizza.nom ??
+                pizza.nomPizza ??
+                ''
+            ).toLowerCase();
+
+            if (idPizza && Number(idCatalogue) === Number(idPizza)) {
+                return true;
+            }
+
+            return nomCatalogue === nomPizza;
+        });
+    }
+
+    function obtenirImagePizza(ligne) {
+        const pizzaCatalogue = obtenirPizzaCatalogue(ligne);
+
+        const pizzaLigne =
+            typeof ligne?.pizza === 'object' ? ligne.pizza : null;
+
+        const image =
+            pizzaLigne?.imageUrl ||
+            pizzaLigne?.image ||
+            pizzaLigne?.photo ||
+            pizzaLigne?.urlImage ||
+            ligne?.imageUrl ||
+            ligne?.image ||
+            ligne?.photo ||
+            pizzaCatalogue?.imageUrl ||
+            pizzaCatalogue?.image ||
+            pizzaCatalogue?.photo ||
+            pizzaCatalogue?.urlImage;
+
+        if (!image) {
+            return '/images/pizza-placeholder.png';
+        }
+
+        if (
+            image.startsWith('http://') ||
+            image.startsWith('https://')
+        ) {
+            return image;
+        }
+
+        if (image.startsWith('/')) {
+            return `${UPLOADS_URL}${image}`;
+        }
+
+        return `${UPLOADS_URL}/uploads/pizzas/${image}`;
+    }
+
+    function formaterDate(date) {
+        if (!date) return '-';
+
+        return new Date(date).toLocaleDateString('fr-FR');
+    }
+
+    function formaterPrix(prix) {
+        return `${Number(prix || 0).toFixed(2)} DT`;
+    }
+
+    function obtenirClasseStatut(statut) {
+        const valeur = (statut || '')
+            .toLowerCase()
+            .replaceAll('_', '-')
+            .replaceAll(' ', '-');
+
+        if (valeur.includes('attente')) return 'en-attente';
+        if (valeur.includes('preparation')) return 'en-preparation';
+        if (valeur.includes('prete')) return 'prete';
+        if (valeur.includes('livree')) return 'livree';
+        if (valeur.includes('annulee')) return 'annulee';
+
+        return '';
+    }
+
+    function obtenirLibelleStatut(statut) {
+        const libelles = {
             EN_ATTENTE: 'En attente',
             EN_PREPARATION: 'En préparation',
             PRETE: 'Prête',
@@ -77,161 +175,195 @@ function HistoriqueCommandes() {
             ANNULEE: 'Annulée'
         };
 
-        return labels[status] || status;
-    };
+        return libelles[statut] || statut || '-';
+    }
 
-    const getStatusClass = (status) => {
-        return status
-            ? status.toLowerCase().replaceAll('_', '-')
-            : '';
-    };
+    async function chargerDonnees() {
+        try {
+            setLoading(true);
+            setError('');
 
-    useEffect(() => {
-        const controller = new AbortController();
+            const token = getToken();
 
-        const chargerHistorique = async () => {
-            try {
-                setLoading(true);
-                setError('');
-
-                const response = await fetch(
-                    `${API_URL}/historique`,
-                    {
-                        method: 'GET',
-                        headers: getAuthHeaders(),
-                        signal: controller.signal
-                    }
-                );
-
-                if (response.status === 401) {
-                    throw new Error('SESSION_EXPIRED');
-                }
-
-                if (response.status === 403) {
-                    throw new Error('Accès réservé aux clients.');
-                }
-
-                if (!response.ok) {
-                    throw new Error(
-                        'Impossible de récupérer votre historique.'
-                    );
-                }
-
-                const data = await response.json();
-                setCommandes(data);
-
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    if (err.message === 'SESSION_EXPIRED') {
-                        gererSessionExpiree();
-                    } else {
-                        setError(
-                            err.message || 'Erreur de connexion au Backend.'
-                        );
-                    }
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
+            if (!token) {
+                gererSessionExpiree();
+                return;
             }
-        };
 
-        chargerHistorique();
+            const headers = {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
 
-        return () => controller.abort();
-    }, []);
+            const [responseCommandes, responseCatalogue, responseFavoris] =
+                await Promise.all([
+                    fetch(`${API_URL}/client/commandes/historique`, {
+                        headers
+                    }),
+                    pizzaAPI.getCatalogueClient().catch(() => []),
+                    favoriAPI.getCommandes().catch(() => [])
+                ]);
 
-    const afficherDetails = async (id) => {
+            if (
+                responseCommandes.status === 401 ||
+                responseCommandes.status === 403
+            ) {
+                gererSessionExpiree();
+                return;
+            }
+
+            if (!responseCommandes.ok) {
+                throw new Error(
+                    'Impossible de charger votre historique de commandes.'
+                );
+            }
+
+            const donneesCommandes = await responseCommandes.json();
+
+            setCommandes(
+                Array.isArray(donneesCommandes) ? donneesCommandes : []
+            );
+
+            setCatalogue(
+                Array.isArray(responseCatalogue) ? responseCatalogue : []
+            );
+
+            const listeFavoris = Array.isArray(responseFavoris)
+                ? responseFavoris
+                : [];
+
+            setFavoris(
+                listeFavoris
+                    .map(obtenirIdCommande)
+                    .filter(id => Number.isFinite(id) && id > 0)
+            );
+        } catch (err) {
+            console.error('Erreur historique :', err);
+
+            if (err.message === 'SESSION_EXPIRED') {
+                gererSessionExpiree();
+                return;
+            }
+
+            setError(err.message || 'Une erreur est survenue.');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function afficherDetails(idCommande) {
         try {
             setDetailsLoading(true);
             setDetailsError('');
             setSelectedOrder(null);
 
-            const response = await fetch(`${API_URL}/${id}`, {
-                method: 'GET',
-                headers: getAuthHeaders()
-            });
+            const token = getToken();
 
-            if (response.status === 401) {
-                throw new Error('SESSION_EXPIRED');
+            if (!token) {
+                gererSessionExpiree();
+                return;
             }
 
-            if (response.status === 403) {
-                throw new Error(
-                    'Vous ne pouvez pas consulter cette commande.'
-                );
-            }
+            const response = await fetch(
+                `${API_URL}/client/commandes/${idCommande}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                }
+            );
 
-            if (response.status === 404) {
-                throw new Error('Commande introuvable.');
+            if (response.status === 401 || response.status === 403) {
+                gererSessionExpiree();
+                return;
             }
 
             if (!response.ok) {
                 throw new Error(
-                    'Impossible de récupérer les détails de la commande.'
+                    'Impossible de charger les détails de cette commande.'
                 );
             }
 
-            const data = await response.json();
-            setSelectedOrder(data);
-
+            const details = await response.json();
+            setSelectedOrder(details);
         } catch (err) {
-            if (err.message === 'SESSION_EXPIRED') {
-                gererSessionExpiree();
-            } else {
-                setDetailsError(
-                    err.message || 'Erreur de connexion au Backend.'
-                );
-            }
+            console.error('Erreur détails commande :', err);
+            setDetailsError(err.message);
         } finally {
             setDetailsLoading(false);
         }
-    };
+    }
 
-    const fermerDetails = () => {
-        setSelectedOrder(null);
-        setDetailsError('');
-    };
+    async function basculerFavori(commande) {
+        const idCommande = obtenirIdCommande(commande);
+
+        if (!idCommande || favoriteEnCours !== null) {
+            return;
+        }
+
+        const dejaFavori = favoris.includes(idCommande);
+
+        try {
+            setFavoriteEnCours(idCommande);
+
+            if (dejaFavori) {
+                await favoriAPI.supprimerCommande(idCommande);
+
+                setFavoris(previous =>
+                    previous.filter(id => id !== idCommande)
+                );
+
+                afficherToast(
+                    'Votre commande a été retirée des favoris !'
+                );
+            } else {
+                await favoriAPI.ajouterCommande(idCommande);
+
+                setFavoris(previous =>
+                    previous.includes(idCommande)
+                        ? previous
+                        : [...previous, idCommande]
+                );
+
+                afficherToast(
+                    'Votre commande a été ajoutée aux favoris !'
+                );
+            }
+        } catch (err) {
+            console.error('Erreur favoris :', err);
+            afficherToast(
+                'Impossible de modifier les favoris.',
+                'error'
+            );
+        } finally {
+            setFavoriteEnCours(null);
+        }
+    }
+
+    useEffect(() => {
+        chargerDonnees();
+    }, []);
 
     return (
         <div className="historique-page">
-
-            {/* HEADER PARTAGÉ */}
             <ClientPageHeader />
 
-            {/* RETOUR À L'ESPACE CLIENT */}
-            <div className="historique-back-container">
-                <button
-                    type="button"
-                    className="historique-back-button"
-                    onClick={() => navigate('/client')}
-                >
-                    ← Retour à l'espace client
-                </button>
-            </div>
-
-            {/* CONTENU PRINCIPAL */}
             <main className="gestion-commandes-page">
-
                 <div className="admin-orders-header">
-                    <div>
-                        <h1>
-                            <History size={28} />
-                            Mon historique de commandes
-                        </h1>
+                    <h1>
+                        <History size={28} />
+                        Mes commandes
+                    </h1>
 
-                        <p>
-                            Retrouvez toutes les commandes que vous avez
-                            déjà effectuées.
-                        </p>
-                    </div>
+                    <p>
+                        Retrouvez toutes vos commandes et consultez leurs détails.
+                    </p>
                 </div>
 
-                <div className="orders-list-card">
-
+                <section className="orders-list-card">
                     <div className="orders-card-header">
-                        <h2>Mes commandes</h2>
+                        <h2>Historique de mes commandes</h2>
 
                         <span className="orders-count">
                             {commandes.length} commande(s)
@@ -239,18 +371,26 @@ function HistoriqueCommandes() {
                     </div>
 
                     {loading && (
-                        <p className="orders-loading">
-                            Chargement de votre historique...
-                        </p>
+                        <div className="orders-loading">
+                            Chargement de vos commandes...
+                        </div>
                     )}
 
-                    {error && (
-                        <p className="orders-error">{error}</p>
+                    {!loading && error && (
+                        <div className="orders-error">
+                            {error}
+                        </div>
                     )}
 
-                    {!loading && !error && (
+                    {!loading && !error && commandes.length === 0 && (
+                        <div className="empty-orders">
+                            <Package size={45} />
+                            <p>Vous n'avez aucune commande pour le moment.</p>
+                        </div>
+                    )}
+
+                    {!loading && !error && commandes.length > 0 && (
                         <div className="orders-table-container">
-
                             <table className="orders-table">
                                 <thead>
                                     <tr>
@@ -259,219 +399,244 @@ function HistoriqueCommandes() {
                                         <th>Méthode</th>
                                         <th>Statut</th>
                                         <th>Total</th>
-                                        <th>Action</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
-                                    {commandes.length === 0 ? (
-                                        <tr>
-                                            <td colSpan="6" className="empty-orders">
-                                                <Package size={32} />
-                                                <p>
-                                                    Vous n'avez aucune commande
-                                                    pour le moment.
-                                                </p>
-                                            </td>
-                                        </tr>
-                                    ) : (
-                                        commandes.map(commande => (
-                                            <tr key={commande.idCommande}>
-                                                <td>#{commande.idCommande}</td>
+                                    {commandes.map(commande => {
+                                        const idCommande =
+                                            obtenirIdCommande(commande);
+
+                                        const estFavorite =
+                                            favoris.includes(idCommande);
+
+                                        return (
+                                            <tr key={idCommande}>
+                                                <td>#{idCommande}</td>
 
                                                 <td>
-                                                    {formatDate(commande.dateCommande)}
+                                                    {formaterDate(
+                                                        commande.dateCommande
+                                                    )}
                                                 </td>
 
-                                                <td>{commande.methode}</td>
+                                                <td>
+                                                    {commande.methode || '-'}
+                                                </td>
 
                                                 <td>
                                                     <span
-                                                        className={`status-badge ${getStatusClass(commande.statut)}`}
+                                                        className={`status-badge ${obtenirClasseStatut(commande.statut)}`}
                                                     >
-                                                        {getStatusLabel(commande.statut)}
+                                                        {obtenirLibelleStatut(
+                                                            commande.statut
+                                                        )}
                                                     </span>
                                                 </td>
 
-                                                <td>{formatPrice(commande.total)}</td>
+                                                <td>
+                                                    {formaterPrix(commande.total)}
+                                                </td>
 
                                                 <td>
-                                                    <button
-                                                        type="button"
-                                                        className="details-button"
-                                                        onClick={() =>
-                                                            afficherDetails(commande.idCommande)
-                                                        }
-                                                    >
-                                                        <Eye size={16} />
-                                                        Détails
-                                                    </button>
+                                                    <div className="order-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="details-button"
+                                                            onClick={() =>
+                                                                afficherDetails(idCommande)
+                                                            }
+                                                        >
+                                                            <Eye size={16} />
+                                                            Détails
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            className={`favorite-order-button ${estFavorite ? 'active' : ''}`}
+                                                            onClick={() =>
+                                                                basculerFavori(commande)
+                                                            }
+                                                            disabled={
+                                                                favoriteEnCours === idCommande
+                                                            }
+                                                            title={
+                                                                estFavorite
+                                                                    ? 'Retirer des favoris'
+                                                                    : 'Ajouter aux favoris'
+                                                            }
+                                                            aria-label={
+                                                                estFavorite
+                                                                    ? 'Retirer des favoris'
+                                                                    : 'Ajouter aux favoris'
+                                                            }
+                                                        >
+                                                            <Heart size={20} />
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
-                                        ))
-                                    )}
+                                        );
+                                    })}
                                 </tbody>
                             </table>
-
                         </div>
                     )}
-                </div>
+                </section>
 
+                {detailsError && (
+                    <div className="orders-error">
+                        {detailsError}
+                    </div>
+                )}
             </main>
 
-            {/* MODAL DES DÉTAILS */}
-            {(detailsLoading || detailsError || selectedOrder) && (
+            {selectedOrder && (
                 <div
                     className="order-modal-overlay"
-                    onClick={() => {
-                        if (!detailsLoading) {
-                            fermerDetails();
-                        }
-                    }}
+                    onClick={() => setSelectedOrder(null)}
                 >
                     <div
                         className="order-modal"
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={event => event.stopPropagation()}
                     >
-
                         <div className="details-header">
                             <h2>
-                                {selectedOrder
-                                    ? `Commande #${selectedOrder.idCommande}`
-                                    : 'Détails de la commande'}
+                                Détails de la commande #
+                                {obtenirIdCommande(selectedOrder)}
                             </h2>
 
                             <button
                                 type="button"
                                 className="close-details-button"
-                                onClick={fermerDetails}
+                                onClick={() => setSelectedOrder(null)}
                             >
-                                Fermer
+                                <X size={17} />
                             </button>
                         </div>
 
+                        <div className="order-info-grid">
+                            <div className="order-info-item">
+                                <span>Date de commande</span>
+                                <strong>
+                                    {formaterDate(selectedOrder.dateCommande)}
+                                </strong>
+                            </div>
+
+                            <div className="order-info-item">
+                                <span>Méthode</span>
+                                <strong>
+                                    {selectedOrder.methode || '-'}
+                                </strong>
+                            </div>
+
+                            <div className="order-info-item">
+                                <span>Statut</span>
+                                <strong>
+                                    {obtenirLibelleStatut(selectedOrder.statut)}
+                                </strong>
+                            </div>
+
+                            <div className="order-info-item">
+                                <span>Total</span>
+                                <strong>
+                                    {formaterPrix(selectedOrder.total)}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <h3>Articles commandés</h3>
+
                         {detailsLoading && (
-                            <p className="orders-loading">
+                            <div className="orders-loading">
                                 Chargement des détails...
-                            </p>
+                            </div>
                         )}
 
-                        {detailsError && (
-                            <p className="orders-error">
-                                {detailsError}
-                            </p>
-                        )}
-
-                        {selectedOrder && !detailsLoading && (
-                            <>
-                                <div className="order-info-grid">
-
-                                    <div className="order-info-item">
-                                        <span>Date</span>
-                                        <strong>
-                                            {formatDate(selectedOrder.dateCommande)}
-                                        </strong>
-                                    </div>
-
-                                    <div className="order-info-item">
-                                        <span>Méthode</span>
-                                        <strong>{selectedOrder.methode}</strong>
-                                    </div>
-
-                                    <div className="order-info-item">
-                                        <span>Statut</span>
-                                        <strong
-                                            className={`status-badge ${getStatusClass(selectedOrder.statut)}`}
+                        {!detailsLoading && (
+                            <div className="order-items-list">
+                                {(selectedOrder.lignes || []).map(
+                                    (ligne, index) => (
+                                        <div
+                                            className="order-item-card"
+                                            key={ligne.idLigne || index}
                                         >
-                                            {getStatusLabel(selectedOrder.statut)}
-                                        </strong>
-                                    </div>
+                                            <img
+                                                className="order-item-image"
+                                                src={obtenirImagePizza(ligne)}
+                                                alt={obtenirNomPizza(ligne)}
+                                                onError={event => {
+                                                    event.currentTarget.onerror = null;
+                                                    event.currentTarget.src =
+                                                        '/images/pizza-placeholder.png';
+                                                }}
+                                            />
 
-                                    <div className="order-info-item">
-                                        <span>Total</span>
-                                        <strong>
-                                            {formatPrice(selectedOrder.total)}
-                                        </strong>
-                                    </div>
+                                            <div className="order-item-content">
+                                                <h4>
+                                                    {obtenirNomPizza(ligne)}
+                                                </h4>
 
-                                </div>
+                                                <p>
+                                                    <strong>Taille :</strong>{' '}
+                                                    {ligne.taille || '-'}
+                                                </p>
 
-                                <h3>Articles commandés</h3>
+                                                <p>
+                                                    <strong>Pâte :</strong>{' '}
+                                                    {ligne.pate || '-'}
+                                                </p>
 
-                                <div className="orders-table-container">
-                                    <table className="orders-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Pizza</th>
-                                                <th>Taille</th>
-                                                <th>Pâte</th>
-                                                <th>Garnitures</th>
-                                                <th>Commentaire</th>
-                                                <th>Quantité</th>
-                                                <th>Prix unitaire</th>
-                                            </tr>
-                                        </thead>
+                                                <p>
+                                                    <strong>Garnitures :</strong>{' '}
+                                                    {Array.isArray(ligne.garnitures)
+                                                        ? ligne.garnitures.join(', ') || 'Aucune'
+                                                        : ligne.garnitures || 'Aucune'}
+                                                </p>
 
-                                        <tbody>
-                                            {selectedOrder.lignes?.length > 0 ? (
-                                                selectedOrder.lignes.map((ligne, index) => (
-                                                    <tr key={index}>
-                                                        <td>{ligne.pizza}</td>
+                                                {ligne.commentaire && (
+                                                    <p className="commentaire-cell">
+                                                        <strong>Commentaire :</strong>{' '}
+                                                        <span className="commentaire-text">
+                                                            {ligne.commentaire}
+                                                        </span>
+                                                    </p>
+                                                )}
 
-                                                        <td>{ligne.taille}</td>
+                                                <p>
+                                                    <strong>Quantité :</strong>{' '}
+                                                    {ligne.quantite || 1}
+                                                </p>
 
-                                                        <td>{ligne.pate}</td>
-
-                                                        <td>
-                                                            {ligne.garnitures?.length > 0
-                                                                ? ligne.garnitures.join(', ')
-                                                                : 'Aucune'}
-                                                        </td>
-
-                                                        <td className="commentaire-cell">
-                                                            {ligne.commentaire?.trim()
-                                                                ? (
-                                                                    <span className="commentaire-text">
-                                                                        {ligne.commentaire}
-                                                                    </span>
-                                                                )
-                                                                : 'Aucun'}
-                                                        </td>
-
-                                                        <td>{ligne.quantite}</td>
-
-                                                        <td>
-                                                            {formatPrice(ligne.prixUnitaire)}
-                                                        </td>
-                                                    </tr>
-                                                ))
-                                            ) : (
-                                                <tr>
-                                                    <td colSpan="7" className="empty-orders">
-                                                        Aucun article dans cette commande.
-                                                    </td>
-                                                </tr>
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <div className="order-total">
-                                    <span>Total de la commande :</span>
-                                    <strong>
-                                        {formatPrice(selectedOrder.total)}
-                                    </strong>
-                                </div>
-                            </>
+                                                <p>
+                                                    <strong>Prix unitaire :</strong>{' '}
+                                                    {formaterPrix(ligne.prixUnitaire)}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )
+                                )}
+                            </div>
                         )}
 
+                        <div className="order-total">
+                            <span>Total de la commande</span>
+                            <strong>
+                                {formaterPrix(selectedOrder.total)}
+                            </strong>
+                        </div>
                     </div>
                 </div>
             )}
 
-            {/* FOOTER PARTAGÉ */}
-            <Footer />
+            {toast && (
+                <div className={`historique-toast ${toast.type}`}>
+                    {toast.message}
+                </div>
+            )}
 
+            <Footer />
         </div>
     );
 }

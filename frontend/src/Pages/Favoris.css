@@ -273,8 +273,8 @@
   min-height: 39px;
   padding: 9px 15px;
   color: #fff;
-  background: #d62828;
-  border: 1px solid #d62828;
+  background: #f4a300;
+  border: none;
   border-radius: 8px;
   font-family: inherit;
   font-size: 12px;
@@ -284,9 +284,39 @@
 }
 
 .favoris-card-bottom button:hover {
-  background: #a61e1e;
-  border-color: #a61e1e;
+  background: #d98f00;
   transform: translateY(-2px);
+}
+
+/* =========================================
+   AJOUTER UNE PIZZA AU PANIER
+========================================= */
+
+.favoris-add-cart-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 8px;
+  background: #d62828;
+  color: white;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.favoris-add-cart-btn:hover {
+  background: #a91f1f;
+}
+
+.favoris-add-cart-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* =========================================
@@ -331,6 +361,176 @@
   color: #2b2b2b;
   font-size: 18px;
   font-weight: 800;
+}
+
+/* =========================================
+   EN-TÊTE COMMANDE FAVORITE
+========================================= */
+
+.favoris-commande-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+}
+
+.favoris-commande-header h3 {
+  margin-bottom: 8px;
+}
+
+.favoris-commande-header p {
+  margin-bottom: 8px;
+}
+
+/* =========================================
+   BOUTON COEUR COMMANDE
+========================================= */
+
+.favorite-order-button {
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #d62828;
+  border: 1px solid #d62828;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.favorite-order-button:hover {
+  background: #fff0f0;
+  transform: scale(1.05);
+}
+
+.favorite-order-button svg {
+  fill: #d62828;
+  stroke: #d62828;
+}
+
+.favorite-order-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   ARTICLES DE LA COMMANDE
+========================================= */
+
+.favoris-commande-lignes {
+  padding: 0 18px;
+}
+
+.favoris-commande-ligne {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid #eeeeee;
+}
+
+.favoris-commande-image {
+  width: 115px;
+  height: 105px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fff8f0;
+  border-radius: 10px;
+  color: #d62828;
+}
+
+.favoris-commande-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.favoris-commande-info {
+  flex: 1;
+}
+
+.favoris-commande-info h4 {
+  margin: 0 0 10px;
+  color: #d62828;
+}
+
+.favoris-commande-info p {
+  margin: 5px 0;
+  color: #555555;
+  font-size: 14px;
+}
+
+.favoris-commande-info > strong {
+  display: inline-block;
+  margin-top: 8px;
+  color: #222222;
+}
+
+.favoris-commande-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px;
+  margin-top: 5px;
+  border-top: 1px solid #eeeeee;
+  background: #fff8f0;
+}
+
+.favoris-commande-total strong {
+  color: #d62828;
+  font-size: 18px;
+}
+
+/* =========================================
+   BOUTON RECOMMANDER
+========================================= */
+
+.favoris-recommander-btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 18px;
+  padding: 11px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #fff;
+  background: #d62828;
+  border: 1px solid #d62828;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.favoris-recommander-btn:hover:not(:disabled) {
+  background: #a61e1e;
+  border-color: #a61e1e;
+  box-shadow: 0 4px 12px rgba(214, 40, 40, 0.2);
+  transform: translateY(-2px);
+}
+
+.favoris-recommander-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.favoris-recommander-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.favoris-recommander-btn svg {
+  flex-shrink: 0;
 }
 
 /* =========================================
@@ -380,6 +580,21 @@
   }
 }
 
+@media (max-width: 600px) {
+  .favoris-commande-ligne {
+    gap: 12px;
+  }
+
+  .favoris-commande-image {
+    width: 85px;
+    height: 85px;
+  }
+
+  .favoris-commande-info p {
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 550px) {
   .favoris-container {
     width: 92%;
@@ -421,5 +636,17 @@
 
   .favoris-vide {
     padding: 25px 15px;
+  }
+
+  .favoris-commande-header {
+    padding: 12px 0;
+  }
+
+  .favoris-commande-lignes {
+    padding: 0;
+  }
+
+  .favoris-commande-total {
+    padding: 14px 0;
   }
 }

@@ -232,3 +232,35 @@
         flex-wrap: wrap;
     }
 }
+
+/* BOUTON AJOUTER AU PANIER */
+
+.menu-add-cart-button {
+    width: 100%;
+    margin-top: 14px;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #d62828;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.menu-add-cart-button:hover {
+    background: #a91e1e;
+    transform: translateY(-2px);
+}
+
+.menu-add-cart-button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+    transform: none;
+}

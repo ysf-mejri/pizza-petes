@@ -9,6 +9,13 @@
     flex-direction: column;
     background: #fff8f0;
     font-family: 'Poppins', sans-serif;
+    box-sizing: border-box;
+}
+
+.historique-page *,
+.historique-page *::before,
+.historique-page *::after {
+    box-sizing: border-box;
 }
 
 .historique-page .gestion-commandes-page {
@@ -35,7 +42,7 @@
     gap: 8px;
     padding: 10px 18px;
     background: #f4a300;
-    color: white;
+    color: #ffffff;
     border: none;
     border-radius: 8px;
     font-family: 'Poppins', sans-serif;
@@ -51,7 +58,7 @@
 }
 
 /* ================================
-   EN-TÊTE DE LA PAGE
+   EN-TÊTE
 ================================ */
 
 .historique-page .admin-orders-header {
@@ -62,7 +69,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 10px;
+    margin: 0 0 10px;
     color: #292929;
     font-size: 29px;
     font-weight: 700;
@@ -73,7 +80,8 @@
 }
 
 .historique-page .admin-orders-header p {
-    color: #777;
+    margin: 0;
+    color: #777777;
     font-size: 15px;
     line-height: 1.6;
 }
@@ -83,9 +91,10 @@
 ================================ */
 
 .historique-page .orders-list-card {
+    width: 100%;
     padding: 25px;
     border-radius: 14px;
-    background: white;
+    background: #ffffff;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
 }
 
@@ -98,6 +107,7 @@
 }
 
 .historique-page .orders-card-header h2 {
+    margin: 0;
     color: #292929;
     font-size: 21px;
     font-weight: 700;
@@ -110,10 +120,11 @@
     color: #d62828;
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 /* ================================
-   TABLEAUX
+   TABLEAU DES COMMANDES
 ================================ */
 
 .historique-page .orders-table-container {
@@ -142,7 +153,7 @@
 .historique-page .orders-table td {
     padding: 16px 13px;
     border-bottom: 1px solid #f0e9e2;
-    color: #444;
+    color: #444444;
     font-size: 13px;
     white-space: nowrap;
 }
@@ -155,25 +166,15 @@
     background: #fffaf5;
 }
 
-/* Commentaire dans les détails de commande */
+/* ================================
+   ACTIONS
+================================ */
 
-.historique-page .orders-table td.commentaire-cell {
-    min-width: 180px;
-    max-width: 260px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.6;
-}
-
-.historique-page .commentaire-text {
-    display: inline-block;
-    padding: 8px 10px;
-    border-left: 3px solid #f4a300;
-    border-radius: 5px;
-    background: #fff8f0;
-    color: #555;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+.historique-page .order-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 }
 
 /* Bouton détails */
@@ -187,7 +188,7 @@
     border: none;
     border-radius: 7px;
     background: #d62828;
-    color: white;
+    color: #ffffff;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -199,7 +200,59 @@
     transform: translateY(-2px);
 }
 
-/* Statuts */
+/* ================================
+   BOUTON FAVORIS
+================================ */
+
+.historique-page .favorite-order-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 2px solid #d62828;
+    border-radius: 50%;
+    background: #ffffff;
+
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+/* Cœur non favori */
+
+.historique-page .favorite-order-button svg {
+    fill: #ffffff;
+    stroke: #d62828;
+    stroke-width: 2;
+}
+
+/* Cœur favori */
+
+.historique-page .favorite-order-button.active svg {
+    fill: #d62828;
+    stroke: #d62828;
+}
+
+/* Fond blanc même au survol */
+
+.historique-page .favorite-order-button:hover {
+    background: #ffffff;
+    transform: scale(1.08);
+}
+
+.historique-page .favorite-order-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ================================
+   STATUTS
+================================ */
 
 .historique-page .status-badge {
     display: inline-block;
@@ -235,7 +288,9 @@
     color: #bd2525;
 }
 
-/* Chargement et erreurs */
+/* ================================
+   CHARGEMENT ET ERREURS
+================================ */
 
 .historique-page .orders-loading {
     padding: 30px;
@@ -254,10 +309,9 @@
 }
 
 .historique-page .empty-orders {
-    padding: 45px 15px !important;
-    color: #888 !important;
+    padding: 45px 15px;
+    color: #888888;
     text-align: center;
-    white-space: normal !important;
 }
 
 .historique-page .empty-orders svg {
@@ -278,9 +332,11 @@
     position: fixed;
     inset: 0;
     z-index: 1000;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     padding: 20px;
     background: rgba(0, 0, 0, 0.65);
     overflow-y: auto;
@@ -292,7 +348,7 @@
     max-height: 90vh;
     padding: 28px;
     border-radius: 14px;
-    background: white;
+    background: #ffffff;
     overflow-y: auto;
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
 }
@@ -304,21 +360,24 @@
     gap: 15px;
     margin-bottom: 25px;
     padding-bottom: 18px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #eeeeee;
 }
 
 .historique-page .details-header h2 {
+    margin: 0;
     color: #292929;
     font-size: 21px;
 }
 
 .historique-page .close-details-button {
-    padding: 9px 16px;
-    border: 1px solid #ddd;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 12px;
+    border: 1px solid #dddddd;
     border-radius: 7px;
-    background: white;
-    color: #555;
-    font-weight: 600;
+    background: #ffffff;
+    color: #555555;
     cursor: pointer;
     transition: 0.3s;
 }
@@ -328,7 +387,9 @@
     color: #d62828;
 }
 
-/* Informations de la commande */
+/* ================================
+   INFORMATIONS DE LA COMMANDE
+================================ */
 
 .historique-page .order-info-grid {
     display: grid;
@@ -347,17 +408,19 @@
 }
 
 .historique-page .order-info-item span {
-    color: #888;
+    color: #888888;
     font-size: 12px;
 }
 
 .historique-page .order-info-item strong {
-    color: #333;
+    color: #333333;
     font-size: 14px;
     overflow-wrap: anywhere;
 }
 
-/* Articles */
+/* ================================
+   ARTICLES ET PHOTOS DES PIZZAS
+================================ */
 
 .historique-page .order-modal h3 {
     margin: 25px 0 15px;
@@ -365,21 +428,116 @@
     font-size: 17px;
 }
 
+.historique-page .order-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.historique-page .order-item-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 16px;
+    border: 1px solid #f0e9e2;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.historique-page .order-item-image {
+    width: 125px;
+    height: 115px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #fff8f0;
+}
+
+.historique-page .order-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.historique-page .order-item-content h4 {
+    margin: 0 0 10px;
+    color: #d62828;
+    font-size: 16px;
+}
+
+.historique-page .order-item-content p {
+    margin: 6px 0;
+    color: #555555;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Commentaire */
+
+.historique-page .commentaire-cell {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.historique-page .commentaire-text {
+    display: inline-block;
+    padding: 8px 10px;
+    border-left: 3px solid #f4a300;
+    border-radius: 5px;
+    background: #fff8f0;
+    color: #555555;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* ================================
+   TOTAL DE LA COMMANDE
+================================ */
+
 .historique-page .order-total {
     display: flex;
-    justify-content: flex-end;
     align-items: center;
+    justify-content: flex-end;
     gap: 15px;
     margin-top: 25px;
     padding: 18px;
     border-radius: 9px;
     background: #fff3e8;
-    color: #333;
+    color: #333333;
 }
 
 .historique-page .order-total strong {
     color: #d62828;
     font-size: 19px;
+}
+
+/* ================================
+   TOAST
+================================ */
+
+.historique-page .historique-toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 2000;
+    max-width: 350px;
+    padding: 15px 20px;
+    border-radius: 9px;
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.historique-page .historique-toast.success {
+    border-left: 4px solid #28743c;
+    color: #28743c;
+}
+
+.historique-page .historique-toast.error {
+    border-left: 4px solid #d62828;
+    color: #d62828;
 }
 
 /* ================================
@@ -421,9 +579,9 @@
         font-size: 17px;
     }
 
-    .historique-page .orders-table td.commentaire-cell {
-        min-width: 150px;
-        max-width: 200px;
+    .historique-page .order-item-image {
+        width: 105px;
+        height: 105px;
     }
 }
 
@@ -433,8 +591,8 @@
     }
 
     .historique-back-button {
-        font-size: 12px;
         padding: 9px 13px;
+        font-size: 12px;
     }
 
     .historique-page .order-modal-overlay {
@@ -449,5 +607,21 @@
     .historique-page .order-total {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .historique-page .order-item-card {
+        flex-direction: column;
+    }
+
+    .historique-page .order-item-image {
+        width: 100%;
+        height: 180px;
+    }
+
+    .historique-page .historique-toast {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+        max-width: none;
     }
 }

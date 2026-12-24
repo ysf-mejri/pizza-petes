@@ -281,7 +281,18 @@ function PersonnaliserPizza() {
                 }
             );
 
-            const data = await response.json().catch(() => null);
+            const responseText = await response.text();
+
+console.log("STATUT HTTP :", response.status);
+console.log("RÉPONSE BACKEND :", responseText);
+
+let data = null;
+
+try {
+    data = responseText ? JSON.parse(responseText) : null;
+} catch {
+    data = null;
+}
 
             if (!response.ok) {
                 throw new Error(
