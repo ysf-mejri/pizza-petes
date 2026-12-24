@@ -7,6 +7,9 @@ import java.util.List;
 public class ArticlePanierResponse {
 
     private Long idArticle;
+    private String imageUrl;
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String url) { this.imageUrl = url; }
     private String nomPizza;
     private String nomTaille;
     private String nomPate;

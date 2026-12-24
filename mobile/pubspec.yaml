@@ -30,4 +30,5 @@ flutter:
 
   assets:
     - assets/Logo.jpg
+    - assets/pizza-whole.png
     - assets/pizza-background.png

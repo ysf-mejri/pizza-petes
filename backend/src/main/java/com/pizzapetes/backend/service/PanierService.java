@@ -222,6 +222,7 @@ for (Garniture garniture : garnitures) {
                             sousTotal
                     );
 
+            dto.setImageUrl(article.getPizza().getImageUrl());
             resultat.add(dto);
         }
 

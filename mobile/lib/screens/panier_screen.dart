@@ -14,7 +14,10 @@ class PanierScreen extends StatefulWidget {
 class _PanierScreenState extends State<PanierScreen> {
   static const Color rouge = Color(0xFFD62828);
   static const Color creme = Color(0xFFFFF8F0);
-  static const String url = 'http://10.0.2.2:8080/api/panier';
+  static const Color rose = Color(0xFFFCE5DF);
+  static const Color texte = Color(0xFF2B2B2B);
+  static const Color gris = Color(0xFF777777);
+  static const String serveur = 'http://10.0.2.2:8080';
 
   List<dynamic> _articles = [];
   bool _chargement = true;
@@ -38,7 +41,7 @@ class _PanierScreenState extends State<PanierScreen> {
       final token = preferences.getString('token');
 
       final response = await http.get(
-        Uri.parse(url),
+        Uri.parse('$serveur/api/panier'),
         headers: {'Authorization': 'Bearer $token'},
       );
 
@@ -58,120 +61,399 @@ class _PanierScreenState extends State<PanierScreen> {
     setState(() => _chargement = false);
   }
 
-  // Montant total du panier
-  double get _total => _articles.fold(
-        0.0,
-        (somme, article) => somme + (article['sousTotal'] as num).toDouble(),
+  int get _nombreArticles => _articles.fold(
+        0,
+        (somme, article) => somme + (article['quantite'] as num).toInt(),
       );
 
-  String _prix(num valeur) => '${valeur.toStringAsFixed(2)} TND';
+  double get _total => _articles.fold(
+        0.0,
+        (somme, article) =>
+            somme +
+            (article['prixUnitaire'] as num).toDouble() *
+                (article['quantite'] as num).toInt(),
+      );
+
+  String _prix(num valeur) => '${valeur.toStringAsFixed(2)} DT';
+
+  void _retour() => Navigator.pop(context);
+
+  void _passerCommande() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('La validation de commande sera bientôt disponible.'),
+        backgroundColor: rouge,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: creme,
-      appBar: AppBar(
-        backgroundColor: rouge,
-        foregroundColor: Colors.white,
-        title: const Text('Mon panier'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _chargerPanier,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: rouge,
+          onRefresh: _chargerPanier,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            children: [
+              _barreHaut(),
+              const SizedBox(height: 18),
+              _titre(),
+              const SizedBox(height: 22),
+              ..._contenu(),
+            ],
           ),
-        ],
+        ),
       ),
-      body: _contenu(),
-      bottomNavigationBar:
-          _chargement || _erreur != null || _articles.isEmpty
-              ? null
-              : _barreTotal(),
     );
   }
 
-  Widget _contenu() {
+  Widget _barreHaut() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _boutonContour(Icons.arrow_back, 'Retour', _retour),
+        IconButton(
+          icon: const Icon(Icons.refresh, color: rouge),
+          onPressed: _chargerPanier,
+        ),
+      ],
+    );
+  }
+
+  Widget _boutonContour(IconData icone, String libelle, VoidCallback action) {
+    return OutlinedButton.icon(
+      onPressed: action,
+      icon: Icon(icone, size: 18),
+      label: Text(libelle),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: rouge,
+        backgroundColor: Colors.white,
+        side: const BorderSide(color: rose),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+    );
+  }
+
+  Widget _titre() {
+    return Row(
+      children: [
+        Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            color: rose,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Icon(Icons.shopping_cart_outlined, color: rouge),
+        ),
+        const SizedBox(width: 14),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Mon panier',
+                style: TextStyle(
+                  color: texte,
+                  fontSize: 27,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'Retrouvez vos pizzas et préparez votre commande.',
+                style: TextStyle(color: gris, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _contenu() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator(color: rouge));
+      return const [
+        SizedBox(height: 80),
+        Center(child: CircularProgressIndicator(color: rouge)),
+      ];
     }
 
     if (_erreur != null) {
-      return Center(child: Text(_erreur!, textAlign: TextAlign.center));
+      return [
+        const SizedBox(height: 60),
+        Text(_erreur!, textAlign: TextAlign.center),
+        const SizedBox(height: 16),
+        Center(
+          child: _boutonContour(Icons.refresh, 'Réessayer', _chargerPanier),
+        ),
+      ];
     }
 
     if (_articles.isEmpty) {
-      return const Center(child: Text('Votre panier est vide'));
+      return [
+        const SizedBox(height: 50),
+        const Icon(Icons.shopping_bag_outlined, size: 70, color: rouge),
+        const SizedBox(height: 16),
+        const Text(
+          'Votre panier est vide',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          "Vous n'avez pas encore ajouté de pizza.",
+          textAlign: TextAlign.center,
+          style: TextStyle(color: gris),
+        ),
+        const SizedBox(height: 20),
+        Center(
+          child: _boutonContour(
+            Icons.local_pizza_outlined,
+            'Découvrir nos pizzas',
+            _retour,
+          ),
+        ),
+      ];
     }
 
-    return RefreshIndicator(
-      onRefresh: _chargerPanier,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        itemCount: _articles.length,
-        itemBuilder: (context, index) => _carteArticle(_articles[index]),
+    return [
+      const Text(
+        'Votre sélection',
+        style: TextStyle(
+          color: texte,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
       ),
+      Text(
+        '$_nombreArticles article(s) dans votre panier',
+        style: const TextStyle(color: gris, fontSize: 13),
+      ),
+      const SizedBox(height: 10),
+      Align(
+        alignment: Alignment.centerRight,
+        child: _boutonContour(Icons.add, 'Ajouter une pizza', _retour),
+      ),
+      const SizedBox(height: 10),
+      for (final article in _articles) _carteArticle(article),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: _retour,
+          icon: const Icon(Icons.arrow_back, size: 18),
+          label: const Text('Continuer mes achats'),
+          style: TextButton.styleFrom(foregroundColor: rouge),
+        ),
+      ),
+      const SizedBox(height: 14),
+      _resume(),
+    ];
+  }
+
+  Widget _imagePizza(String? chemin) {
+    // Image par défaut, comme sur le web
+    final secours = Image.asset(
+      'assets/pizza-whole.png',
+      width: 95,
+      height: 95,
+      fit: BoxFit.cover,
+    );
+
+    if (chemin == null || chemin.isEmpty) return secours;
+
+    final adresse = chemin.startsWith('http')
+        ? chemin.replaceFirst('localhost', '10.0.2.2')
+        : '$serveur${chemin.startsWith('/') ? '' : '/'}$chemin';
+
+    return Image.network(
+      adresse,
+      width: 95,
+      height: 95,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => secours,
     );
   }
 
   Widget _carteArticle(dynamic article) {
     final garnitures = (article['garnitures'] as List?) ?? [];
+    final quantite = (article['quantite'] as num).toInt();
+    final prixUnitaire = article['prixUnitaire'] as num;
 
-    return Card(
-      color: Colors.white,
+    return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              article['nomPizza'],
-              style: const TextStyle(
-                color: rouge,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+      padding: const EdgeInsets.all(14),
+      decoration: _decorationCarte(),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: _imagePizza(article['imageUrl'] as String?),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text('Taille : ${article['nomTaille']}'),
-            Text('Pâte : ${article['nomPate']}'),
-            Text(
-              'Garnitures : '
-              '${garnitures.isEmpty ? 'Aucune' : garnitures.join(', ')}',
-            ),
-            const SizedBox(height: 8),
-            Text('Quantité : ${article['quantite']}'),
-            Text('Prix unitaire : ${_prix(article['prixUnitaire'])}'),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                _prix(article['sousTotal']),
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${article['nomPizza']}',
+                      style: const TextStyle(
+                        color: rouge,
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _detail('Taille', '${article['nomTaille']}'),
+                    _detail('Pâte', '${article['nomPate']}'),
+                    _detail(
+                      'Garnitures',
+                      garnitures.isEmpty ? 'Aucune' : garnitures.join(', '),
+                    ),
+                  ],
                 ),
               ),
+            ],
+          ),
+          const Divider(height: 24, color: rose),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _detail('Quantité', '$quantite'),
+              _detail('Prix unitaire', _prix(prixUnitaire)),
+            ],
+          ),
+          if (quantite > 1)
+            Align(
+              alignment: Alignment.centerRight,
+              child: _detail('Sous-total', _prix(prixUnitaire * quantite)),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _barreTotal() {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Text(
-          'Total : ${_prix(_total)}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: rouge,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
+  Widget _detail(String nom, String valeur) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '$nom : ',
+              style: const TextStyle(color: gris),
+            ),
+            TextSpan(
+              text: valeur,
+              style: const TextStyle(
+                color: texte,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
         ),
+        style: const TextStyle(fontSize: 13),
       ),
+    );
+  }
+
+  Widget _resume() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: _decorationCarte(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.receipt_long_outlined, color: rouge),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Résumé de la commande',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _ligne("Nombre d'articles", '$_nombreArticles'),
+          _ligne('Sous-total', _prix(_total)),
+          _ligne('Livraison', 'À confirmer'),
+          const Divider(height: 24, color: rose),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Total',
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                _prix(_total),
+                style: const TextStyle(
+                  color: rouge,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: _passerCommande,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: rouge,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: const Text('Passer à la commande'),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Vérifiez vos pizzas avant de confirmer votre commande.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: gris, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ligne(String nom, String valeur) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(nom, style: const TextStyle(color: gris)),
+          Text(valeur, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  BoxDecoration _decorationCarte() {
+    return BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(13),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.07),
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
+      ],
     );
   }
 }
