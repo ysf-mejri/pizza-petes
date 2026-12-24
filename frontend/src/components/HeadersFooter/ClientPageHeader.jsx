@@ -1,9 +1,10 @@
+
 import React from "react";
 import { NavLink, Link } from "react-router-dom";
 import { ShoppingCart, LogOut } from "lucide-react";
 import "./ClientPageHeader.css";
 
-function ClientPageHeader({ onLogout }) {
+function ClientPageHeader({ onLogout, nombreArticles = 0 }) {
   return (
     <header className="client-page-header">
 
@@ -24,13 +25,12 @@ function ClientPageHeader({ onLogout }) {
       </nav>
 
       <div className="client-page-actions">
-        <Link to="/panier" className="menu-cart-link">
+        <Link to="/client/panier" className="menu-cart-link">
           <ShoppingCart size={20} />
           Panier
-          <span className="menu-cart-count">0</span>
+          <span className="menu-cart-count">{nombreArticles}</span>
         </Link>
 
-        {/* Bouton affiché seulement si la page donne onLogout */}
         {onLogout && (
           <button
             type="button"

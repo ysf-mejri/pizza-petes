@@ -13,6 +13,7 @@ import { panierAPI } from "../services/api";
 
 import ClientPageHeader from "../components/HeadersFooter/ClientPageHeader";
 import Footer from "../components/HeadersFooter/Footer";
+import PanierBoutons from "./PanierBoutons";
 
 import "./Panier.css";
 
@@ -34,7 +35,7 @@ function Panier() {
     return `${API_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
   };
 
-  // Charger les articles du panier depuis le backend
+  // Charger les articles du panier
   const chargerPanier = useCallback(async () => {
     try {
       setChargement(true);
@@ -51,7 +52,7 @@ function Panier() {
     }
   }, []);
 
-  // Chargement initial et synchronisation du panier
+  // Chargement initial et synchronisation
   useEffect(() => {
     chargerPanier();
 
@@ -66,13 +67,13 @@ function Panier() {
     };
   }, [chargerPanier]);
 
-  // Calcul du nombre total d'articles
+  // Nombre total d'articles
   const nombreArticles = articles.reduce(
     (total, article) => total + Number(article.quantite || 0),
     0
   );
 
-  // Calcul du total
+  // Total du panier
   const total = articles.reduce(
     (somme, article) =>
       somme +
@@ -86,12 +87,11 @@ function Panier() {
     return `${Number(prix || 0).toFixed(2)} DT`;
   };
 
-  // Retour au menu
+  // Navigation
   const continuerAchats = () => {
     navigate("/client/menu");
   };
 
-  // Passer à la commande
   const passerCommande = () => {
     navigate("/client/validation-commande");
   };
@@ -113,7 +113,7 @@ function Panier() {
           Retour
         </button>
 
-        {/* TITRE */}
+        {/* Titre */}
         <section className="panier-introduction">
           <div className="panier-title-icon">
             <ShoppingCart size={27} />
@@ -179,7 +179,7 @@ function Panier() {
 
           <div className="panier-content">
 
-            {/* LISTE DES ARTICLES */}
+            {/* Liste des articles */}
             <section className="panier-items-section">
 
               <div className="panier-section-heading">
@@ -205,9 +205,7 @@ function Panier() {
 
                 {articles.map((article) => {
                   const quantite = Number(article.quantite || 0);
-
                   const prixUnitaire = Number(article.prixUnitaire || 0);
-
                   const sousTotalArticle = prixUnitaire * quantite;
 
                   return (
@@ -216,7 +214,7 @@ function Panier() {
                       key={article.idArticle}
                     >
 
-                      {/* IMAGE */}
+                      {/* Image */}
                       <div className="panier-article-image">
                         <img
                           src={obtenirImage(article.imageUrl)}
@@ -229,7 +227,7 @@ function Panier() {
                         />
                       </div>
 
-                      {/* INFORMATIONS */}
+                      {/* Informations */}
                       <div className="panier-article-infos">
 
                         <div className="panier-article-heading">
@@ -258,7 +256,7 @@ function Panier() {
 
                         </div>
 
-                        {/* COMMENTAIRE DE PERSONNALISATION */}
+                        {/* Commentaire */}
                         {article.commentaire?.trim() && (
                           <div className="panier-article-commentaire">
                             <strong>Commentaire :</strong>
@@ -271,6 +269,12 @@ function Panier() {
                           <div className="panier-quantite">
                             Quantité :
                             <strong>{quantite}</strong>
+
+                            {/* US10 : Modification et suppression */}
+                            <PanierBoutons
+                              article={article}
+                              onChange={chargerPanier}
+                            />
                           </div>
 
                           <p className="panier-prix-unitaire">
@@ -282,7 +286,7 @@ function Panier() {
 
                         </div>
 
-                        {/* SOUS-TOTAL : affiché uniquement si quantité > 1 */}
+                        {/* Sous-total */}
                         {quantite > 1 && (
                           <p className="panier-sous-total">
                             Sous-total :
@@ -300,7 +304,7 @@ function Panier() {
 
               </div>
 
-              {/* CONTINUER LES ACHATS */}
+              {/* Continuer les achats */}
               <button
                 type="button"
                 className="panier-back-menu"
@@ -312,7 +316,7 @@ function Panier() {
 
             </section>
 
-            {/* RÉSUMÉ DE LA COMMANDE */}
+            {/* Résumé de la commande */}
             <aside className="panier-summary">
 
               <div className="panier-summary-heading">

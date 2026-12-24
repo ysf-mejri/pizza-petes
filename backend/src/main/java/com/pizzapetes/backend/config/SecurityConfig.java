@@ -74,17 +74,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
 
-                        // Catalogue : consultation par CLIENT et ADMIN
+                        // Catalogue
                         .requestMatchers(HttpMethod.GET, "/api/admin/pizzas")
                         .hasAnyRole("CLIENT", "ADMIN")
 
-                        // Administration des pizzas : ADMIN uniquement
+                        // Administration des pizzas
                         .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
 
-                        // Gestion des utilisateurs : ADMIN uniquement
+                        // Gestion des utilisateurs
                         .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
 
-                        // Consultation des options par CLIENT et ADMIN
+                        // Consultation des options
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/tailles/**",
@@ -92,21 +92,26 @@ public class SecurityConfig {
                                 "/api/garnitures/**"
                         ).hasAnyRole("CLIENT", "ADMIN")
 
-                        // Gestion des options : ADMIN uniquement
+                        // Gestion des options
                         .requestMatchers(
                                 "/api/tailles/**",
                                 "/api/pates/**",
                                 "/api/garnitures/**"
                         ).hasRole("ADMIN")
 
-                        // Historique des commandes réservé au CLIENT
+                        // Historique des commandes
                         .requestMatchers("/api/client/**").hasRole("CLIENT")
 
-                        // Gestion des favoris : CLIENT uniquement
+                        // Création des commandes par le client
+                        .requestMatchers("/api/commandes", "/api/commandes/**")
+                        .hasRole("CLIENT")
+
+                        // Gestion des favoris
                         .requestMatchers("/api/favoris/**").hasRole("CLIENT")
 
-                        // Gestion du panier : CLIENT uniquement
-                        .requestMatchers("/api/panier", "/api/panier/**").hasRole("CLIENT")
+                        // Gestion du panier
+                        .requestMatchers("/api/panier", "/api/panier/**")
+                        .hasRole("CLIENT")
 
                         // Autres routes
                         .anyRequest().authenticated()

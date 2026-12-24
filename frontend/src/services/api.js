@@ -27,7 +27,6 @@ async function request(endpoint, options = {}) {
     ...options.headers,
   };
 
-  // Ajouter le token JWT si disponible
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -134,10 +133,8 @@ export const garnitureAPI = {
 // ======================================
 
 export const utilisateurAPI = {
-  // Récupérer la liste des utilisateurs
   getAll: () => request("/admin/utilisateurs"),
 
-  // Activer ou désactiver un compte utilisateur
   changerStatut: (id, actif) =>
     request(`/admin/utilisateurs/${id}/statut?actif=${actif}`, {
       method: "PATCH",
@@ -183,7 +180,7 @@ export const favoriAPI = {
 };
 
 // ======================================
-// GESTION DU PANIER
+// GESTION DU PANIER - US10
 // ======================================
 
 export const panierAPI = {
@@ -194,10 +191,21 @@ export const panierAPI = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
+  modifierQuantite: (idArticle, quantite) =>
+    request(`/panier/articles/${idArticle}`, {
+      method: "PUT",
+      body: JSON.stringify({ quantite }),
+    }),
+
+  supprimerArticle: (idArticle) =>
+    request(`/panier/articles/${idArticle}`, {
+      method: "DELETE",
+    }),
 };
 
 // ======================================
-// GESTION DES COMMANDES
+// GESTION DES COMMANDES - US12
 // ======================================
 
 export const commandeAPI = {

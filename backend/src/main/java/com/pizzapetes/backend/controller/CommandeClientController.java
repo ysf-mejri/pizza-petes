@@ -48,25 +48,4 @@ public class CommandeClientController {
                 commandeService.getDetailClient(id, principal.getName())
         );
     }
-
-    // ==========================================
-    // MARYEM : CREER / VALIDER UNE COMMANDE
-    // ==========================================
-
-    @PostMapping("/api/commandes")
-    public ResponseEntity<Map<String, Object>> creerCommande(
-            @RequestBody CreerCommandeRequest request,
-            Authentication authentication) {
-
-        String email = authentication.getName();
-
-        Long idCommande = commandeService.creerCommande(email, request);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                Map.of(
-                        "message", "Commande créée avec succès.",
-                        "idCommande", idCommande
-                )
-        );
-    }
 }
