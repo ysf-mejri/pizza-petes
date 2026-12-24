@@ -26,18 +26,24 @@ function SuiviCommande() {
     setChargement(true);
 
     try {
+      console.log("ID envoyé au backend :", idCommande);
+
       const data = await commandeAPI.getStatut(idCommande);
+
+      console.log("Réponse du backend :", data);
+
       setSuivi(data);
     } catch (error) {
-      if (error.message.includes("404")) {
+      console.error("Erreur suivi commande :", error);
+
+      const message = error?.message || "";
+
+      if (message.includes("404")) {
         setErreur("Commande introuvable.");
-      } else if (
-        error.message.includes("401") ||
-        error.message.includes("403")
-      ) {
+      } else if (message.includes("401") || message.includes("403")) {
         navigate("/login");
       } else {
-        setErreur("Impossible de charger le statut de la commande.");
+        setErreur("Impossible de charger le statut : " + message);
       }
     } finally {
       setChargement(false);

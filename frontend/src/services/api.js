@@ -214,4 +214,7 @@ export const commandeAPI = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
+  getStatut: (idCommande) =>
+    request(`/commandes/${idCommande}/statut`),
 };
