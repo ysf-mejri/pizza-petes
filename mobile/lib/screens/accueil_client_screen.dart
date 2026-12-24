@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'profil_screen.dart';
+import 'personnaliser_pizza_screen.dart';
+import 'menu_screen.dart';
+import 'favoris_screen.dart';
+import 'historique_commandes_screen.dart';
+import 'panier_screen.dart';
 
 class AccueilClientScreen extends StatelessWidget {
   const AccueilClientScreen({super.key});
@@ -44,9 +49,10 @@ class AccueilClientScreen extends StatelessWidget {
     await preferences.remove('token');
     await preferences.remove('role');
 
+    PanierCompteurService.nombreArticles.value = 0;
+
     if (!context.mounted) return;
 
-    // Retour à la page d'accueil de l'application.
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -57,6 +63,61 @@ class AccueilClientScreen extends StatelessWidget {
         builder: (context) => const ProfilScreen(),
       ),
     );
+  }
+
+  void _ouvrirPersonnalisation(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const PersonnaliserPizzaScreen(),
+      ),
+    );
+  }
+
+  // Ouvrir le catalogue des pizzas.
+  void _ouvrirCatalogue(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const MenuScreen(),
+      ),
+    );
+  }
+
+  // Ouvrir les pizzas favorites.
+  void _ouvrirFavoris(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const FavorisScreen(),
+      ),
+    );
+  }
+
+  // Ouvrir l'historique des commandes.
+  void _ouvrirHistorique(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const HistoriqueCommandesScreen(),
+      ),
+    );
+  }
+
+  // Ouvrir le panier et actualiser son compteur au retour.
+  Future<void> _ouvrirPanier(BuildContext context) async {
+    await PanierCompteurService.actualiser();
+
+    if (!context.mounted) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const PanierScreen(),
+      ),
+    );
+
+    await PanierCompteurService.actualiser();
   }
 
   void _fonctionnaliteBientotDisponible(BuildContext context) {
@@ -82,7 +143,7 @@ class AccueilClientScreen extends StatelessWidget {
           ),
           Positioned.fill(
             child: Container(
-              color: creme.withValues(alpha: 0.86),
+              color: creme.withValues(alpha: 0.84),
             ),
           ),
           SafeArea(
@@ -107,7 +168,7 @@ class AccueilClientScreen extends StatelessWidget {
                               backgroundColor: orange,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
+                                horizontal: 22,
                                 vertical: 12,
                               ),
                               shape: RoundedRectangleBorder(
@@ -116,6 +177,7 @@ class AccueilClientScreen extends StatelessWidget {
                             ),
                           ),
                         ),
+
                         const SizedBox(height: 22),
 
                         const Text(
@@ -138,29 +200,15 @@ class AccueilClientScreen extends StatelessWidget {
                             height: 1.5,
                           ),
                         ),
+
                         const SizedBox(height: 25),
 
                         _construireSectionServices(context),
+
                         const SizedBox(height: 20),
 
-                        _construireCarte(
-                          icone: Icons.shopping_cart_outlined,
-                          titre: 'Mon panier',
-                          description:
-                              'Retrouvez vos pizzas, gérez votre panier '
-                              'et validez votre commande.',
-                          onPressed: null,
-                        ),
-                        const SizedBox(height: 18),
+                        _construireSectionCommandes(context),
 
-                        _construireCarte(
-                          icone: Icons.inventory_2_outlined,
-                          titre: 'Suivi de commande',
-                          description:
-                              "Suivez l'avancement de votre commande "
-                              'et restez informé.',
-                          onPressed: null,
-                        ),
                         const SizedBox(height: 20),
 
                         _construireFooter(),
@@ -234,18 +282,19 @@ class AccueilClientScreen extends StatelessWidget {
     );
   }
 
+  // Première section : Catalogue, Personnaliser, Favoris et Surprise Me.
   Widget _construireSectionServices(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.96),
+        color: Colors.white.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -253,88 +302,229 @@ class AccueilClientScreen extends StatelessWidget {
         children: [
           const Text(
             'Nos services',
+            textAlign: TextAlign.center,
             style: TextStyle(
               color: rouge,
-              fontSize: 23,
+              fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           const Text(
-            'Laissez libre cours à votre créativité et découvrez '
-            'toutes les possibilités gourmandes.',
+            'Découvrez notre menu et toutes les possibilités '
+            'gourmandes que nous vous proposons.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Color(0xFF666666),
               fontSize: 14,
-              height: 1.6,
+              height: 1.7,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 25),
 
-          _construireCarte(
-            icone: Icons.local_pizza_outlined,
-            titre: 'Personnaliser',
-            description:
-                'Créez votre pizza idéale en choisissant vos '
-                'ingrédients préférés.',
-            onPressed: () => _fonctionnaliteBientotDisponible(context),
-          ),
-          const SizedBox(height: 15),
-
-          _construireCarte(
-            icone: Icons.favorite_border,
-            titre: 'Favoris',
-            description: 'Retrouvez facilement vos pizzas préférées.',
-            onPressed: null,
-          ),
-          const SizedBox(height: 15),
-
-          _construireCarte(
-            icone: Icons.history,
-            titre: 'Historique',
-            description:
-                'Consultez vos anciennes commandes et retrouvez '
-                'vos choix.',
-            onPressed: () => _fonctionnaliteBientotDisponible(context),
-          ),
-          const SizedBox(height: 15),
-
-          _construireCarte(
-            icone: Icons.auto_awesome,
-            titre: 'Surprise Me!',
-            description:
-                'Découvrez une pizza surprise et profitez '
-                "d'une offre spéciale.",
-            onPressed: null,
+          _construireGrille(
+            context,
+            espacement: 15,
+            largeurMax: 280,
+            cartes: [
+              _construireCarte(
+                context: context,
+                icone: Icons.menu_book_outlined,
+                titre: 'Catalogue',
+                description:
+                    'Découvrez notre menu et choisissez parmi '
+                    'nos délicieuses pizzas.',
+                onPressed: () => _ouvrirCatalogue(context),
+              ),
+              _construireCarte(
+                context: context,
+                icone: Icons.local_pizza_outlined,
+                titre: 'Personnaliser',
+                description:
+                    'Créez votre pizza idéale en choisissant '
+                    'vos ingrédients préférés.',
+                onPressed: () => _ouvrirPersonnalisation(context),
+              ),
+              _construireCarte(
+                context: context,
+                icone: Icons.favorite_border,
+                titre: 'Favoris',
+                description:
+                    'Retrouvez facilement vos pizzas préférées.',
+                onPressed: () => _ouvrirFavoris(context),
+              ),
+              _construireCarte(
+                context: context,
+                icone: Icons.auto_awesome,
+                titre: 'Surprise Me!',
+                description:
+                    'Découvrez une pizza surprise et profitez '
+                    "d'une offre spéciale.",
+                onPressed: null,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
+  // Deuxième section : panier, historique et suivi.
+  Widget _construireSectionCommandes(BuildContext context) {
+    return _construireGrille(
+      context,
+      espacement: 15,
+      largeurMax: 380,
+      cartes: [
+        _construireCarte(
+          context: context,
+          icone: Icons.shopping_cart_outlined,
+          titre: 'Mon panier',
+          description:
+              'Retrouvez vos pizzas, gérez votre panier '
+              'et validez votre commande.',
+          onPressed: () => _ouvrirPanier(context),
+          carteBlanche: true,
+          afficherCompteur: true,
+        ),
+        _construireCarte(
+          context: context,
+          icone: Icons.history,
+          titre: 'Historique',
+          description:
+              'Consultez vos anciennes commandes et retrouvez '
+              'vos choix.',
+          onPressed: () => _ouvrirHistorique(context),
+          carteBlanche: true,
+        ),
+        _construireCarte(
+          context: context,
+          icone: Icons.inventory_2_outlined,
+          titre: 'Suivi de commande',
+          description:
+              "Suivez l'avancement de votre commande "
+              'et restez informé.',
+          onPressed: null,
+          carteBlanche: true,
+        ),
+      ],
+    );
+  }
+
+  // Grille responsive : le nombre de colonnes dépend de la largeur disponible.
+  Widget _construireGrille(
+    BuildContext context, {
+    required List<Widget> cartes,
+    required double largeurMax,
+    required double espacement,
+  }) {
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final largeur = contraintes.maxWidth;
+
+        final nombreColonnes = largeur >= largeurMax * 4 + espacement * 3
+            ? 4
+            : largeur >= largeurMax * 2 + espacement
+                ? 2
+                : 1;
+
+        final largeurCarte =
+            (largeur - espacement * (nombreColonnes - 1)) /
+                nombreColonnes;
+
+        return Wrap(
+          spacing: espacement,
+          runSpacing: espacement,
+          children: cartes.map((carte) {
+            return SizedBox(
+              width: largeurCarte,
+              child: carte,
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
   Widget _construireCarte({
+    required BuildContext context,
     required IconData icone,
     required String titre,
     required String description,
     required VoidCallback? onPressed,
+    bool carteBlanche = false,
+    bool afficherCompteur = false,
   }) {
+    Widget construireIcone() {
+      return Icon(
+        icone,
+        color: rouge,
+        size: 34,
+      );
+    }
+
+    final Widget iconeWidget = afficherCompteur
+        ? ValueListenableBuilder<int>(
+            valueListenable: PanierCompteurService.nombreArticles,
+            builder: (context, nombre, child) {
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  construireIcone(),
+                  if (nombre > 0)
+                    Positioned(
+                      right: -12,
+                      top: -9,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 20,
+                          minHeight: 20,
+                        ),
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: orange,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          nombre > 99 ? '99+' : '$nombre',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          )
+        : construireIcone();
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: creme,
-        border: Border.all(color: orange, width: 2),
+        color: carteBlanche ? Colors.white : creme,
+        border: carteBlanche
+            ? null
+            : Border.all(color: orange, width: 2),
         borderRadius: BorderRadius.circular(12),
+        boxShadow: carteBlanche
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.10),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
       child: Column(
         children: [
-          Icon(
-            icone,
-            color: rouge,
-            size: 34,
-          ),
-          const SizedBox(height: 10),
+          iconeWidget,
+          const SizedBox(height: 12),
           Text(
             titre,
             textAlign: TextAlign.center,
@@ -344,7 +534,7 @@ class AccueilClientScreen extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             description,
             textAlign: TextAlign.center,
@@ -354,7 +544,7 @@ class AccueilClientScreen extends StatelessWidget {
               height: 1.6,
             ),
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
