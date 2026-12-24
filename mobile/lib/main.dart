@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
-
+import 'screens/login_screen.dart';
+import 'screens/catalogue_screen.dart';
 void main() {
   runApp(const MyApp());
 }
@@ -86,7 +87,14 @@ class HomeHeader extends StatelessWidget {
           Row(
             children: [
               OutlinedButton(
-                onPressed: () {},
+                onPressed: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const LoginScreen(),
+    ),
+  );
+},
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.red,
                   side: const BorderSide(
@@ -280,6 +288,37 @@ class HomeHero extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 25),
+
+ElevatedButton.icon(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const CatalogueScreen(),
+      ),
+    );
+  },
+  icon: const Icon(Icons.restaurant_menu),
+  label: const Text(
+    'Découvrir nos pizzas',
+    style: TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 16,
+    ),
+  ),
+  style: ElevatedButton.styleFrom(
+    backgroundColor: AppColors.orange,
+    foregroundColor: Colors.white,
+    padding: const EdgeInsets.symmetric(
+      horizontal: 24,
+      vertical: 17,
+    ),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+    ),
+  ),
+),
               ],
             ),
           ),
