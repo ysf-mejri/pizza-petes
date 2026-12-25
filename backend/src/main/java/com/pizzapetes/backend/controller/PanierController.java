@@ -1,3 +1,4 @@
+
 package com.pizzapetes.backend.controller;
 
 import com.pizzapetes.backend.dto.AjouterAuPanierRequest;
@@ -24,7 +25,7 @@ public class PanierController {
         this.panierService = panierService;
     }
 
-    // Ajouter une pizza au panier
+    // Ajouter une pizza
     @PostMapping("/ajouter")
     public ResponseEntity<?> ajouterAuPanier(
             @RequestBody AjouterAuPanierRequest request,
@@ -44,7 +45,7 @@ public class PanierController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Consulter le panier du client connecté
+    // Consulter le panier
     @GetMapping
     public ResponseEntity<List<ArticlePanierResponse>> consulterPanier(
             Authentication authentication) {
@@ -57,13 +58,49 @@ public class PanierController {
         return ResponseEntity.ok(articles);
     }
 
-    // Erreurs de saisie : un message lisible au lieu d'une erreur 500 vide
+    // Modifier la quantité d'un article
+    @PatchMapping("/{idArticle}/quantite")
+    public ResponseEntity<?> modifierQuantite(
+            @PathVariable Long idArticle,
+            @RequestParam int quantite,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        ArticlePanier article = panierService.modifierQuantite(
+                email,
+                idArticle,
+                quantite
+        );
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Quantité modifiée avec succès.");
+        response.put("idArticle", article.getIdArticle());
+        response.put("quantite", article.getQuantite());
+
+        return ResponseEntity.ok(response);
+    }
+
+    // Supprimer un article
+    @DeleteMapping("/{idArticle}")
+    public ResponseEntity<?> supprimerArticle(
+            @PathVariable Long idArticle,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        panierService.supprimerArticle(email, idArticle);
+
+        return ResponseEntity.ok(
+                Map.of("message", "Article supprimé du panier avec succès.")
+        );
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> gererErreurSaisie(
             IllegalArgumentException e) {
 
-        return ResponseEntity
-                .badRequest()
+        return ResponseEntity.badRequest()
                 .body(Map.of("message", e.getMessage()));
     }
 }

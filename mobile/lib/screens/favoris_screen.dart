@@ -1,8 +1,14 @@
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/favoris_service.dart';
 import '../services/personnalisation_service.dart';
+import '../services/historique_service.dart';
+
+import 'accueil_client_screen.dart';
 import 'menu_screen.dart';
 import 'personnaliser_pizza_screen.dart';
 import 'historique_commandes_screen.dart';
@@ -21,14 +27,22 @@ class _FavorisScreenState extends State<FavorisScreen> {
   static const Color orange = Color(0xFFF4A300);
   static const Color creme = Color(0xFFFFF8F0);
 
+  static const String cleCommandesFavorites = 'commandes_favorites';
+
   final FavorisService _favorisService = FavorisService();
-  final PersonnalisationService _pizzaService = PersonnalisationService();
+  final PersonnalisationService _pizzaService =
+      PersonnalisationService();
+  final HistoriqueService _historiqueService = HistoriqueService();
 
   final ScrollController navigationController = ScrollController();
 
   List<dynamic> favoris = [];
+  List<Map<String, dynamic>> commandesFavorites = [];
+
   final Set<int> suppressionsEnCours = {};
   final Set<int> ajoutsEnCours = {};
+  final Set<String> suppressionsCommandesEnCours = {};
+  final Set<String> ajoutsCommandesEnCours = {};
 
   bool chargement = true;
   String? erreur;
@@ -56,6 +70,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
 
     try {
       final resultat = await _favorisService.getFavoris();
+      await chargerCommandesFavorites();
 
       if (!mounted) return;
 
@@ -64,6 +79,8 @@ class _FavorisScreenState extends State<FavorisScreen> {
         chargement = false;
       });
     } catch (e) {
+      await chargerCommandesFavorites();
+
       if (!mounted) return;
 
       setState(() {
@@ -73,30 +90,130 @@ class _FavorisScreenState extends State<FavorisScreen> {
     }
   }
 
+  Future<void> chargerCommandesFavorites() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final donnees =
+          prefs.getStringList(cleCommandesFavorites) ?? [];
+
+      final resultat = <Map<String, dynamic>>[];
+
+      for (final element in donnees) {
+        try {
+          final decoded = jsonDecode(element);
+          if (decoded is Map) {
+            resultat.add(Map<String, dynamic>.from(decoded));
+          }
+        } catch (e) {
+          debugPrint('Commande favorite invalide : $e');
+        }
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        commandesFavorites = resultat;
+      });
+    } catch (e) {
+      debugPrint('Erreur chargement commandes favorites : $e');
+    }
+  }
+
+  Future<void> supprimerCommandeFavorite(
+    Map<String, dynamic> commande,
+  ) async {
+    final id = commande['idCommande']?.toString();
+
+    if (id == null || id.isEmpty) return;
+    if (suppressionsCommandesEnCours.contains(id)) return;
+
+    setState(() {
+      suppressionsCommandesEnCours.add(id);
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final donnees =
+          prefs.getStringList(cleCommandesFavorites) ?? [];
+
+      donnees.removeWhere((element) {
+        try {
+          final decoded = jsonDecode(element);
+          return decoded['idCommande']?.toString() == id;
+        } catch (_) {
+          return false;
+        }
+      });
+
+      await prefs.setStringList(cleCommandesFavorites, donnees);
+
+      if (!mounted) return;
+
+      setState(() {
+        commandesFavorites.removeWhere(
+          (element) => element['idCommande']?.toString() == id,
+        );
+        suppressionsCommandesEnCours.remove(id);
+      });
+
+      afficherMessage('Commande supprimée des favoris.');
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        suppressionsCommandesEnCours.remove(id);
+      });
+
+      afficherMessage(
+        'Impossible de supprimer cette commande des favoris.',
+      );
+    }
+  }
+
   int identifiant(dynamic valeur) {
     if (valeur is num) return valeur.toInt();
     return int.tryParse(valeur?.toString() ?? '') ?? 0;
   }
 
-  int recupererIdPizza(Map pizza) {
-    final champs = [
-      'idPizza',
-      'id',
-      'pizzaId',
-      'id_pizza',
-    ];
-
-    for (final champ in champs) {
-      final id = identifiant(pizza[champ]);
-      if (id > 0) return id;
+  int recupererIdDepuisValeur(
+    dynamic valeur,
+    List<String> champs,
+  ) {
+    if (valeur is Map) {
+      for (final champ in champs) {
+        final id = identifiant(valeur[champ]);
+        if (id > 0) return id;
+      }
     }
 
-    return 0;
+    return identifiant(valeur);
+  }
+
+  int recupererIdPizza(Map pizza) {
+    return recupererIdDepuisValeur(
+      pizza,
+      ['idPizza', 'id', 'pizzaId', 'id_pizza'],
+    );
   }
 
   String formaterPrix(dynamic prix) {
     final valeur = double.tryParse(prix?.toString() ?? '') ?? 0;
     return '${valeur.toStringAsFixed(2)} DT';
+  }
+
+  String formaterDate(dynamic date) {
+    if (date == null) return 'Date non disponible';
+
+    try {
+      final valeur = DateTime.parse(date.toString()).toLocal();
+
+      final jour = valeur.day.toString().padLeft(2, '0');
+      final mois = valeur.month.toString().padLeft(2, '0');
+
+      return '$jour/$mois/${valeur.year}';
+    } catch (_) {
+      return date.toString();
+    }
   }
 
   String imageUrl(dynamic chemin) {
@@ -136,9 +253,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
 
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const PanierScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const PanierScreen()),
     );
 
     if (!mounted) return;
@@ -146,16 +261,11 @@ class _FavorisScreenState extends State<FavorisScreen> {
     await PanierCompteurService.actualiser();
   }
 
-  int recupererIdOption(
-    Map option,
-    List<String> champs,
-  ) {
+  int recupererIdOption(Map option, List<String> champs) {
     for (final champ in champs) {
       final id = identifiant(option[champ]);
-
       if (id > 0) return id;
     }
-
     return 0;
   }
 
@@ -204,11 +314,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
         if (garniture is Map) {
           id = recupererIdOption(
             garniture,
-            [
-              'idGarniture',
-              'id',
-              'garnitureId',
-            ],
+            ['idGarniture', 'id', 'garnitureId'],
           );
         } else {
           id = identifiant(garniture);
@@ -223,14 +329,36 @@ class _FavorisScreenState extends State<FavorisScreen> {
     return resultat;
   }
 
-  // Ajouter une pizza favorite directement au panier.
+  List<int> recupererIdsGarnituresCommande(dynamic valeur) {
+    final ids = <int>[];
+
+    if (valeur is List) {
+      for (final element in valeur) {
+        final id = recupererIdDepuisValeur(
+          element,
+          [
+            'idGarniture',
+            'id',
+            'garnitureId',
+            'id_garniture',
+          ],
+        );
+
+        if (id > 0 && !ids.contains(id)) {
+          ids.add(id);
+        }
+      }
+    }
+
+    return ids;
+  }
+
+  // AJOUT AU PANIER AVEC DIAGNOSTIC COMPLET
   Future<void> ajouterAuPanier(Map pizza) async {
     final idPizza = recupererIdPizza(pizza);
 
     if (idPizza <= 0) {
-      afficherMessage(
-        'Identifiant de pizza invalide. Vérifiez les données des favoris.',
-      );
+      afficherMessage('Identifiant de pizza invalide.');
       return;
     }
 
@@ -241,8 +369,25 @@ class _FavorisScreenState extends State<FavorisScreen> {
     });
 
     try {
+      debugPrint('========== DIAGNOSTIC PANIER ==========');
+
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+
+      debugPrint('TOKEN PRESENT : ${token != null && token.isNotEmpty}');
+      debugPrint('ID PIZZA : $idPizza');
+
+      if (token == null || token.isEmpty) {
+        throw Exception(
+          'Aucun token trouvé. Veuillez vous reconnecter.',
+        );
+      }
+
       final tailles = await _pizzaService.getTailles();
       final pates = await _pizzaService.getPates();
+
+      debugPrint('TAILES BACKEND : $tailles');
+      debugPrint('PATES BACKEND : $pates');
 
       final idTaille = trouverOptionParNom(
         options: tailles,
@@ -258,19 +403,24 @@ class _FavorisScreenState extends State<FavorisScreen> {
         champsNom: ['nom', 'nomPate', 'libelle'],
       );
 
+      debugPrint('ID TAILLE : $idTaille');
+      debugPrint('ID PATE : $idPate');
+
       if (idTaille <= 0) {
         throw Exception(
-          'La taille Moyenne est introuvable dans la liste des tailles.',
+          'Taille Moyenne introuvable. Vérifiez la réponse de /api/tailles.',
         );
       }
 
       if (idPate <= 0) {
         throw Exception(
-          'La pâte Classique est introuvable dans la liste des pâtes.',
+          'Pâte Classique introuvable. Vérifiez la réponse de /api/pates.',
         );
       }
 
       final garnitureIds = recupererGarnituresBase(pizza);
+
+      debugPrint('GARNITURES : $garnitureIds');
 
       final resultat = await _pizzaService.ajouterAuPanier(
         idPizza: idPizza,
@@ -281,11 +431,12 @@ class _FavorisScreenState extends State<FavorisScreen> {
         commentaire: '',
       );
 
+      debugPrint('REPONSE BACKEND : $resultat');
+
       await PanierCompteurService.actualiser();
 
       if (!mounted) return;
 
-      // Confirmation de l'ajout au panier.
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
@@ -296,26 +447,18 @@ class _FavorisScreenState extends State<FavorisScreen> {
             ),
             title: const Row(
               children: [
-                Icon(
-                  Icons.check_circle,
-                  color: Colors.green,
-                  size: 28,
-                ),
+                Icon(Icons.check_circle, color: Colors.green, size: 28),
                 SizedBox(width: 10),
-                Expanded(
-                  child: Text('Ajout réussi'),
-                ),
+                Expanded(child: Text('Ajout réussi')),
               ],
             ),
             content: Text(
               resultat['message']?.toString() ??
-                  '${pizza['nom'] ?? 'Pizza'} a été ajoutée à votre panier.',
+                  '${pizza['nom'] ?? 'Pizza'} a été ajoutée au panier.',
             ),
             actions: [
               TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                },
+                onPressed: () => Navigator.pop(dialogContext),
                 child: const Text(
                   'Continuer',
                   style: TextStyle(color: rougeFonce),
@@ -338,8 +481,8 @@ class _FavorisScreenState extends State<FavorisScreen> {
         },
       );
     } catch (e, stackTrace) {
-      debugPrint('ERREUR AJOUT FAVORI AU PANIER : $e');
-      debugPrint('DÉTAIL ERREUR : $stackTrace');
+      debugPrint('ERREUR AJOUT FAVORI : $e');
+      debugPrint('STACK TRACE : $stackTrace');
 
       if (!mounted) return;
 
@@ -355,13 +498,219 @@ class _FavorisScreenState extends State<FavorisScreen> {
     }
   }
 
+  Future<void> recommanderCommande(
+    Map<String, dynamic> commande,
+  ) async {
+    final idCommande = identifiant(commande['idCommande']);
+
+    if (idCommande <= 0) {
+      afficherMessage('Identifiant de commande invalide.');
+      return;
+    }
+
+    final cleId = idCommande.toString();
+
+    if (ajoutsCommandesEnCours.contains(cleId)) return;
+
+    final confirmation = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Confirmer la recommandation',
+            style: TextStyle(
+              color: rougeFonce,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: const Text(
+            'Vous voulez vraiment ajouter les pizzas de cette commande au panier ?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Non, annuler'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: rouge,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Oui, ajouter au panier'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmation != true || !mounted) return;
+
+    setState(() {
+      ajoutsCommandesEnCours.add(cleId);
+    });
+
+    try {
+      final details =
+          await _historiqueService.getDetailCommande(idCommande);
+
+      debugPrint('DETAIL COMMANDE : $details');
+
+      final dynamic donneesLignes =
+          details['lignes'] ??
+          details['lignesCommande'] ??
+          details['details'];
+
+      if (donneesLignes is! List || donneesLignes.isEmpty) {
+        throw Exception('Aucune pizza trouvée dans cette commande.');
+      }
+
+      int nombreAjoute = 0;
+
+      for (final element in donneesLignes) {
+        if (element is! Map) continue;
+
+        final ligne = Map<String, dynamic>.from(element);
+
+        int idPizza = recupererIdDepuisValeur(
+          ligne['pizza'],
+          ['idPizza', 'id', 'pizzaId', 'id_pizza'],
+        );
+
+        if (idPizza <= 0) {
+          idPizza = recupererIdDepuisValeur(
+            ligne,
+            ['idPizza', 'pizzaId', 'id_pizza'],
+          );
+        }
+
+        int idTaille = recupererIdDepuisValeur(
+          ligne['taille'],
+          ['idTaille', 'id', 'tailleId', 'id_taille'],
+        );
+
+        if (idTaille <= 0) {
+          idTaille = recupererIdDepuisValeur(
+            ligne,
+            ['idTaille', 'tailleId', 'id_taille'],
+          );
+        }
+
+        int idPate = recupererIdDepuisValeur(
+          ligne['pate'],
+          ['idPate', 'id', 'pateId', 'id_pate'],
+        );
+
+        if (idPate <= 0) {
+          idPate = recupererIdDepuisValeur(
+            ligne,
+            ['idPate', 'pateId', 'id_pate'],
+          );
+        }
+
+        if (idPizza <= 0 || idTaille <= 0 || idPate <= 0) {
+          debugPrint('LIGNE INVALIDE : $ligne');
+          throw Exception(
+            'Impossible de récupérer la pizza, sa taille ou sa pâte.',
+          );
+        }
+
+        final garnitureIds = recupererIdsGarnituresCommande(
+          ligne['garnitures'] ??
+              ligne['garnitureIds'] ??
+              ligne['garniture'],
+        );
+
+        final quantite = identifiant(ligne['quantite']);
+        final commentaire = ligne['commentaire']?.toString() ?? '';
+
+        await _pizzaService.ajouterAuPanier(
+          idPizza: idPizza,
+          idTaille: idTaille,
+          idPate: idPate,
+          garnitureIds: garnitureIds,
+          quantite: quantite > 0 ? quantite : 1,
+          commentaire: commentaire,
+        );
+
+        nombreAjoute++;
+      }
+
+      if (nombreAjoute == 0) {
+        throw Exception('Aucune pizza valide à ajouter.');
+      }
+
+      await PanierCompteurService.actualiser();
+
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: const Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.green, size: 28),
+                SizedBox(width: 10),
+                Expanded(child: Text('Ajout réussi')),
+              ],
+            ),
+            content: Text(
+              '$nombreAjoute ligne(s) de votre ancienne commande ont été ajoutées au panier.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Continuer'),
+              ),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  ouvrirPanier();
+                },
+                icon: const Icon(Icons.shopping_cart),
+                label: const Text('Voir le panier'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: rouge,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    } catch (e, stackTrace) {
+      debugPrint('ERREUR RECOMMANDATION : $e');
+      debugPrint('$stackTrace');
+
+      if (!mounted) return;
+
+      afficherMessage(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          ajoutsCommandesEnCours.remove(cleId);
+        });
+      }
+    }
+  }
+
   void naviguer(String destination) {
     switch (destination) {
       case 'Accueil':
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
-            builder: (_) => const MenuScreen(),
+            builder: (_) => const AccueilClientScreen(),
           ),
           (route) => false,
         );
@@ -370,9 +719,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
       case 'Menu':
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => const MenuScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const MenuScreen()),
         );
         break;
 
@@ -389,9 +736,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
         break;
 
       case 'Suggestions':
-        afficherMessage(
-          'Suggestions sera bientôt disponible.',
-        );
+        afficherMessage('Suggestions sera bientôt disponible.');
         break;
     }
   }
@@ -417,9 +762,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
   Future<void> supprimerFavori(Map pizza) async {
     final id = recupererIdPizza(pizza);
 
-    if (id <= 0 || suppressionsEnCours.contains(id)) {
-      return;
-    }
+    if (id <= 0 || suppressionsEnCours.contains(id)) return;
 
     setState(() {
       suppressionsEnCours.add(id);
@@ -470,13 +813,11 @@ class _FavorisScreenState extends State<FavorisScreen> {
                   width: 85,
                   height: 55,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return const Icon(
-                      Icons.local_pizza,
-                      color: rouge,
-                      size: 42,
-                    );
-                  },
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.local_pizza,
+                    color: rouge,
+                    size: 42,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
@@ -555,14 +896,8 @@ class _FavorisScreenState extends State<FavorisScreen> {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 children: [
-                  construireLienNavigation(
-                    'Accueil',
-                    Icons.home_outlined,
-                  ),
-                  construireLienNavigation(
-                    'Menu',
-                    Icons.menu_book_outlined,
-                  ),
+                  construireLienNavigation('Accueil', Icons.home_outlined),
+                  construireLienNavigation('Menu', Icons.menu_book_outlined),
                   construireLienNavigation(
                     'Suggestions',
                     Icons.auto_awesome_outlined,
@@ -580,11 +915,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
               ),
             ),
           ),
-          Container(
-            height: 2,
-            width: double.infinity,
-            color: orange,
-          ),
+          Container(height: 2, width: double.infinity, color: orange),
         ],
       ),
     );
@@ -605,10 +936,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
         decoration: BoxDecoration(
           border: actif
               ? const Border(
-                  bottom: BorderSide(
-                    color: orange,
-                    width: 3,
-                  ),
+                  bottom: BorderSide(color: orange, width: 3),
                 )
               : null,
         ),
@@ -652,16 +980,14 @@ class _FavorisScreenState extends State<FavorisScreen> {
       width: double.infinity,
       height: 175,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
-          color: creme,
-          child: const Icon(
-            Icons.local_pizza,
-            size: 65,
-            color: orange,
-          ),
-        );
-      },
+      errorBuilder: (_, __, ___) => Container(
+        color: creme,
+        child: const Icon(
+          Icons.local_pizza,
+          size: 65,
+          color: orange,
+        ),
+      ),
     );
   }
 
@@ -768,9 +1094,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
                                 size: 18,
                               ),
                         label: Text(
-                          ajoutEnCours
-                              ? 'Ajout...'
-                              : 'Ajouter au panier',
+                          ajoutEnCours ? 'Ajout...' : 'Ajouter au panier',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
@@ -813,16 +1137,12 @@ class _FavorisScreenState extends State<FavorisScreen> {
                       suppressionEnCours
                           ? 'Suppression...'
                           : 'Supprimer des favoris',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: rouge,
                       side: const BorderSide(color: rouge),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -837,59 +1157,213 @@ class _FavorisScreenState extends State<FavorisScreen> {
     );
   }
 
+  Widget construireCarteCommande(
+    Map<String, dynamic> commande,
+  ) {
+    final id = commande['idCommande']?.toString() ?? '?';
+    final statut =
+        commande['statut']?.toString() ?? 'Statut indisponible';
+
+    final suppressionEnCours =
+        suppressionsCommandesEnCours.contains(id);
+    final ajoutEnCours = ajoutsCommandesEnCours.contains(id);
+
+    return Card(
+      color: Colors.white,
+      elevation: 3,
+      shadowColor: rouge.withValues(alpha: 0.12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: orange, width: 0.7),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.receipt_long, color: rouge, size: 24),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    'Commande #$id',
+                    style: const TextStyle(
+                      color: rougeFonce,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Retirer des commandes favorites',
+                  onPressed: suppressionEnCours
+                      ? null
+                      : () => supprimerCommandeFavorite(commande),
+                  icon: suppressionEnCours
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: rouge,
+                          ),
+                        )
+                      : const Icon(Icons.favorite, color: rouge),
+                ),
+              ],
+            ),
+            const Divider(),
+            ligneInformation(
+              Icons.calendar_today_outlined,
+              'Date',
+              formaterDate(commande['dateCommande']),
+            ),
+            const SizedBox(height: 8),
+            ligneInformation(Icons.info_outline, 'Statut', statut),
+            const SizedBox(height: 8),
+            ligneInformation(
+              Icons.payments_outlined,
+              'Total',
+              formaterPrix(commande['total']),
+            ),
+            if (commande['methode'] != null) ...[
+              const SizedBox(height: 8),
+              ligneInformation(
+                Icons.payment,
+                'Paiement',
+                commande['methode'].toString(),
+              ),
+            ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: ajoutEnCours
+                    ? null
+                    : () => recommanderCommande(commande),
+                icon: ajoutEnCours
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.shopping_cart_outlined),
+                label: Text(
+                  ajoutEnCours ? 'Ajout au panier...' : 'Recommander',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: rouge,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Cette commande est enregistrée dans vos favoris.',
+              style: TextStyle(color: Colors.black54, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget ligneInformation(
+    IconData icone,
+    String titre,
+    String valeur,
+  ) {
+    return Row(
+      children: [
+        Icon(icone, color: orange, size: 18),
+        const SizedBox(width: 8),
+        Text(
+          '$titre : ',
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            valeur,
+            style: const TextStyle(color: Colors.black87),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget construireSectionCommandesFavorites() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(color: orange, thickness: 1.2, height: 35),
+        const Text(
+          'Mes commandes favorites',
+          style: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.bold,
+            color: rougeFonce,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Retrouvez ici les commandes que vous avez enregistrées avec le cœur.',
+          style: TextStyle(color: Colors.black54, fontSize: 13),
+        ),
+        const SizedBox(height: 16),
+        if (commandesFavorites.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: orange.withValues(alpha: 0.6)),
+            ),
+            child: const Column(
+              children: [
+                Icon(Icons.favorite_border, size: 42, color: orange),
+                SizedBox(height: 9),
+                Text(
+                  'Vous n’avez aucune commande favorite.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.black54),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'Ouvrez Mes commandes et cliquez sur le cœur d’une commande.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Colors.black45),
+                ),
+              ],
+            ),
+          )
+        else
+          ...commandesFavorites.map(
+            (commande) => Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: construireCarteCommande(commande),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget construireContenu() {
     if (chargement) {
       return const Center(
         child: CircularProgressIndicator(color: rouge),
-      );
-    }
-
-    if (erreur != null) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          const SizedBox(height: 100),
-          const Icon(
-            Icons.error_outline,
-            color: rouge,
-            size: 55,
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              erreur!,
-              textAlign: TextAlign.center,
-            ),
-          ),
-          Center(
-            child: ElevatedButton(
-              onPressed: chargerFavoris,
-              child: const Text('Réessayer'),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (favoris.isEmpty) {
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(height: 130),
-          Icon(
-            Icons.favorite_border,
-            size: 60,
-            color: orange,
-          ),
-          SizedBox(height: 12),
-          Center(
-            child: Text(
-              'Vous n’avez aucune pizza dans vos favoris.',
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
       );
     }
 
@@ -911,12 +1385,45 @@ class _FavorisScreenState extends State<FavorisScreen> {
           style: TextStyle(color: Colors.black54),
         ),
         const SizedBox(height: 18),
-        ...favoris.map(
-          (pizza) => Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: construireCarte(pizza as Map),
+        if (erreur != null) ...[
+          const Icon(Icons.error_outline, color: rouge, size: 45),
+          const SizedBox(height: 8),
+          Text(erreur!, textAlign: TextAlign.center),
+          Center(
+            child: ElevatedButton(
+              onPressed: chargerFavoris,
+              child: const Text('Réessayer'),
+            ),
           ),
-        ),
+        ] else if (favoris.isEmpty) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: const Column(
+              children: [
+                Icon(Icons.favorite_border, size: 45, color: orange),
+                SizedBox(height: 9),
+                Text(
+                  'Vous n’avez aucune pizza dans vos favoris.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+        ] else ...[
+          ...favoris.map(
+            (pizza) => Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: construireCarte(pizza as Map),
+            ),
+          ),
+        ],
+        construireSectionCommandesFavorites(),
       ],
     );
   }

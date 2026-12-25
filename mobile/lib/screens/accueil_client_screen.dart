@@ -2,12 +2,15 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'connexion_screen.dart';
 import 'profil_screen.dart';
 import 'personnaliser_pizza_screen.dart';
 import 'menu_screen.dart';
 import 'favoris_screen.dart';
 import 'historique_commandes_screen.dart';
 import 'panier_screen.dart';
+import 'suggestions_screen.dart';
+import 'suivi_commande_screen.dart';
 
 class AccueilClientScreen extends StatelessWidget {
   const AccueilClientScreen({super.key});
@@ -20,40 +23,75 @@ class AccueilClientScreen extends StatelessWidget {
   Future<void> _deconnecter(BuildContext context) async {
     final confirmer = await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
         title: const Text(
           'Confirmation',
-          style: TextStyle(color: rouge, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: rouge,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        content: const Text(
+          'Voulez-vous vraiment vous déconnecter ?',
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text(
+              'Annuler',
+              style: TextStyle(color: Colors.grey),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: rouge,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
             child: const Text('Déconnexion'),
           ),
         ],
       ),
     );
 
-    if (confirmer != true) return;
+    if (confirmer != true || !context.mounted) return;
 
-    final preferences = await SharedPreferences.getInstance();
-    await preferences.remove('token');
-    await preferences.remove('role');
+    try {
+      final preferences = await SharedPreferences.getInstance();
 
-    PanierCompteurService.nombreArticles.value = 0;
+      await preferences.remove('token');
+      await preferences.remove('role');
 
-    if (!context.mounted) return;
+      PanierCompteurService.nombreArticles.value = 0;
 
-    Navigator.of(context).popUntil((route) => route.isFirst);
+      if (!context.mounted) return;
+
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (_) => const ConnexionScreen(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Erreur lors de la déconnexion : $e',
+          ),
+          backgroundColor: rougeFonce,
+        ),
+      );
+    }
   }
 
   void _ouvrirProfil(BuildContext context) {
@@ -65,16 +103,6 @@ class AccueilClientScreen extends StatelessWidget {
     );
   }
 
-  void _ouvrirPersonnalisation(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const PersonnaliserPizzaScreen(),
-      ),
-    );
-  }
-
-  // Ouvrir le catalogue des pizzas.
   void _ouvrirCatalogue(BuildContext context) {
     Navigator.push(
       context,
@@ -84,7 +112,6 @@ class AccueilClientScreen extends StatelessWidget {
     );
   }
 
-  // Ouvrir les pizzas favorites.
   void _ouvrirFavoris(BuildContext context) {
     Navigator.push(
       context,
@@ -94,7 +121,6 @@ class AccueilClientScreen extends StatelessWidget {
     );
   }
 
-  // Ouvrir l'historique des commandes.
   void _ouvrirHistorique(BuildContext context) {
     Navigator.push(
       context,
@@ -104,7 +130,16 @@ class AccueilClientScreen extends StatelessWidget {
     );
   }
 
-  // Ouvrir le panier et actualiser son compteur au retour.
+  // Ouvrir l'écran de suivi des commandes.
+  void _ouvrirSuiviCommande(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const SuiviCommandeScreen(),
+      ),
+    );
+  }
+
   Future<void> _ouvrirPanier(BuildContext context) async {
     await PanierCompteurService.actualiser();
 
@@ -117,14 +152,46 @@ class AccueilClientScreen extends StatelessWidget {
       ),
     );
 
+    if (!context.mounted) return;
+
     await PanierCompteurService.actualiser();
   }
 
-  void _fonctionnaliteBientotDisponible(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Cette fonctionnalité sera bientôt disponible.'),
-        backgroundColor: rouge,
+  Future<void> _ouvrirSuggestions(BuildContext context) async {
+    final preferences = await SharedPreferences.getInstance();
+    final token = preferences.getString('token');
+
+    if (!context.mounted) return;
+
+    if (token == null || token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Veuillez vous reconnecter pour accéder aux suggestions.',
+          ),
+          backgroundColor: rouge,
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SuggestionsPage(
+          token: token,
+          onPersonnaliser: (idPizza, pizzaSurprise) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PersonnaliserPizzaScreen(
+                  idPizzaInitiale: idPizza,
+                  pizzaSurprise: pizzaSurprise,
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -177,9 +244,7 @@ class AccueilClientScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-
                         const SizedBox(height: 22),
-
                         const Text(
                           "Bienvenue chez Pizza Pete's !",
                           textAlign: TextAlign.center,
@@ -200,17 +265,11 @@ class AccueilClientScreen extends StatelessWidget {
                             height: 1.5,
                           ),
                         ),
-
                         const SizedBox(height: 25),
-
                         _construireSectionServices(context),
-
                         const SizedBox(height: 20),
-
                         _construireSectionCommandes(context),
-
                         const SizedBox(height: 20),
-
                         _construireFooter(),
                       ],
                     ),
@@ -244,6 +303,13 @@ class AccueilClientScreen extends StatelessWidget {
             width: 90,
             height: 55,
             fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return const Icon(
+                Icons.local_pizza,
+                color: rouge,
+                size: 42,
+              );
+            },
           ),
           const SizedBox(width: 10),
           const Expanded(
@@ -282,7 +348,6 @@ class AccueilClientScreen extends StatelessWidget {
     );
   }
 
-  // Première section : Catalogue, Personnaliser, Favoris et Surprise Me.
   Widget _construireSectionServices(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -321,7 +386,6 @@ class AccueilClientScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 25),
-
           _construireGrille(
             context,
             espacement: 15,
@@ -338,15 +402,6 @@ class AccueilClientScreen extends StatelessWidget {
               ),
               _construireCarte(
                 context: context,
-                icone: Icons.local_pizza_outlined,
-                titre: 'Personnaliser',
-                description:
-                    'Créez votre pizza idéale en choisissant '
-                    'vos ingrédients préférés.',
-                onPressed: () => _ouvrirPersonnalisation(context),
-              ),
-              _construireCarte(
-                context: context,
                 icone: Icons.favorite_border,
                 titre: 'Favoris',
                 description:
@@ -360,7 +415,7 @@ class AccueilClientScreen extends StatelessWidget {
                 description:
                     'Découvrez une pizza surprise et profitez '
                     "d'une offre spéciale.",
-                onPressed: null,
+                onPressed: () => _ouvrirSuggestions(context),
               ),
             ],
           ),
@@ -369,7 +424,6 @@ class AccueilClientScreen extends StatelessWidget {
     );
   }
 
-  // Deuxième section : panier, historique et suivi.
   Widget _construireSectionCommandes(BuildContext context) {
     return _construireGrille(
       context,
@@ -404,14 +458,13 @@ class AccueilClientScreen extends StatelessWidget {
           description:
               "Suivez l'avancement de votre commande "
               'et restez informé.',
-          onPressed: null,
+          onPressed: () => _ouvrirSuiviCommande(context),
           carteBlanche: true,
         ),
       ],
     );
   }
 
-  // Grille responsive : le nombre de colonnes dépend de la largeur disponible.
   Widget _construireGrille(
     BuildContext context, {
     required List<Widget> cartes,

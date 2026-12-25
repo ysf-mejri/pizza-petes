@@ -9,10 +9,12 @@ import 'panier_screen.dart';
 
 class PersonnaliserPizzaScreen extends StatefulWidget {
   final int? idPizzaInitiale;
+  final bool pizzaSurprise;
 
   const PersonnaliserPizzaScreen({
     super.key,
     this.idPizzaInitiale,
+    this.pizzaSurprise = false,
   });
 
   @override
@@ -310,6 +312,7 @@ class _PersonnaliserPizzaScreenState
         garnitureIds: garnituresSelectionnees.toList(),
         quantite: 1,
         commentaire: commentaireController.text.trim(),
+        pizzaSurprise: widget.pizzaSurprise,
       );
 
       await PanierCompteurService.actualiser();
@@ -915,6 +918,16 @@ class _PersonnaliserPizzaScreenState
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    if (widget.pizzaSurprise) ...[
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Offre Surprise Me!',
+                        style: TextStyle(
+                          color: rouge,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

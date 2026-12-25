@@ -13,11 +13,12 @@ import 'reception_screen.dart';
 
 import '../services/reception_service.dart';
 
-// Compteur partagé entre le panier et les autres écrans.
+// Compteur partagé entre les écrans.
 class PanierCompteurService {
   static const String serveur = 'http://10.0.2.2:8080';
 
-  static final ValueNotifier<int> nombreArticles = ValueNotifier<int>(0);
+  static final ValueNotifier<int> nombreArticles =
+      ValueNotifier<int>(0);
 
   static void mettreAJourDepuisArticles(List<dynamic> articles) {
     nombreArticles.value = articles.fold<int>(
@@ -45,10 +46,11 @@ class PanierCompteurService {
       if (response.statusCode == 200) {
         final List<dynamic> articles =
             jsonDecode(utf8.decode(response.bodyBytes));
+
         mettreAJourDepuisArticles(articles);
       }
-    } catch (_) {
-      // On conserve le dernier compteur connu si le serveur est indisponible.
+    } catch (e) {
+      debugPrint('ERREUR ACTUALISATION COMPTEUR : $e');
     }
   }
 }
@@ -68,11 +70,16 @@ class _PanierScreenState extends State<PanierScreen> {
   static const Color rose = Color(0xFFFCE5DF);
   static const Color texte = Color(0xFF2B2B2B);
   static const Color gris = Color(0xFF777777);
+
   static const String serveur = 'http://10.0.2.2:8080';
 
   List<dynamic> _articles = [];
+
   bool _chargement = true;
   bool _validationEnCours = false;
+
+  final Set<int> _articlesEnCours = {};
+
   String? _erreur;
 
   @override
@@ -81,31 +88,42 @@ class _PanierScreenState extends State<PanierScreen> {
     _chargerPanier();
   }
 
+  Future<String?> _recupererToken() async {
+    final preferences = await SharedPreferences.getInstance();
+    return preferences.getString('token');
+  }
+
   Future<void> _chargerPanier() async {
-    if (mounted) {
-      setState(() {
-        _chargement = true;
-        _erreur = null;
-      });
-    }
+    if (!mounted) return;
+
+    setState(() {
+      _chargement = true;
+      _erreur = null;
+    });
 
     try {
-      final preferences = await SharedPreferences.getInstance();
-      final token = preferences.getString('token');
+      final token = await _recupererToken();
 
       if (token == null || token.isEmpty) {
         _erreur = 'Veuillez vous connecter pour consulter votre panier.';
         PanierCompteurService.nombreArticles.value = 0;
       } else {
+        final uri = Uri.parse('$serveur/api/panier');
+
         final response = await http.get(
-          Uri.parse('$serveur/api/panier'),
+          uri,
           headers: {'Authorization': 'Bearer $token'},
         );
+
+        debugPrint('URL GET PANIER : $uri');
+        debugPrint('STATUS GET PANIER : ${response.statusCode}');
+        debugPrint('BODY GET PANIER : ${response.body}');
 
         if (!mounted) return;
 
         if (response.statusCode == 200) {
-          final resultat = jsonDecode(utf8.decode(response.bodyBytes));
+          final resultat =
+              jsonDecode(utf8.decode(response.bodyBytes));
 
           if (resultat is List) {
             _articles = resultat;
@@ -114,16 +132,20 @@ class _PanierScreenState extends State<PanierScreen> {
             _erreur = 'Le format des données du panier est invalide.';
           }
         } else {
-          _erreur = 'Impossible de charger votre panier '
-              '(${response.statusCode}).';
+          _erreur =
+              'Impossible de charger votre panier (${response.statusCode}).';
         }
       }
     } catch (e) {
+      debugPrint('ERREUR GET PANIER : $e');
       _erreur = 'Impossible de contacter le serveur.';
     }
 
     if (!mounted) return;
-    setState(() => _chargement = false);
+
+    setState(() {
+      _chargement = false;
+    });
   }
 
   int get _nombreArticles => _articles.fold<int>(
@@ -133,7 +155,7 @@ class _PanierScreenState extends State<PanierScreen> {
       );
 
   double get _total => _articles.fold<double>(
-        0.0,
+        0,
         (somme, article) =>
             somme +
             ((article['prixUnitaire'] as num?)?.toDouble() ?? 0) *
@@ -142,7 +164,212 @@ class _PanierScreenState extends State<PanierScreen> {
 
   String _prix(num valeur) => '${valeur.toStringAsFixed(2)} DT';
 
-  // Passer à l'écran de réception puis créer la commande.
+  // Modifier réellement la quantité dans le backend.
+  Future<void> _modifierQuantite(
+    dynamic article,
+    int nouvelleQuantite,
+  ) async {
+    final idArticle = (article['idArticle'] as num?)?.toInt();
+
+    if (idArticle == null) {
+      _message("Identifiant de l'article introuvable.");
+      return;
+    }
+
+    final quantiteActuelle =
+        (article['quantite'] as num?)?.toInt() ?? 1;
+
+    if (nouvelleQuantite < 1 ||
+        nouvelleQuantite == quantiteActuelle) {
+      return;
+    }
+
+    if (article['pizzaSurprise'] == true &&
+        nouvelleQuantite != 1) {
+      _message('Une pizza surprise doit rester à une seule unité.');
+      return;
+    }
+
+    if (_articlesEnCours.contains(idArticle)) return;
+
+    setState(() {
+      _articlesEnCours.add(idArticle);
+    });
+
+    try {
+      final token = await _recupererToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Veuillez vous reconnecter.');
+      }
+
+      final uri = Uri.parse(
+        '$serveur/api/panier/$idArticle/quantite',
+      ).replace(
+        queryParameters: {'quantite': '$nouvelleQuantite'},
+      );
+
+      debugPrint('----------------------------------------');
+      debugPrint('MODIFICATION QUANTITE');
+      debugPrint('ID ARTICLE : $idArticle');
+      debugPrint('NOUVELLE QUANTITE : $nouvelleQuantite');
+      debugPrint('URL PATCH : $uri');
+
+      final response = await http.patch(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      // INFORMATIONS DE DEBUG
+      debugPrint('URL PATCH : ${response.request?.url}');
+      debugPrint('STATUS PATCH : ${response.statusCode}');
+      debugPrint('BODY PATCH : ${response.body}');
+      debugPrint('----------------------------------------');
+
+      if (!mounted) return;
+
+      if (response.statusCode == 200) {
+        await _chargerPanier();
+
+        if (!mounted) return;
+
+        _message('Quantité modifiée avec succès.');
+      } else {
+        _message(_messageErreur(response));
+      }
+    } catch (e) {
+      debugPrint('ERREUR PATCH : $e');
+
+      if (mounted) {
+        _message('Erreur : $e');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _articlesEnCours.remove(idArticle);
+        });
+      }
+    }
+  }
+
+  // Supprimer réellement l'article dans le backend.
+  Future<void> _supprimerArticle(dynamic article) async {
+    final idArticle = (article['idArticle'] as num?)?.toInt();
+
+    if (idArticle == null) {
+      _message("Identifiant de l'article introuvable.");
+      return;
+    }
+
+    if (_articlesEnCours.contains(idArticle)) return;
+
+    final confirmation = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: const Text('Supprimer cet article ?'),
+          content: Text(
+            'Voulez-vous vraiment retirer ${article['nomPizza']} '
+            'de votre panier ?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, false),
+              child: const Text(
+                'Annuler',
+                style: TextStyle(color: gris),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: rouge,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Supprimer'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmation != true || !mounted) return;
+
+    setState(() {
+      _articlesEnCours.add(idArticle);
+    });
+
+    try {
+      final token = await _recupererToken();
+
+      if (token == null || token.isEmpty) {
+        throw Exception('Veuillez vous reconnecter.');
+      }
+
+      final uri = Uri.parse('$serveur/api/panier/$idArticle');
+
+      debugPrint('----------------------------------------');
+      debugPrint('SUPPRESSION ARTICLE');
+      debugPrint('ID ARTICLE : $idArticle');
+      debugPrint('URL DELETE : $uri');
+
+      final response = await http.delete(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+
+      // INFORMATIONS DE DEBUG
+      debugPrint('URL DELETE : ${response.request?.url}');
+      debugPrint('STATUS DELETE : ${response.statusCode}');
+      debugPrint('BODY DELETE : ${response.body}');
+      debugPrint('----------------------------------------');
+
+      if (!mounted) return;
+
+      if (response.statusCode == 200) {
+        await _chargerPanier();
+
+        if (!mounted) return;
+
+        _message('Article supprimé du panier.');
+      } else {
+        _message(_messageErreur(response));
+      }
+    } catch (e) {
+      debugPrint('ERREUR DELETE : $e');
+
+      if (mounted) {
+        _message('Erreur : $e');
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _articlesEnCours.remove(idArticle);
+        });
+      }
+    }
+  }
+
+  String _messageErreur(http.Response response) {
+    try {
+      final resultat = jsonDecode(
+        utf8.decode(response.bodyBytes),
+      );
+
+      if (resultat is Map && resultat['message'] != null) {
+        return resultat['message'].toString();
+      }
+    } catch (_) {}
+
+    return 'Une erreur est survenue (${response.statusCode}).';
+  }
+
+  // Passer à la réception puis créer la commande.
   Future<void> _passerCommande() async {
     if (_articles.isEmpty) {
       _message('Votre panier est vide.');
@@ -156,28 +383,28 @@ class _PanierScreenState extends State<PanierScreen> {
     });
 
     try {
-      // Ouvrir l'écran de réception.
-      final informations = await Navigator.push<Map<String, dynamic>>(
+      final informations =
+          await Navigator.push<Map<String, dynamic>>(
         context,
         MaterialPageRoute(
           builder: (_) => const ReceptionScreen(),
         ),
       );
 
-      // Le client est revenu sans continuer.
       if (informations == null) return;
 
-      // Envoyer les informations au backend.
       final resultat = await ReceptionService.creerCommande(
         methode: informations['methode'] as String,
-        adresseLivraison: informations['adresseLivraison'] as String?,
-        villeLivraison: informations['villeLivraison'] as String?,
-        telephoneLivraison: informations['telephoneLivraison'] as String?,
+        adresseLivraison:
+            informations['adresseLivraison'] as String?,
+        villeLivraison:
+            informations['villeLivraison'] as String?,
+        telephoneLivraison:
+            informations['telephoneLivraison'] as String?,
       );
 
       if (!mounted) return;
 
-      // Actualiser le panier et son compteur.
       await _chargerPanier();
       await PanierCompteurService.actualiser();
 
@@ -185,7 +412,6 @@ class _PanierScreenState extends State<PanierScreen> {
 
       final idCommande = resultat['idCommande'];
 
-      // Afficher la confirmation.
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
@@ -213,9 +439,8 @@ class _PanierScreenState extends State<PanierScreen> {
             ),
             actions: [
               ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                },
+                onPressed: () =>
+                    Navigator.pop(dialogContext),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: rouge,
                   foregroundColor: Colors.white,
@@ -228,7 +453,6 @@ class _PanierScreenState extends State<PanierScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-
       _message('Erreur lors de la création de la commande : $e');
     } finally {
       if (mounted) {
@@ -262,7 +486,6 @@ class _PanierScreenState extends State<PanierScreen> {
     );
   }
 
-  // Retourner directement vers l'espace client sans passer par Login.
   void _accueil() {
     Navigator.pushAndRemoveUntil(
       context,
@@ -280,10 +503,7 @@ class _PanierScreenState extends State<PanierScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header fixe.
             _buildHeader(),
-
-            // Seul le contenu du panier défile.
             Expanded(
               child: RefreshIndicator(
                 color: rouge,
@@ -349,7 +569,8 @@ class _PanierScreenState extends State<PanierScreen> {
                   ),
                 ),
                 ValueListenableBuilder<int>(
-                  valueListenable: PanierCompteurService.nombreArticles,
+                  valueListenable:
+                      PanierCompteurService.nombreArticles,
                   builder: (context, nombre, child) {
                     return Stack(
                       clipBehavior: Clip.none,
@@ -521,7 +742,9 @@ class _PanierScreenState extends State<PanierScreen> {
     if (_chargement) {
       return const [
         SizedBox(height: 80),
-        Center(child: CircularProgressIndicator(color: rouge)),
+        Center(
+          child: CircularProgressIndicator(color: rouge),
+        ),
       ];
     }
 
@@ -552,7 +775,10 @@ class _PanierScreenState extends State<PanierScreen> {
         const Text(
           'Votre panier est vide',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 8),
         const Text(
@@ -594,14 +820,17 @@ class _PanierScreenState extends State<PanierScreen> {
         ),
       ),
       const SizedBox(height: 10),
-      for (final article in _articles) _carteArticle(article),
+      for (final article in _articles)
+        _carteArticle(article),
       Align(
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
           onPressed: _ouvrirMenu,
           icon: const Icon(Icons.arrow_back, size: 18),
           label: const Text('Continuer mes achats'),
-          style: TextButton.styleFrom(foregroundColor: rouge),
+          style: TextButton.styleFrom(
+            foregroundColor: rouge,
+          ),
         ),
       ),
       const SizedBox(height: 14),
@@ -654,8 +883,20 @@ class _PanierScreenState extends State<PanierScreen> {
 
   Widget _carteArticle(dynamic article) {
     final garnitures = (article['garnitures'] as List?) ?? [];
-    final quantite = (article['quantite'] as num).toInt();
-    final prixUnitaire = article['prixUnitaire'] as num;
+
+    final quantite =
+        (article['quantite'] as num?)?.toInt() ?? 1;
+
+    final prixUnitaire =
+        (article['prixUnitaire'] as num?)?.toDouble() ?? 0;
+
+    final idArticle =
+        (article['idArticle'] as num?)?.toInt();
+
+    final enCours = idArticle != null &&
+        _articlesEnCours.contains(idArticle);
+
+    final surprise = article['pizzaSurprise'] == true;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -668,7 +909,9 @@ class _PanierScreenState extends State<PanierScreen> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(11),
-                child: _imagePizza(article['imageUrl'] as String?),
+                child: _imagePizza(
+                  article['imageUrl'] as String?,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -688,31 +931,150 @@ class _PanierScreenState extends State<PanierScreen> {
                     _detail('Pâte', '${article['nomPate']}'),
                     _detail(
                       'Garnitures',
-                      garnitures.isEmpty ? 'Aucune' : garnitures.join(', '),
+                      garnitures.isEmpty
+                          ? 'Aucune'
+                          : garnitures.join(', '),
                     ),
+                    if (surprise)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 5),
+                        child: Text(
+                          'Offre surprise',
+                          style: TextStyle(
+                            color: orange,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                   ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Supprimer cet article',
+                onPressed: enCours
+                    ? null
+                    : () => _supprimerArticle(article),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: rouge,
+                  size: 25,
                 ),
               ),
             ],
           ),
           const Divider(height: 24, color: rose),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _detail('Quantité', '$quantite'),
-              _detail('Prix unitaire', _prix(prixUnitaire)),
+              const Text(
+                'Quantité',
+                style: TextStyle(
+                  color: gris,
+                  fontSize: 13,
+                ),
+              ),
+              const Spacer(),
+              _boutonQuantite(
+                icone: Icons.remove,
+                actif: !enCours && !surprise && quantite > 1,
+                action: () => _modifierQuantite(
+                  article,
+                  quantite - 1,
+                ),
+              ),
+              Container(
+                constraints: const BoxConstraints(minWidth: 38),
+                alignment: Alignment.center,
+                child: enCours
+                    ? const SizedBox(
+                        width: 17,
+                        height: 17,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: rouge,
+                        ),
+                      )
+                    : Text(
+                        '$quantite',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+              ),
+              _boutonQuantite(
+                icone: Icons.add,
+                actif: !enCours && !surprise,
+                action: () => _modifierQuantite(
+                  article,
+                  quantite + 1,
+                ),
+              ),
             ],
           ),
-          if (quantite > 1)
-            Align(
-              alignment: Alignment.centerRight,
-              child: _detail(
-                'Sous-total',
-                _prix(prixUnitaire * quantite),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Prix unitaire',
+                style: TextStyle(color: gris, fontSize: 13),
               ),
-            ),
+              Text(
+                _prix(prixUnitaire),
+                style: const TextStyle(
+                  color: texte,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Sous-total',
+                style: TextStyle(
+                  color: texte,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                _prix(prixUnitaire * quantite),
+                style: const TextStyle(
+                  color: rouge,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _boutonQuantite({
+    required IconData icone,
+    required bool actif,
+    required VoidCallback action,
+  }) {
+    return IconButton(
+      onPressed: actif ? action : null,
+      constraints: const BoxConstraints(
+        minWidth: 34,
+        minHeight: 34,
+      ),
+      padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        backgroundColor: actif ? rose : Colors.grey.shade200,
+        foregroundColor: rouge,
+        disabledForegroundColor: gris,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+      icon: Icon(icone, size: 19),
     );
   }
 
@@ -789,7 +1151,10 @@ class _PanierScreenState extends State<PanierScreen> {
           ),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: _validationEnCours ? null : _passerCommande,
+            onPressed: _validationEnCours ||
+                    _articlesEnCours.isNotEmpty
+                ? null
+                : _passerCommande,
             style: ElevatedButton.styleFrom(
               backgroundColor: rouge,
               foregroundColor: Colors.white,
@@ -826,10 +1191,15 @@ class _PanierScreenState extends State<PanierScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(nom, style: const TextStyle(color: gris)),
+          Text(
+            nom,
+            style: const TextStyle(color: gris),
+          ),
           Text(
             valeur,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

@@ -1,7 +1,11 @@
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/historique_service.dart';
+import 'accueil_client_screen.dart';
 import 'detail_commande_screen.dart';
 import 'favoris_screen.dart';
 import 'menu_screen.dart';
@@ -22,10 +26,17 @@ class _HistoriqueCommandesScreenState
   static const Color orange = Color(0xFFF4A300);
   static const Color creme = Color(0xFFFFF8F0);
 
+  static const String cleCommandesFavorites =
+      'commandes_favorites';
+
   final HistoriqueService _service = HistoriqueService();
   final ScrollController navigationController = ScrollController();
 
   List<dynamic> commandes = [];
+  Set<String> commandesFavorites = {};
+
+  final Set<String> modificationsEnCours = {};
+
   bool chargement = true;
   String? erreur;
 
@@ -34,12 +45,130 @@ class _HistoriqueCommandesScreenState
     super.initState();
     PanierCompteurService.actualiser();
     chargerHistorique();
+    chargerCommandesFavorites();
   }
 
   @override
   void dispose() {
     navigationController.dispose();
     super.dispose();
+  }
+
+  Future<void> chargerCommandesFavorites() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final donnees =
+          prefs.getStringList(cleCommandesFavorites) ?? [];
+
+      final ids = <String>{};
+
+      for (final element in donnees) {
+        try {
+          final commande = jsonDecode(element);
+
+          if (commande is Map &&
+              commande['idCommande'] != null) {
+            ids.add(commande['idCommande'].toString());
+          }
+        } catch (e) {
+          debugPrint('Commande favorite invalide : $e');
+        }
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        commandesFavorites = ids;
+      });
+    } catch (e) {
+      debugPrint('Erreur chargement favoris commandes : $e');
+    }
+  }
+
+  Future<void> basculerCommandeFavorite(
+    dynamic commande,
+  ) async {
+    if (commande is! Map) return;
+
+    final id = commande['idCommande']?.toString();
+
+    if (id == null || id.isEmpty || id == '?') {
+      afficherMessage('Identifiant de commande invalide.');
+      return;
+    }
+
+    if (modificationsEnCours.contains(id)) return;
+
+    setState(() {
+      modificationsEnCours.add(id);
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      final donnees =
+          prefs.getStringList(cleCommandesFavorites) ?? [];
+
+      final existe = donnees.any((element) {
+        try {
+          final decoded = jsonDecode(element);
+          return decoded['idCommande']?.toString() == id;
+        } catch (_) {
+          return false;
+        }
+      });
+
+      if (existe) {
+        donnees.removeWhere((element) {
+          try {
+            final decoded = jsonDecode(element);
+            return decoded['idCommande']?.toString() == id;
+          } catch (_) {
+            return false;
+          }
+        });
+      } else {
+        donnees.add(
+          jsonEncode(Map<String, dynamic>.from(commande)),
+        );
+      }
+
+      await prefs.setStringList(
+        cleCommandesFavorites,
+        donnees,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        if (existe) {
+          commandesFavorites.remove(id);
+        } else {
+          commandesFavorites.add(id);
+        }
+
+        modificationsEnCours.remove(id);
+      });
+
+      afficherMessage(
+        existe
+            ? 'Commande retirée de vos favoris.'
+            : 'Commande ajoutée à vos favoris.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        modificationsEnCours.remove(id);
+      });
+
+      afficherMessage(
+        'Impossible de modifier les commandes favorites.',
+      );
+
+      debugPrint('Erreur commande favorite : $e');
+    }
   }
 
   Future<void> ouvrirPanier() async {
@@ -75,6 +204,8 @@ class _HistoriqueCommandesScreenState
         commandes = resultat;
         chargement = false;
       });
+
+      await chargerCommandesFavorites();
     } catch (e) {
       if (!mounted) return;
 
@@ -172,6 +303,8 @@ class _HistoriqueCommandesScreenState
   }
 
   void afficherMessage(String message) {
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -180,11 +313,15 @@ class _HistoriqueCommandesScreenState
     );
   }
 
-  // Navigation identique à celle de PersonnaliserPizzaScreen.
   void naviguer(String destination) {
     switch (destination) {
       case 'Accueil':
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => const AccueilClientScreen(),
+          ),
+          (route) => false,
+        );
         break;
 
       case 'Menu':
@@ -204,7 +341,6 @@ class _HistoriqueCommandesScreenState
         break;
 
       case 'Mes commandes':
-        // L'utilisateur est déjà sur l'historique.
         break;
 
       case 'Suggestions':
@@ -277,8 +413,6 @@ class _HistoriqueCommandesScreenState
                     ),
                   ),
                 ),
-
-                // Icône panier avec compteur partagé.
                 ValueListenableBuilder<int>(
                   valueListenable:
                       PanierCompteurService.nombreArticles,
@@ -477,6 +611,7 @@ class _HistoriqueCommandesScreenState
       color: rouge,
       onRefresh: chargerHistorique,
       child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
           const Text(
@@ -594,6 +729,10 @@ class _HistoriqueCommandesScreenState
     final id = commande['idCommande']?.toString() ?? '?';
     final statut = commande['statut']?.toString();
 
+    final estFavorite = commandesFavorites.contains(id);
+    final modificationEnCours =
+        modificationsEnCours.contains(id);
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 13),
@@ -624,6 +763,33 @@ class _HistoriqueCommandesScreenState
                   ),
                 ),
               ),
+
+              // Cœur pour ajouter ou retirer une commande favorite.
+              IconButton(
+                tooltip: estFavorite
+                    ? 'Retirer des favoris'
+                    : 'Ajouter aux favoris',
+                onPressed: modificationEnCours
+                    ? null
+                    : () => basculerCommandeFavorite(commande),
+                icon: modificationEnCours
+                    ? const SizedBox(
+                        width: 21,
+                        height: 21,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: rouge,
+                        ),
+                      )
+                    : Icon(
+                        estFavorite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: estFavorite ? rouge : Colors.grey,
+                        size: 25,
+                      ),
+              ),
+
               _badgeStatut(statut),
             ],
           ),
