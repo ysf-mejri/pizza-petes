@@ -1,6 +1,8 @@
-
 package com.pizzapetes.backend.config;
 
+import jakarta.servlet.DispatcherType;
+
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -24,8 +26,23 @@ public class SecurityConfig {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
+    // Empêcher le double enregistrement du filtre JWT
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter>
+            disableJwtFilterRegistration() {
+
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>(jwtAuthenticationFilter);
+
+        registration.setEnabled(false);
+
+        return registration;
+    }
+
+    // Configuration CORS
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
@@ -50,42 +67,72 @@ public class SecurityConfig {
         return source;
     }
 
+    // Configuration de la sécurité
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
 
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
                 )
+
+                .csrf(csrf -> csrf.disable())
+
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
+
                 .authorizeHttpRequests(auth -> auth
+
+                        // Autoriser le traitement des erreurs Spring
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
                         // Routes d'authentification
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/register"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/login"
+                        ).permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-
-                        // Accès public aux images des pizzas
-                        .requestMatchers(HttpMethod.GET, "/uploads/pizzas/**").permitAll()
+                        // Images des pizzas
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/uploads/pizzas/**"
+                        ).permitAll()
 
                         // Profil client
-                        .requestMatchers(HttpMethod.GET, "/api/auth/profil").hasRole("CLIENT")
-                        .requestMatchers(HttpMethod.PUT, "/api/auth/profil").hasRole("CLIENT")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/auth/profil"
+                        ).hasRole("CLIENT")
 
-                        // Catalogue : consultation par CLIENT et ADMIN
-                        .requestMatchers(HttpMethod.GET, "/api/admin/pizzas")
-                        .hasAnyRole("CLIENT", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/auth/profil"
+                        ).hasRole("CLIENT")
 
-                        // Administration des pizzas : ADMIN uniquement
-                        .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
+                        // Catalogue
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/admin/pizzas"
+                        ).hasAnyRole("CLIENT", "ADMIN")
 
-                        // Gestion des utilisateurs : ADMIN uniquement
-                        .requestMatchers("/api/utilisateurs/**").hasRole("ADMIN")
+                        // Administration des pizzas
+                        .requestMatchers("/api/admin/**")
+                        .hasAuthority("ROLE_ADMIN")
 
-                        // Consultation des options par CLIENT et ADMIN
+                        // Gestion des utilisateurs
+                        .requestMatchers("/api/utilisateurs/**")
+                        .hasRole("ADMIN")
+
+                        // Consultation des options
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/tailles/**",
@@ -93,25 +140,37 @@ public class SecurityConfig {
                                 "/api/garnitures/**"
                         ).hasAnyRole("CLIENT", "ADMIN")
 
-                        // Gestion des options : ADMIN uniquement
+                        // Gestion des options
                         .requestMatchers(
                                 "/api/tailles/**",
                                 "/api/pates/**",
                                 "/api/garnitures/**"
                         ).hasRole("ADMIN")
 
-                        // Historique des commandes réservé au CLIENT
-                        .requestMatchers("/api/client/**").hasRole("CLIENT")
+                        // Historique des commandes
+                        .requestMatchers("/api/client/**")
+                        .hasRole("CLIENT")
 
-                        // Gestion des favoris : CLIENT uniquement
-                        .requestMatchers("/api/favoris/**").hasRole("CLIENT")
+                        // Création et gestion des commandes
+                        .requestMatchers(
+                                "/api/commandes",
+                                "/api/commandes/**"
+                        ).hasRole("CLIENT")
 
-                        // Gestion du panier : CLIENT uniquement
-                        .requestMatchers("/api/panier", "/api/panier/**").hasRole("CLIENT")
+                        // Gestion des favoris
+                        .requestMatchers("/api/favoris/**")
+                        .hasRole("CLIENT")
+
+                        // Gestion du panier
+                        .requestMatchers(
+                                "/api/panier",
+                                "/api/panier/**"
+                        ).hasRole("CLIENT")
 
                         // Autres routes
                         .anyRequest().authenticated()
                 )
+
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class

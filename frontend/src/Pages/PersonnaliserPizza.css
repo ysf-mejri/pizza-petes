@@ -414,6 +414,27 @@
   font-size: 21px;
 }
 
+.pizza-total {
+  flex-wrap: wrap;
+}
+
+.pizza-total-old,
+.pizza-total-note {
+  flex-basis: 100%;
+}
+
+.pizza-total-old {
+  color: #888;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.pizza-total-note {
+  margin-top: 6px;
+  color: #2e9e5b;
+  font-size: 12px;
+}
+
 /* =========================================
    BOUTONS PANIER ET FAVORIS
 ========================================= */

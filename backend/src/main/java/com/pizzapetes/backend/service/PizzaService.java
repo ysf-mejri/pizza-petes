@@ -90,7 +90,6 @@ public class PizzaService {
 
     // Associer et enregistrer les garnitures à une pizza
     private void ajouterGarnitures(Pizza pizza, List<Long> garnitureIds) {
-          System.out.println("GARNITURE IDS RECUS : " + garnitureIds);
 
         if (garnitureIds == null || garnitureIds.isEmpty()) {
             return;
@@ -119,8 +118,7 @@ public class PizzaService {
                     return association;
                 })
                 .toList();
-        System.out.println("Pizza ID : " + pizza.getIdPizza());
-        System.out.println("Nombre de garnitures à associer : " + associations.size());
+
         // Enregistrer explicitement les associations
         pizzaGarnitureRepository.saveAll(associations);
     }
@@ -155,5 +153,4 @@ public class PizzaService {
 
         pizzaRepository.delete(pizza);
     }
-    
 }

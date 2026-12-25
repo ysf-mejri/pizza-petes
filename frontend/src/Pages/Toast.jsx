@@ -7,21 +7,22 @@ function Toast({ message: externalMessage = "", title }) {
   const [message, setMessage] = useState("");
   const [toastTitle, setToastTitle] = useState("Connexion réussie !");
 
+  // Récupérer le message à afficher
   useEffect(() => {
-    // Priorité au message transmis directement
     if (externalMessage) {
       setMessage(externalMessage);
       setToastTitle(title || "Opération réussie !");
       return;
     }
 
-    // Récupérer le message de connexion
     const welcomeMessage = sessionStorage.getItem("welcomeToast");
 
     if (welcomeMessage) {
       setMessage(welcomeMessage);
       setToastTitle("Connexion réussie !");
       sessionStorage.removeItem("welcomeToast");
+    } else {
+      setMessage("");
     }
   }, [externalMessage, title]);
 
@@ -39,7 +40,7 @@ function Toast({ message: externalMessage = "", title }) {
   if (!message) return null;
 
   return (
-    <div className="toast-notification" role="status">
+    <div className="toast-notification" role="status" aria-live="polite">
       <CheckCircle size={24} className="toast-icon" />
 
       <div className="toast-content">

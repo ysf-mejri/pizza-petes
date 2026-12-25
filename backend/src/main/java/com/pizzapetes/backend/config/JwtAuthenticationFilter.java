@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend.config;
 
 import com.pizzapetes.backend.entity.Utilisateur;
@@ -43,6 +42,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
+        // Aucune authentification JWT fournie
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -53,13 +53,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String email = jwtService.extractEmail(token);
 
-            if (email != null
-                    && SecurityContextHolder.getContext().getAuthentication() == null) {
+            // Vérifier l'email extrait du token
+            if (email == null || email.isBlank()) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            // Éviter de remplacer une authentification existante
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 Utilisateur utilisateur =
                         utilisateurService.recupererProfil(email);
 
-                if (!utilisateur.isActif()) {
+                // Vérifier l'existence et l'activité du compte
+                if (utilisateur == null || !utilisateur.isActif()) {
+                    SecurityContextHolder.clearContext();
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }

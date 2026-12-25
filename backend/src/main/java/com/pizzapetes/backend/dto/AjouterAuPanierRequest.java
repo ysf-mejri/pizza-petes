@@ -23,6 +23,9 @@ public class AjouterAuPanierRequest {
     // Commentaire facultatif du client
     private String commentaire;
 
+    // Indique si la pizza bénéficie de l'offre surprise
+    private boolean pizzaSurprise = false;
+
     public AjouterAuPanierRequest() {
     }
 
@@ -72,5 +75,13 @@ public class AjouterAuPanierRequest {
 
     public void setCommentaire(String commentaire) {
         this.commentaire = commentaire;
+    }
+
+    public boolean isPizzaSurprise() {
+        return pizzaSurprise;
+    }
+
+    public void setPizzaSurprise(boolean pizzaSurprise) {
+        this.pizzaSurprise = pizzaSurprise;
     }
 }

@@ -180,7 +180,7 @@ export const favoriAPI = {
 };
 
 // ======================================
-// GESTION DU PANIER
+// GESTION DU PANIER - US10
 // ======================================
 
 export const panierAPI = {
@@ -191,16 +191,46 @@ export const panierAPI = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+
+  modifierQuantite: (idArticle, quantite) =>
+    request(`/panier/articles/${idArticle}`, {
+      method: "PUT",
+      body: JSON.stringify({ quantite }),
+    }),
+
+  supprimerArticle: (idArticle) =>
+    request(`/panier/articles/${idArticle}`, {
+      method: "DELETE",
+    }),
 };
 
 // ======================================
-// GESTION DES COMMANDES
+// GESTION DES COMMANDES - US12
 // ======================================
 
 export const commandeAPI = {
+  // US12 - Créer une commande
   creer: (data) =>
     request("/commandes", {
       method: "POST",
       body: JSON.stringify(data),
+    }),
+
+  // Suivi de commande
+  getStatut: (idCommande) =>
+    request(`/commandes/${idCommande}/statut`),
+
+  // US13 - Historique des commandes du client
+  historique: () =>
+    request("/client/commandes/historique"),
+
+  // US13 - Détails d'une commande
+  getDetail: (idCommande) =>
+    request(`/client/commandes/${idCommande}`),
+
+  // US14 - Annuler une commande
+  annuler: (idCommande) =>
+    request(`/client/commandes/${idCommande}/annuler`, {
+      method: "PUT",
     }),
 };

@@ -1,12 +1,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, SlidersHorizontal } from "lucide-react";
+import { Heart, SlidersHorizontal, ShoppingCart } from "lucide-react";
 
-import { pizzaAPI, favoriAPI } from "../services/api";
+import {
+  pizzaAPI,
+  favoriAPI,
+  panierAPI,
+  tailleAPI,
+  pateAPI,
+} from "../services/api";
+
 import ClientPageHeader from "../components/HeadersFooter/ClientPageHeader";
 import Footer from "../components/HeadersFooter/Footer";
 import Toast from "./Toast";
+import ConfirmationModal from "../components/ConfirmationModal";
 import "./Menu.css";
 
 const API_URL = "http://localhost:8080";
@@ -32,15 +40,52 @@ function obtenirIdPizza(pizza) {
   return pizza.idPizza ?? pizza.id ?? pizza.id_pizza;
 }
 
+function obtenirIdTaille(taille) {
+  return taille.idTaille ?? taille.id ?? taille.id_taille;
+}
+
+function obtenirIdPate(pate) {
+  return pate.idPate ?? pate.id ?? pate.id_pate;
+}
+
+function obtenirGarnitureIds(pizza) {
+  const garnitures =
+    pizza.garnitureIds ??
+    pizza.garnitures ??
+    pizza.garnitureList ??
+    [];
+
+  if (!Array.isArray(garnitures)) return [];
+
+  return garnitures
+    .map((garniture) =>
+      typeof garniture === "object"
+        ? garniture.idGarniture ??
+          garniture.id ??
+          garniture.id_garniture
+        : garniture
+    )
+    .filter((id) => id != null && Number(id) > 0)
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
 function Menu() {
   const navigate = useNavigate();
 
   const [pizzas, setPizzas] = useState([]);
   const [favoris, setFavoris] = useState([]);
+  const [tailles, setTailles] = useState([]);
+  const [pates, setPates] = useState([]);
+
   const [categorieSelectionnee, setCategorieSelectionnee] =
     useState("Toutes");
 
   const [chargement, setChargement] = useState(true);
+  const [ajoutEnCours, setAjoutEnCours] = useState(null);
+
+  const [pizzaSelectionnee, setPizzaSelectionnee] = useState(null);
+
   const [erreur, setErreur] = useState("");
   const [message, setMessage] = useState("");
 
@@ -53,14 +98,34 @@ function Menu() {
     setErreur("");
 
     try {
-      const resultatPizzas = await pizzaAPI.getCatalogueClient();
-
-      const listePizzas = Array.isArray(resultatPizzas)
-        ? resultatPizzas
-        : [];
+      const [
+        resultatPizzas,
+        resultatTailles,
+        resultatPates,
+      ] = await Promise.all([
+        pizzaAPI.getCatalogueClient(),
+        tailleAPI.getAll(),
+        pateAPI.getAll(),
+      ]);
 
       setPizzas(
-        listePizzas.filter((pizza) => pizza.disponible === true)
+        Array.isArray(resultatPizzas)
+          ? resultatPizzas.filter(
+              (pizza) => pizza.disponible === true
+            )
+          : []
+      );
+
+      setTailles(
+        Array.isArray(resultatTailles)
+          ? resultatTailles
+          : []
+      );
+
+      setPates(
+        Array.isArray(resultatPates)
+          ? resultatPates
+          : []
       );
 
       try {
@@ -133,6 +198,9 @@ function Menu() {
   async function basculerFavori(idPizza) {
     if (!idPizza) return;
 
+    setErreur("");
+    setMessage("");
+
     try {
       if (estFavori(idPizza)) {
         await favoriAPI.supprimerPizza(idPizza);
@@ -157,9 +225,83 @@ function Menu() {
     }
   }
 
+  function ouvrirConfirmation(pizza) {
+    setErreur("");
+    setMessage("");
+    setPizzaSelectionnee(pizza);
+  }
+
+  function fermerConfirmation() {
+    if (ajoutEnCours !== null) return;
+    setPizzaSelectionnee(null);
+  }
+
+  async function confirmerAjoutPanier() {
+    if (!pizzaSelectionnee || ajoutEnCours !== null) return;
+
+    const idPizza = obtenirIdPizza(pizzaSelectionnee);
+
+    if (!idPizza) return;
+
+    const premiereTaille = tailles.find(
+      (taille) =>
+        taille.disponible !== false &&
+        obtenirIdTaille(taille) != null
+    );
+
+    const premierePate = pates.find(
+      (pate) =>
+        pate.disponible !== false &&
+        obtenirIdPate(pate) != null
+    );
+
+    if (!premiereTaille || !premierePate) {
+      setPizzaSelectionnee(null);
+      setErreur(
+        "Impossible d'ajouter cette pizza : aucune taille ou pâte disponible."
+      );
+      return;
+    }
+
+    setAjoutEnCours(idPizza);
+    setErreur("");
+    setMessage("");
+
+    try {
+      const donnees = {
+        idPizza: Number(idPizza),
+        idTaille: Number(obtenirIdTaille(premiereTaille)),
+        idPate: Number(obtenirIdPate(premierePate)),
+        garnitureIds: obtenirGarnitureIds(pizzaSelectionnee),
+        quantite: 1,
+        commentaire: "",
+      };
+
+      // Ajouter la pizza au panier.
+      await panierAPI.ajouter(donnees);
+
+      // Actualiser le compteur dans le Header.
+      window.dispatchEvent(new Event("panierUpdated"));
+
+      setPizzaSelectionnee(null);
+
+      setMessage(
+        "Votre pizza a été ajoutée au panier avec succès !"
+      );
+    } catch (error) {
+      console.error("Erreur ajout panier :", error);
+
+      setErreur(
+        error.message || "Impossible d'ajouter la pizza au panier."
+      );
+    } finally {
+      setAjoutEnCours(null);
+    }
+  }
+
   function personnaliserPizza(idPizza) {
     navigate("/client/personnaliser", {
-      state: { idPizza }
+      state: { idPizza },
     });
   }
 
@@ -169,7 +311,6 @@ function Menu() {
 
       <main className="menu-page">
         <section className="menu-content">
-
           <div className="menu-heading">
             <span className="menu-subtitle">
               NOTRE SÉLECTION
@@ -213,7 +354,7 @@ function Menu() {
             <p className="menu-message">
               Chargement du menu...
             </p>
-          ) : erreur ? (
+          ) : erreur && pizzas.length === 0 ? (
             <p className="menu-message menu-error">
               {erreur}
             </p>
@@ -307,17 +448,41 @@ function Menu() {
                           Personnaliser
                         </button>
                       </div>
+
+                      <button
+                        type="button"
+                        className="menu-add-cart-button"
+                        onClick={() => ouvrirConfirmation(pizza)}
+                        disabled={ajoutEnCours === idPizza}
+                      >
+                        <ShoppingCart size={18} />
+                        {ajoutEnCours === idPizza
+                          ? "Ajout..."
+                          : "Ajouter au panier"}
+                      </button>
                     </div>
                   </article>
                 );
               })}
             </div>
           )}
-
         </section>
       </main>
 
       <Footer />
+
+      <ConfirmationModal
+        ouvert={Boolean(pizzaSelectionnee)}
+        titre="Confirmer votre choix"
+        message={
+          pizzaSelectionnee
+            ? `Souhaitez-vous ajouter la pizza ${pizzaSelectionnee.nom} à votre panier ?`
+            : ""
+        }
+        onConfirmer={confirmerAjoutPanier}
+        onAnnuler={fermerConfirmation}
+        chargement={ajoutEnCours !== null}
+      />
 
       <Toast
         message={message || erreur}

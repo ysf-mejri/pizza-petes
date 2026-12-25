@@ -38,9 +38,9 @@ public class ArticlePanier {
     // Garnitures sélectionnées
     @ManyToMany
     @JoinTable(
-        name = "article_panier_garnitures",
-        joinColumns = @JoinColumn(name = "id_article"),
-        inverseJoinColumns = @JoinColumn(name = "id_garniture")
+            name = "article_panier_garnitures",
+            joinColumns = @JoinColumn(name = "id_article"),
+            inverseJoinColumns = @JoinColumn(name = "id_garniture")
     )
     private Set<Garniture> garnitures = new HashSet<>();
 
@@ -55,6 +55,10 @@ public class ArticlePanier {
     // Prix unitaire au moment de l'ajout
     @Column(name = "prix_unitaire", nullable = false, precision = 10, scale = 2)
     private BigDecimal prixUnitaire;
+
+    // Indique si l'article bénéficie de l'offre surprise
+    @Column(name = "pizza_surprise", nullable = false)
+    private boolean pizzaSurprise = false;
 
     public ArticlePanier() {
     }
@@ -125,5 +129,13 @@ public class ArticlePanier {
 
     public void setPrixUnitaire(BigDecimal prixUnitaire) {
         this.prixUnitaire = prixUnitaire;
+    }
+
+    public boolean isPizzaSurprise() {
+        return pizzaSurprise;
+    }
+
+    public void setPizzaSurprise(boolean pizzaSurprise) {
+        this.pizzaSurprise = pizzaSurprise;
     }
 }

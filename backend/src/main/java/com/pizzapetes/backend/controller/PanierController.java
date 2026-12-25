@@ -30,11 +30,6 @@ public class PanierController {
             @RequestBody AjouterAuPanierRequest request,
             Authentication authentication) {
 
-        System.out.println(
-                "COMMENTAIRE REÇU PAR LE CONTROLLER : "
-                + request.getCommentaire()
-        );
-
         String email = authentication.getName();
 
         ArticlePanier article =
@@ -60,5 +55,15 @@ public class PanierController {
                 panierService.consulterPanier(email);
 
         return ResponseEntity.ok(articles);
+    }
+
+    // Erreurs de saisie : un message lisible au lieu d'une erreur 500 vide
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> gererErreurSaisie(
+            IllegalArgumentException e) {
+
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", e.getMessage()));
     }
 }

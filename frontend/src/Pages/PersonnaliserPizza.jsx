@@ -23,6 +23,7 @@ function PersonnaliserPizza() {
     const location = useLocation();
 
     const idPizzaTransmise = location.state?.idPizza;
+    const pizzaSurprise = location.state?.pizzaSurprise === true;
 
     const [pizzas, setPizzas] = useState([]);
     const [tailles, setTailles] = useState([]);
@@ -117,12 +118,15 @@ function PersonnaliserPizza() {
 
                     if (pizza) {
                         selectionnerPizza(pizza);
+                    } else {
+                        throw new Error("La pizza sélectionnée est introuvable ou indisponible.");
                     }
                 }
 
             } catch (error) {
                 console.error("Erreur de chargement :", error);
                 setErreur(
+                    error.message ||
                     "Impossible de charger les pizzas et les options. Vérifiez la connexion au serveur."
                 );
             } finally {
@@ -144,8 +148,8 @@ function PersonnaliserPizza() {
         );
     };
 
-    // Calcul du prix total
-    const calculerPrixTotal = () => {
+    // Calcul du prix avant réduction
+    const calculerPrixAvantReduction = () => {
         if (!pizzaSelectionnee) return 0;
 
         const prixBase = Number(pizzaSelectionnee.prixBase || 0);
@@ -191,6 +195,22 @@ function PersonnaliserPizza() {
         );
     };
 
+    // Calcul du prix final avec réduction éventuelle
+        // Calcul du prix final : la réduction de 50 % ne concerne
+    // que le prix de base de la pizza (taille, pâte et garnitures restent au prix normal)
+    const calculerPrixTotal = () => {
+        const prixAvant = calculerPrixAvantReduction();
+
+        if (!pizzaSurprise || !pizzaSelectionnee) return prixAvant;
+
+        const prixBase = Number(pizzaSelectionnee.prixBase || 0);
+
+        // Même arrondi que le backend (2 décimales)
+        const remise = prixBase - Math.round(prixBase * 0.5 * 100) / 100;
+
+        return prixAvant - remise;
+    };
+
     // Formatage du prix
     const formatPrix = (prix) => {
         return `${Number(prix).toFixed(2)} DT`;
@@ -234,7 +254,7 @@ function PersonnaliserPizza() {
                 pizzaSelectionnee.garnitureIds || []
             ).map(Number);
 
-            // Seules les garnitures supplémentaires sont envoyées.
+            // Seules les garnitures supplémentaires sont envoyées
             const garnitureIdsSupplementaires = garnituresSelectionnees
                 .filter((id) => !garnituresDeBase.includes(Number(id)))
                 .map(Number);
@@ -245,7 +265,8 @@ function PersonnaliserPizza() {
                 idPate: Number(pateSelectionnee),
                 garnitureIds: garnitureIdsSupplementaires,
                 quantite: 1,
-                commentaire: commentaire.trim()
+                commentaire: commentaire.trim(),
+                pizzaSurprise: pizzaSurprise
             };
 
             const response = await fetch(
@@ -260,7 +281,18 @@ function PersonnaliserPizza() {
                 }
             );
 
-            const data = await response.json().catch(() => null);
+            const responseText = await response.text();
+
+console.log("STATUT HTTP :", response.status);
+console.log("RÉPONSE BACKEND :", responseText);
+
+let data = null;
+
+try {
+    data = responseText ? JSON.parse(responseText) : null;
+} catch {
+    data = null;
+}
 
             if (!response.ok) {
                 throw new Error(
@@ -273,7 +305,9 @@ function PersonnaliserPizza() {
 
             navigate("/client/panier", {
                 state: {
-                    message: "Votre pizza a été ajoutée au panier."
+                    message: pizzaSurprise
+                        ? "Votre pizza surprise avec 50 % de réduction a été ajoutée au panier."
+                        : "Votre pizza a été ajoutée au panier."
                 }
             });
 
@@ -371,6 +405,11 @@ function PersonnaliserPizza() {
                         type="button"
                         className="changer-pizza-btn"
                         onClick={() => {
+                            if (pizzaSurprise) {
+                                navigate("/client/suggestions");
+                                return;
+                            }
+
                             setPizzaSelectionnee(null);
                             setTailleSelectionnee(null);
                             setPateSelectionnee(null);
@@ -378,8 +417,14 @@ function PersonnaliserPizza() {
                             setCommentaire("");
                         }}
                     >
-                        ← Changer de pizza
+                        ← {pizzaSurprise ? "Retour aux suggestions" : "Changer de pizza"}
                     </button>
+
+                    {pizzaSurprise && (
+                        <div className="surprise-discount-banner">
+                            🍕 Pizza surprise : profitez de 50 % de réduction !
+                        </div>
+                    )}
 
                     <div className="personnalisation-columns">
 
@@ -561,11 +606,24 @@ function PersonnaliserPizza() {
                                 ))}
 
                             <div className="pizza-total">
-                                <span>Total</span>
+                                {pizzaSurprise && (
+                                    <span className="pizza-total-old">
+                                        Prix avant réduction :{" "}
+                                        <s>{formatPrix(calculerPrixAvantReduction())}</s>
+                                    </span>
+                                )}
+
+                                <span className="pizza-total-label">Total</span>
 
                                 <strong>
                                     {formatPrix(calculerPrixTotal())}
                                 </strong>
+
+                                {pizzaSurprise && (
+                                    <small className="pizza-total-note">
+                                        Réduction de 50 % sur le prix de base de la pizza incluse
+                                    </small>
+                                )}
                             </div>
 
                             <button
@@ -657,7 +715,11 @@ function PersonnaliserPizza() {
 
                                 <p>
                                     Votre pizza personnalisée est prête.
-                                    Souhaitez-vous l'ajouter à votre panier ?
+                                    {pizzaSurprise
+                                        ? " La réduction de 50 % sera appliquée."
+                                        : ""
+                                    }
+                                    {" "}Souhaitez-vous l'ajouter à votre panier ?
                                 </p>
 
                                 <div className="confirmation-actions">

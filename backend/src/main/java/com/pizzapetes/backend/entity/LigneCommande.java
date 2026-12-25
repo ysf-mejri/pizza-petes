@@ -43,6 +43,7 @@ public class LigneCommande {
     @Column(nullable = false)
     private BigDecimal prixUnitaire;
 
+    // Commentaire personnalisé du client
     @Column(length = 500)
     private String commentaire;
 

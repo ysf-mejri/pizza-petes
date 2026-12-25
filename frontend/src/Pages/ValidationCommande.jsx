@@ -25,11 +25,14 @@ function ValidationCommande() {
 
   const [chargement, setChargement] = useState(true);
   const [confirmation, setConfirmation] = useState(false);
+
   const [idCommande, setIdCommande] = useState(null);
+  const [statutCommande, setStatutCommande] = useState("");
+  const [totalCommande, setTotalCommande] = useState(null);
+
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
 
-  // Contrôle de la fenêtre de confirmation du retour au panier
   const [afficherConfirmationRetour, setAfficherConfirmationRetour] =
     useState(false);
 
@@ -40,6 +43,7 @@ function ValidationCommande() {
   const chargerPanier = async () => {
     try {
       setChargement(true);
+      setErreur("");
 
       const resultat = await panierAPI.getAll();
 
@@ -52,12 +56,21 @@ function ValidationCommande() {
     }
   };
 
+  // Calcul basé sur le prix unitaire sauvegardé dans le panier
   const total = articles.reduce(
-    (somme, article) => somme + Number(article.sousTotal || 0),
+    (somme, article) =>
+      somme +
+      Number(article.prixUnitaire || 0) *
+      Number(article.quantite || 0),
     0
   );
 
-  // Retour au panier après confirmation
+  const nombreArticles = articles.reduce(
+    (somme, article) =>
+      somme + (Number(article.quantite) || 0),
+    0
+  );
+
   const retournerAuPanier = () => {
     navigate("/client/panier");
   };
@@ -66,8 +79,24 @@ function ValidationCommande() {
     e.preventDefault();
     setErreur("");
 
+    if (chargement) {
+      setErreur("Veuillez patienter pendant le chargement du panier.");
+      return;
+    }
+
     if (articles.length === 0) {
       setErreur("Votre panier est vide.");
+      return;
+    }
+
+    const panierInvalide = articles.some(
+      (article) =>
+        !article.quantite ||
+        Number(article.quantite) <= 0
+    );
+
+    if (panierInvalide) {
+      setErreur("Veuillez vérifier les quantités de vos pizzas.");
       return;
     }
 
@@ -81,13 +110,28 @@ function ValidationCommande() {
       return;
     }
 
+    if (
+      methode === "LIVRAISON" &&
+      !/^[0-9]{8}$/.test(telephoneLivraison.trim())
+    ) {
+      setErreur("Le numéro de téléphone doit contenir 8 chiffres.");
+      return;
+    }
+
     const donnees = {
       methode,
-      ...(methode === "LIVRAISON" && {
-        adresseLivraison: adresseLivraison.trim(),
-        villeLivraison: villeLivraison.trim(),
-        telephoneLivraison: telephoneLivraison.trim(),
-      }),
+      adresseLivraison:
+        methode === "LIVRAISON"
+          ? adresseLivraison.trim()
+          : null,
+      villeLivraison:
+        methode === "LIVRAISON"
+          ? villeLivraison.trim()
+          : null,
+      telephoneLivraison:
+        methode === "LIVRAISON"
+          ? telephoneLivraison.trim()
+          : null
     };
 
     try {
@@ -96,7 +140,14 @@ function ValidationCommande() {
       const resultat = await commandeAPI.creer(donnees);
 
       setIdCommande(resultat.idCommande);
+      setStatutCommande(resultat.statut || "EN_ATTENTE");
+      setTotalCommande(resultat.total ?? total);
+
       setConfirmation(true);
+
+      // Le backend vide automatiquement le panier.
+      setArticles([]);
+
     } catch (error) {
       console.error("Erreur création commande :", error);
 
@@ -112,7 +163,6 @@ function ValidationCommande() {
   return (
     <div className="validation-page">
 
-      {/* HEADER spécifique à cette page : sans déconnexion */}
       <header className="client-header">
         <div className="client-header-brand">
           <img src="/Logo.jpg" alt="Logo Pizza Pete's" />
@@ -136,6 +186,21 @@ function ValidationCommande() {
             <p>Votre commande a été enregistrée avec succès.</p>
 
             <h2>Numéro de commande : #{idCommande}</h2>
+
+            {statutCommande && (
+              <p>
+                Statut : <strong>{statutCommande}</strong>
+              </p>
+            )}
+
+            {totalCommande !== null && (
+              <p>
+                Total :{" "}
+                <strong>
+                  {Number(totalCommande).toFixed(2)} TND
+                </strong>
+              </p>
+            )}
 
             <p>Merci d'avoir choisi Pizza Pete's !</p>
 
@@ -178,11 +243,7 @@ function ValidationCommande() {
                   <h2>1. Mode de réception</h2>
 
                   <div className="validation-methodes">
-                    <label
-                      className={
-                        methode === "LIVRAISON" ? "active" : ""
-                      }
-                    >
+                    <label className={methode === "LIVRAISON" ? "active" : ""}>
                       <input
                         type="radio"
                         name="methode"
@@ -193,11 +254,7 @@ function ValidationCommande() {
                       Livraison à domicile
                     </label>
 
-                    <label
-                      className={
-                        methode === "EMPORTER" ? "active" : ""
-                      }
-                    >
+                    <label className={methode === "EMPORTER" ? "active" : ""}>
                       <input
                         type="radio"
                         name="methode"
@@ -246,7 +303,8 @@ function ValidationCommande() {
                       onChange={(e) =>
                         setTelephoneLivraison(e.target.value)
                       }
-                      placeholder="Votre numéro de téléphone"
+                      placeholder="8 chiffres"
+                      maxLength={8}
                       required
                     />
                   </section>
@@ -266,7 +324,6 @@ function ValidationCommande() {
                         <h3>{article.nomPizza}</h3>
 
                         <p>Taille : {article.nomTaille}</p>
-
                         <p>Pâte : {article.nomPate}</p>
 
                         <p>
@@ -280,7 +337,10 @@ function ValidationCommande() {
                       </div>
 
                       <strong>
-                        {Number(article.sousTotal || 0).toFixed(2)} TND
+                        {(
+                          Number(article.prixUnitaire || 0) *
+                          Number(article.quantite || 0)
+                        ).toFixed(2)} TND
                       </strong>
                     </div>
                   ))}
@@ -293,7 +353,7 @@ function ValidationCommande() {
                 <button
                   className="validation-confirmer"
                   type="submit"
-                  disabled={envoi}
+                  disabled={envoi || articles.length === 0}
                 >
                   {envoi
                     ? "Confirmation en cours..."
@@ -307,10 +367,8 @@ function ValidationCommande() {
 
       </main>
 
-      {/* FOOTER */}
       <Footer />
 
-      {/* FENÊTRE DE CONFIRMATION DU RETOUR AU PANIER */}
       {afficherConfirmationRetour && (
         <div className="validation-modal-overlay">
           <div

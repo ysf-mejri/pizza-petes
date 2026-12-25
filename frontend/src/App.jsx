@@ -16,10 +16,11 @@ import GestionUtilisateurs from './Pages/GestionUtilisateurs';
 import GestionCommandes from './Pages/GestionCommandes';
 import GestionPizzas from './Pages/GestionPizzas';
 import OptionsPersonnalisation from './Pages/OptionsPersonnalisation';
+import SuiviCommande from './Pages/SuiviCommande';
 import PersonnaliserPizza from './Pages/PersonnaliserPizza';
 import HistoriqueCommandes from './Pages/HistoriqueCommandes';
-
 import Menu from './Pages/Menu';
+import Suggestions from './Pages/Suggestions';
 import Favoris from './Pages/Favoris';
 import Panier from './Pages/Panier';
 import ValidationCommande from './Pages/ValidationCommande';
@@ -45,11 +46,13 @@ function App() {
     <BrowserRouter>
       <Routes>
 
+        {/* Pages publiques */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/register" element={<Inscription />} />
 
+        {/* Profil client */}
         <Route
           path="/profil"
           element={
@@ -59,6 +62,7 @@ function App() {
           }
         />
 
+        {/* Espace administrateur */}
         <Route
           path="/admin"
           element={
@@ -68,6 +72,7 @@ function App() {
           }
         />
 
+        {/* Gestion des clients */}
         <Route
           path="/admin/clients"
           element={
@@ -77,6 +82,7 @@ function App() {
           }
         />
 
+        {/* Gestion des commandes */}
         <Route
           path="/admin/commandes"
           element={
@@ -86,6 +92,7 @@ function App() {
           }
         />
 
+        {/* Gestion du catalogue */}
         <Route
           path="/admin/catalogue"
           element={
@@ -95,6 +102,7 @@ function App() {
           }
         />
 
+        {/* Gestion des options */}
         <Route
           path="/admin/options"
           element={
@@ -120,6 +128,16 @@ function App() {
           element={
             <ProtectedRoute allowedRole="CLIENT">
               <Menu />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Suggestions client */}
+        <Route
+          path="/client/suggestions"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <Suggestions />
             </ProtectedRoute>
           }
         />
@@ -173,7 +191,26 @@ function App() {
             </ProtectedRoute>
           }
         />
+        {/* Suivi de commande US14 */}
+        <Route
+          path="/client/suivi"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <SuiviCommande />
+            </ProtectedRoute>
+          }
+        />
 
+        <Route
+          path="/client/suivi/:id"
+          element={
+            <ProtectedRoute allowedRole="CLIENT">
+              <SuiviCommande />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Redirection si la page n'existe pas */}
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>
