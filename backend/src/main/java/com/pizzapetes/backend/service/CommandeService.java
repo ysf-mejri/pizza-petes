@@ -104,8 +104,6 @@ public class CommandeService {
             ligne.setQuantite(article.getQuantite());
             ligne.setPrixUnitaire(article.getPrixUnitaire());
             ligne.setGarnitures(new HashSet<>(article.getGarnitures()));
-
-            // Transférer le commentaire du panier vers la commande
             ligne.setCommentaire(article.getCommentaire());
 
             commande.ajouterLigne(ligne);
@@ -284,6 +282,42 @@ public class CommandeService {
         commande.setStatut(StatutCommande.ANNULEE);
         commandeRepository.save(commande);
     }
+
+    // ==========================================
+    // ANNULATION D'UNE COMMANDE (CLIENT)
+    // ==========================================
+
+    @Transactional
+    public void annulerCommandeClient(Long id, String email) {
+
+        Utilisateur utilisateur = utilisateurService.recupererProfil(email);
+
+        Commande commande = commandeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Commande introuvable"));
+
+        if (!commande.getUtilisateur().getIdUtilisateur()
+                .equals(utilisateur.getIdUtilisateur())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Vous ne pouvez pas annuler cette commande.");
+        }
+
+        if (commande.getStatut() != StatutCommande.EN_ATTENTE) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cette commande ne peut plus être annulée.");
+        }
+
+        commande.setStatut(StatutCommande.ANNULEE);
+        commandeRepository.save(commande);
+    }
+
+    // ==========================================
+    // SUGGESTIONS DE PIZZAS
+    // ==========================================
+
     public List<Pizza> getSuggestions(String email) {
         return commandeRepository.findPizzasLesPlusCommandees(
                         email,

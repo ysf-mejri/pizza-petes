@@ -1,17 +1,15 @@
+
 package com.pizzapetes.backend.controller;
+
 import com.pizzapetes.backend.dto.CommandeDetailResponse;
 import com.pizzapetes.backend.dto.CommandeResponse;
-import com.pizzapetes.backend.dto.CreerCommandeRequest;
 import com.pizzapetes.backend.service.CommandeService;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 public class CommandeClientController {
@@ -47,5 +45,19 @@ public class CommandeClientController {
         return ResponseEntity.ok(
                 commandeService.getDetailClient(id, principal.getName())
         );
+    }
+
+    // ==========================================
+    // US14 : ANNULER UNE COMMANDE (CLIENT)
+    // ==========================================
+
+    @PutMapping("/api/client/commandes/{id}/annuler")
+    public ResponseEntity<Void> annulerCommande(
+            @PathVariable Long id,
+            Principal principal) {
+
+        commandeService.annulerCommandeClient(id, principal.getName());
+
+        return ResponseEntity.ok().build();
     }
 }
