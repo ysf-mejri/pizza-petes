@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend.controller;
 
 import com.pizzapetes.backend.dto.CommandeCreeResponse;
@@ -29,7 +28,10 @@ public class ClientCommandeController {
         String emailClient = authentication.getName();
 
         CommandeCreeResponse response =
-                clientCommandeService.creerCommande(request, emailClient);
+                clientCommandeService.creerCommande(
+                        request,
+                        emailClient
+                );
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

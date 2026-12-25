@@ -1,4 +1,3 @@
-
 package com.pizzapetes.backend.config;
 
 import com.pizzapetes.backend.entity.Utilisateur;
@@ -43,6 +42,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
+        // Aucune authentification JWT fournie
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
@@ -53,38 +53,45 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String email = jwtService.extractEmail(token);
 
+            // Vérifier l'email extrait du token
             if (email == null || email.isBlank()) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
 
-            Utilisateur utilisateur =
-                    utilisateurService.recupererProfil(email);
+            // Éviter de remplacer une authentification existante
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            if (utilisateur == null || !utilisateur.isActif()) {
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                return;
+                Utilisateur utilisateur =
+                        utilisateurService.recupererProfil(email);
+
+                // Vérifier l'existence et l'activité du compte
+                if (utilisateur == null || !utilisateur.isActif()) {
+                    SecurityContextHolder.clearContext();
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
+
+                String role = utilisateur.getRole().name();
+
+                SimpleGrantedAuthority autorite =
+                        new SimpleGrantedAuthority("ROLE_" + role);
+
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                email,
+                                null,
+                                List.of(autorite)
+                        );
+
+                authentication.setDetails(
+                        new WebAuthenticationDetailsSource()
+                                .buildDetails(request)
+                );
+
+                SecurityContextHolder.getContext()
+                        .setAuthentication(authentication);
             }
-
-            String role = utilisateur.getRole().name();
-
-            SimpleGrantedAuthority autorite =
-                    new SimpleGrantedAuthority("ROLE_" + role);
-
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(
-                            email,
-                            null,
-                            List.of(autorite)
-                    );
-
-            authentication.setDetails(
-                    new WebAuthenticationDetailsSource()
-                            .buildDetails(request)
-            );
-
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
 
         } catch (Exception e) {
             SecurityContextHolder.clearContext();

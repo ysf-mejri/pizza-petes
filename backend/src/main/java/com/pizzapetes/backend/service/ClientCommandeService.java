@@ -75,7 +75,7 @@ public class ClientCommandeService {
             }
         }
 
-        // 4. Récupérer le panier du client
+        // 4. Récupérer le panier
         Panier panier = panierRepository
                 .findByUtilisateur(utilisateur)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -83,7 +83,7 @@ public class ClientCommandeService {
                         "Votre panier est vide"
                 ));
 
-        // 5. Récupérer les articles du panier
+        // 5. Récupérer les articles
         List<ArticlePanier> articles =
                 articlePanierRepository.findByPanier(panier);
 
@@ -116,7 +116,7 @@ public class ClientCommandeService {
 
         BigDecimal totalCommande = BigDecimal.ZERO;
 
-        // 7. Transformer chaque article du panier en ligne de commande
+        // 7. Transformer les articles en lignes de commande
         for (ArticlePanier article : articles) {
 
             if (article.getQuantite() <= 0) {
@@ -129,6 +129,13 @@ public class ClientCommandeService {
             Pizza pizza = article.getPizza();
             Taille taille = article.getTaille();
             Pate pate = article.getPate();
+
+            if (pizza == null || taille == null || pate == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Un article du panier contient des informations manquantes"
+                );
+            }
 
             if (!pizza.isDisponible()) {
                 throw new ResponseStatusException(
@@ -143,35 +150,27 @@ public class ClientCommandeService {
                             ? new HashSet<>()
                             : new HashSet<>(article.getGarnitures());
 
-            Set<Long> garnituresAutorisees = new HashSet<>();
-
-            for (PizzaGarniture pg : pizza.getPizzaGarnitures()) {
-                garnituresAutorisees.add(
-                        pg.getGarniture().getIdGarniture()
-                );
-            }
-
             for (Garniture garniture : garnituresSelectionnees) {
-
-                if (!garnituresAutorisees.contains(
-                        garniture.getIdGarniture())) {
-
-                    throw new ResponseStatusException(
-                            HttpStatus.BAD_REQUEST,
-                            "Une garniture ne correspond pas à cette pizza"
-                    );
-                }
 
                 if (!garniture.isDisponible()) {
                     throw new ResponseStatusException(
                             HttpStatus.BAD_REQUEST,
-                            "Une garniture sélectionnée est indisponible"
+                            "La garniture "
+                                    + garniture.getNom()
+                                    + " est indisponible"
                     );
                 }
             }
 
-            // 9. Récupérer le prix déjà enregistré dans le panier
+            // 9. Récupérer le prix enregistré dans le panier
             BigDecimal prixUnitaire = article.getPrixUnitaire();
+
+            if (prixUnitaire == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Le prix d'un article est invalide"
+                );
+            }
 
             // 10. Calculer le sous-total
             BigDecimal sousTotal = prixUnitaire.multiply(
@@ -195,16 +194,17 @@ public class ClientCommandeService {
             commande.getLignes().add(ligne);
         }
 
-        // 12. Enregistrer la commande
+        // 12. Enregistrer le total
         commande.setTotal(totalCommande);
 
+        // 13. Enregistrer la commande
         Commande commandeEnregistree =
                 commandeRepository.save(commande);
 
-        // 13. Vider le panier après l'enregistrement réussi
+        // 14. Vider le panier après l'enregistrement
         articlePanierRepository.deleteAll(articles);
 
-        // 14. Retourner la confirmation
+        // 15. Retourner la confirmation
         return new CommandeCreeResponse(
                 commandeEnregistree.getIdCommande(),
                 commandeEnregistree.getDateCommande(),
