@@ -1,16 +1,14 @@
 
-import 'dart:math' as math;
+import 'dart:async';
 import 'package:flutter/material.dart';
+
+import '../main.dart';
 import 'connexion_screen.dart';
 import 'inscription_screen.dart';
 
-class AppColors {
-  static const red = Color(0xFFD62828);
-  static const darkRed = Color(0xFFA61E1E);
-  static const orange = Color(0xFFF4A300);
-  static const cream = Color(0xFFFFF8F0);
-  static const text = Color(0xFF2B2B2B);
-}
+// Couleur sombre du design de Youssef.
+// Elle est définie ici pour ne pas modifier main.dart.
+const Color homeDarkBackground = Color(0xFF25201E);
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -21,65 +19,71 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage>
     with TickerProviderStateMixin {
-  late AnimationController _introController;
-  late AnimationController _floatingController;
-  late AnimationController _pizzaController;
-  late AnimationController _scooterController;
+  final List<String> words = [
+    'pizza',
+    'margherita',
+    '4 fromages',
+    'pepperoni',
+  ];
 
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
+  int wordIndex = 0;
+  bool showIntro = true;
+
+  late AnimationController introController;
+  late AnimationController scooterController;
+  late AnimationController floatingController;
+
+  Timer? wordTimer;
 
   @override
   void initState() {
     super.initState();
 
-    _introController = AnimationController(
+    introController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1600),
+      duration: const Duration(milliseconds: 2500),
     );
 
-    _fadeAnimation = CurvedAnimation(
-      parent: _introController,
-      curve: Curves.easeIn,
-    );
-
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.15),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _introController,
-        curve: Curves.easeOutCubic,
-      ),
-    );
-
-    _floatingController = AnimationController(
+    scooterController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 4),
+      duration: const Duration(seconds: 10),
+    )..repeat();
+
+    floatingController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
 
-    _pizzaController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 12),
-    )..repeat();
+    introController.forward().then((_) {
+      if (mounted) {
+        setState(() {
+          showIntro = false;
+        });
+      }
+    });
 
-    _scooterController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 7),
-    )..repeat();
-
-    _introController.forward();
+    wordTimer = Timer.periodic(
+      const Duration(milliseconds: 2600),
+      (_) {
+        if (mounted) {
+          setState(() {
+            wordIndex = (wordIndex + 1) % words.length;
+          });
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
-    _introController.dispose();
-    _floatingController.dispose();
-    _pizzaController.dispose();
-    _scooterController.dispose();
+    introController.dispose();
+    scooterController.dispose();
+    floatingController.dispose();
+    wordTimer?.cancel();
     super.dispose();
   }
 
+  // Ouvrir ton véritable écran de connexion.
   void _ouvrirConnexion() {
     Navigator.push(
       context,
@@ -89,6 +93,7 @@ class _HomePageState extends State<HomePage>
     );
   }
 
+  // Ouvrir ton véritable écran d'inscription.
   void _ouvrirInscription() {
     Navigator.push(
       context,
@@ -101,271 +106,381 @@ class _HomePageState extends State<HomePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cream,
-      body: Column(
+      body: Stack(
         children: [
-          _buildHeader(),
-          Expanded(
-            child: _buildHero(),
+          Column(
+            children: [
+              HomeHeader(
+                onConnexion: _ouvrirConnexion,
+                onInscription: _ouvrirInscription,
+              ),
+
+              Expanded(
+                child: HomeHero(
+                  words: words,
+                  wordIndex: wordIndex,
+                  floatingAnimation: floatingController,
+                  scooterAnimation: scooterController,
+                  onInscription: _ouvrirInscription,
+                ),
+              ),
+
+              const HomeFooter(),
+            ],
           ),
-          _buildFooter(),
+
+          if (showIntro)
+            AnimatedBuilder(
+              animation: introController,
+              builder: (context, child) {
+                final progress = introController.value;
+
+                return Opacity(
+                  opacity: progress > 0.8
+                      ? (1 - progress) / 0.2
+                      : 1,
+                  child: Container(
+                    color: AppColors.cream,
+                    width: double.infinity,
+                    height: double.infinity,
+                    child: Center(
+                      child: Transform.rotate(
+                        angle: -9.4 * (1 - progress),
+                        child: Transform.scale(
+                          scale: 0.2 + (progress * 0.8),
+                          child: Image.asset(
+                            'assets/pizza-whole.png',
+                            width: 260,
+                            height: 260,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildHeader() {
+// ======================================================
+// HEADER
+// ======================================================
+
+class HomeHeader extends StatelessWidget {
+  final VoidCallback onConnexion;
+  final VoidCallback onInscription;
+
+  const HomeHeader({
+    super.key,
+    required this.onConnexion,
+    required this.onInscription,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 8,
+        horizontal: 14,
+        vertical: 12,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.cream,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE8D9CC)),
-        ),
+        color: homeDarkBackground,
       ),
-      child: Row(
-        children: [
-          Image.asset(
-            'assets/Logo.jpg',
-            width: 85,
-            height: 55,
-            fit: BoxFit.contain,
-          ),
-          const Spacer(),
-          Flexible(
-            child: OutlinedButton(
-              onPressed: _ouvrirConnexion,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.red,
-                side: const BorderSide(
-                  color: AppColors.red,
-                  width: 1.5,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 12,
-                ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool petitEcran = constraints.maxWidth < 400;
+
+          return Row(
+            children: [
+              Image.asset(
+                'assets/Logo.jpg',
+                width: petitEcran ? 65 : 90,
+                height: 65,
+                fit: BoxFit.contain,
               ),
-              child: const Text(
-                'Connexion',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-          const SizedBox(width: 7),
-          Flexible(
-            child: ElevatedButton(
-              onPressed: _ouvrirInscription,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.red,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 13,
+
+              const Spacer(),
+
+              OutlinedButton(
+                onPressed: onConnexion,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: petitEcran ? 8 : 12,
+                    vertical: 12,
+                  ),
+                ),
+                child: Text(
+                  petitEcran ? 'Connexion' : 'Se connecter',
+                  style: TextStyle(
+                    fontSize: petitEcran ? 11 : 13,
+                  ),
                 ),
               ),
-              child: const Text(
-                'Inscription',
-                style: TextStyle(fontWeight: FontWeight.bold),
+
+              const SizedBox(width: 7),
+
+              ElevatedButton(
+                onPressed: onInscription,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.red,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: petitEcran ? 8 : 12,
+                    vertical: 12,
+                  ),
+                ),
+                child: Text(
+                  petitEcran ? 'Inscription' : 'Créer un compte',
+                  style: TextStyle(
+                    fontSize: petitEcran ? 11 : 13,
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
+}
 
-  Widget _buildHero() {
+// ======================================================
+// HERO
+// ======================================================
+
+class HomeHero extends StatelessWidget {
+  final List<String> words;
+  final int wordIndex;
+  final AnimationController floatingAnimation;
+  final AnimationController scooterAnimation;
+  final VoidCallback onInscription;
+
+  const HomeHero({
+    super.key,
+    required this.words,
+    required this.wordIndex,
+    required this.floatingAnimation,
+    required this.scooterAnimation,
+    required this.onInscription,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Stack(
-          fit: StackFit.expand,
+          clipBehavior: Clip.hardEdge,
           children: [
-            Image.asset(
-              'assets/pizza-background.png',
-              fit: BoxFit.cover,
+            // Image de fond
+            Positioned.fill(
+              child: Image.asset(
+                'assets/pizza-background.png',
+                fit: BoxFit.cover,
+              ),
             ),
 
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.black.withValues(alpha: 0.88),
-                    Colors.black.withValues(alpha: 0.68),
-                    Colors.black.withValues(alpha: 0.40),
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+            // Dégradé sombre
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.black.withValues(alpha: 0.92),
+                      Colors.black.withValues(alpha: 0.75),
+                      Colors.black.withValues(alpha: 0.35),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
                 ),
               ),
             ),
 
             // Ingrédients flottants
-            ..._buildFloatingIngredients(),
-
-            // Pizza animée
-            Positioned(
-              top: 15,
-              right: 20,
-              child: AnimatedBuilder(
-                animation: _pizzaController,
-                builder: (context, child) {
-                  return Transform.rotate(
-                    angle: _pizzaController.value * 2 * math.pi,
-                    child: child,
-                  );
-                },
-                child: const Text(
-                  '🍕',
-                  style: TextStyle(fontSize: 65),
-                ),
-              ),
-            ),
+            ..._buildFloatingIngredients(constraints),
 
             // Contenu principal
             SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
-                24, 90, 24, 35,
+                22,
+                45,
+                22,
+                100,
               ),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.orange.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(
-                            color: AppColors.orange,
-                          ),
-                        ),
-                        child: const Text(
-                          "BIENVENUE CHEZ PIZZA PETE'S",
-                          style: TextStyle(
-                            color: AppColors.orange,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.orange.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: AppColors.orange,
                       ),
-
-                      const SizedBox(height: 28),
-
-                      const Text(
-                        'Votre pizza préférée,\nsans bouger de chez vous !',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 35,
-                          fontWeight: FontWeight.w900,
-                          height: 1.2,
-                        ),
+                    ),
+                    child: const Text(
+                      "BIENVENUE CHEZ PIZZA PETE'S",
+                      style: TextStyle(
+                        color: AppColors.orange,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.2,
                       ),
-
-                      const SizedBox(height: 22),
-
-                      const Text(
-                        'Restez confortablement chez vous et profitez de nos délicieuses pizzas !',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          height: 1.5,
-                        ),
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      Text(
-                        'Commandez en quelques clics, suivez votre commande, retrouvez votre historique et gardez vos pizzas favorites à portée de main.',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.88),
-                          fontSize: 14,
-                          height: 1.8,
-                        ),
-                      ),
-
-                      const SizedBox(height: 28),
-
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 17,
-                          vertical: 15,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.red,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 15,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.local_pizza,
-                              color: Colors.white,
-                              size: 22,
-                            ),
-                            SizedBox(width: 10),
-                            Flexible(
-                              child: Text(
-                                "Pizza Pete's, la gourmandise à portée de clic !",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 35),
-
-                      // Scooter animé
-                      SizedBox(
-                        height: 65,
-                        child: AnimatedBuilder(
-                          animation: _scooterController,
-                          builder: (context, child) {
-                            final x = -30 +
-                                _scooterController.value *
-                                    (constraints.maxWidth - 20);
-
-                            return Transform.translate(
-                              offset: Offset(x, 0),
-                              child: child,
-                            );
-                          },
-                          child: Transform(
-                            alignment: Alignment.center,
-                            transform: Matrix4.rotationY(math.pi),
-                            child: const Text(
-                              '🛵',
-                              style: TextStyle(fontSize: 48),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
+
+                  const SizedBox(height: 30),
+
+                  // Texte animé
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.15),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: Text.rich(
+                      key: ValueKey(wordIndex),
+                      TextSpan(
+                        children: [
+                          const TextSpan(
+                            text: 'Votre ',
+                            style: TextStyle(
+                              color: Colors.white,
+                            ),
+                          ),
+                          TextSpan(
+                            text: words[wordIndex],
+                            style: const TextStyle(
+                              color: AppColors.orange,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.red,
+                              decorationThickness: 3,
+                            ),
+                          ),
+                          const TextSpan(
+                            text: ' préférée,\n',
+                            style: TextStyle(
+                              color: Colors.white,
+                            ),
+                          ),
+                          const TextSpan(
+                            text: 'sans bouger de chez vous !',
+                            style: TextStyle(
+                              color: AppColors.orange,
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  const Text(
+                    'Restez confortablement chez vous et profitez de nos délicieuses pizzas !',
+                    style: TextStyle(
+                      color: Color(0xFFFFE9CF),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      height: 1.5,
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  Text(
+                    'Commandez en quelques clics, suivez votre commande, '
+                    'retrouvez votre historique et gardez vos pizzas '
+                    'favorites à portée de main.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 15,
+                      height: 1.8,
+                    ),
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  // Bouton principal : inscription
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: onInscription,
+                      icon: const Icon(
+                        Icons.local_pizza,
+                        color: Colors.white,
+                      ),
+                      label: const Text(
+                        "Pizza Pete's, la gourmandise à portée de clic !",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.red,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 17,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // SCOOTER ANIMÉ
+            Positioned(
+              bottom: 8,
+              left: 0,
+              child: AnimatedBuilder(
+                animation: scooterAnimation,
+                builder: (context, child) {
+                  final position =
+                      (constraints.maxWidth + 180) *
+                          scooterAnimation.value -
+                      180;
+
+                  return Transform.translate(
+                    offset: Offset(position, 0),
+                    child: child,
+                  );
+                },
+                child: Image.asset(
+                  'assets/scooter.png',
+                  width: 140,
+                  fit: BoxFit.contain,
                 ),
               ),
             ),
@@ -375,74 +490,119 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  List<Widget> _buildFloatingIngredients() {
+  // ====================================================
+  // INGRÉDIENTS FLOTTANTS
+  // ====================================================
+
+  List<Widget> _buildFloatingIngredients(
+    BoxConstraints constraints,
+  ) {
     final ingredients = [
-      {'emoji': '🍅', 'left': 25.0, 'top': 45.0},
-      {'emoji': '🫒', 'left': 165.0, 'top': 115.0},
-      {'emoji': '🧀', 'left': 45.0, 'top': 260.0},
-      {'emoji': '🌿', 'left': 270.0, 'top': 340.0},
+      {
+        'image': 'assets/basil.png',
+        'left': 0.04,
+        'top': 0.08,
+        'size': 48.0,
+      },
+      {
+        'image': 'assets/tomato-slice.png',
+        'left': 0.78,
+        'top': 0.10,
+        'size': 48.0,
+      },
+      {
+        'image': 'assets/olive.png',
+        'left': 0.85,
+        'top': 0.38,
+        'size': 35.0,
+      },
+      {
+        'image': 'assets/mushroom.png',
+        'left': 0.76,
+        'top': 0.65,
+        'size': 48.0,
+      },
+      {
+        'image': 'assets/pepperoni.png',
+        'left': 0.05,
+        'top': 0.67,
+        'size': 48.0,
+      },
+      {
+        'image': 'assets/pizza-slice.png',
+        'left': 0.58,
+        'top': 0.03,
+        'size': 60.0,
+      },
     ];
 
-    return ingredients.map((ingredient) {
-      final left = ingredient['left'] as double;
-      final top = ingredient['top'] as double;
-
+    return ingredients.map((item) {
       return Positioned(
-        left: left,
-        top: top,
+        left: constraints.maxWidth *
+            (item['left'] as double),
+        top: constraints.maxHeight *
+            (item['top'] as double),
         child: AnimatedBuilder(
-          animation: _floatingController,
+          animation: floatingAnimation,
           builder: (context, child) {
-            final dy = math.sin(
-                  _floatingController.value * 2 * math.pi,
-                ) *
-                10;
+            final movement = floatingAnimation.value * 12;
 
             return Transform.translate(
-              offset: Offset(0, dy),
+              offset: Offset(0, movement),
               child: child,
             );
           },
-          child: Opacity(
-            opacity: 0.85,
-            child: Text(
-              ingredient['emoji'] as String,
-              style: const TextStyle(fontSize: 25),
-            ),
+          child: Image.asset(
+            item['image'] as String,
+            width: item['size'] as double,
+            fit: BoxFit.contain,
           ),
         ),
       );
     }).toList();
   }
+}
 
-  Widget _buildFooter() {
+// ======================================================
+// FOOTER
+// ======================================================
+
+class HomeFooter extends StatelessWidget {
+  const HomeFooter({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: 12,
-        vertical: 13,
+        vertical: 14,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.cream,
+        color: homeDarkBackground,
         border: Border(
-          top: BorderSide(color: Color(0xFFE8D9CC)),
+          top: BorderSide(
+            color: AppColors.red,
+            width: 3,
+          ),
         ),
       ),
       child: const Column(
         children: [
           Text(
-            'Contact : pizzapetes@gmail.com',
+            'pizzapetes@gmail.com',
             style: TextStyle(
-              color: AppColors.red,
+              color: AppColors.orange,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: 13,
             ),
           ),
-          SizedBox(height: 6),
+          SizedBox(height: 7),
           Text(
             "© 2026 Pizza Pete's - Tous droits réservés.",
+            textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.text,
+              color: Color(0xBFFFEFE6),
               fontSize: 11,
             ),
           ),
