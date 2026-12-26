@@ -6,14 +6,18 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.13.5
 
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.2
 
   cupertino_icons: ^1.0.8
+  http: ^1.7.0
+  shared_preferences: ^2.5.6
+
+dependency_overrides:
+  shared_preferences_android: 2.4.28
 
 dev_dependencies:
   flutter_test:
@@ -23,5 +27,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
   assets:
     - assets/
