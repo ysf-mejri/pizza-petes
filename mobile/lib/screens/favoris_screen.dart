@@ -275,6 +275,8 @@ class _FavorisScreenState extends State<FavorisScreen> {
     required List<String> champsId,
     required List<String> champsNom,
   }) {
+    final recherche = normaliserNom(nomRecherche);
+
     for (final element in options) {
       if (element is! Map) continue;
 
@@ -287,15 +289,33 @@ class _FavorisScreenState extends State<FavorisScreen> {
         }
       }
 
-      if (nom.toLowerCase().trim().contains(
-            nomRecherche.toLowerCase(),
-          )) {
+      if (normaliserNom(nom) == recherche) {
         final id = recupererIdOption(element, champsId);
         if (id > 0) return id;
       }
     }
 
     return 0;
+  }
+
+  String normaliserNom(dynamic valeur) {
+    return valeur
+        .toString()
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  String obtenirNom(dynamic valeur, List<String> champs) {
+    if (valeur is Map) {
+      for (final champ in champs) {
+        if (valeur[champ] != null) {
+          return valeur[champ].toString();
+        }
+      }
+    }
+
+    return valeur?.toString() ?? '';
   }
 
   List<int> recupererGarnituresBase(Map pizza) {
@@ -353,7 +373,63 @@ class _FavorisScreenState extends State<FavorisScreen> {
     return ids;
   }
 
-  // AJOUT AU PANIER AVEC DIAGNOSTIC COMPLET
+  List<int> recupererGarnituresParNom(
+    dynamic garnituresCommande,
+    List<dynamic> garnituresDisponibles,
+  ) {
+    if (garnituresCommande == null) return [];
+
+    if (garnituresCommande is! List) {
+      throw Exception('Format des garnitures invalide.');
+    }
+
+    final ids = <int>[];
+
+    for (final garniture in garnituresCommande) {
+      if (garniture is num) {
+        final id = garniture.toInt();
+        if (id > 0 && !ids.contains(id)) ids.add(id);
+        continue;
+      }
+
+      if (garniture is Map) {
+        final id = recupererIdDepuisValeur(
+          garniture,
+          ['idGarniture', 'id', 'garnitureId', 'id_garniture'],
+        );
+
+        if (id > 0) {
+          if (!ids.contains(id)) ids.add(id);
+          continue;
+        }
+      }
+
+      final nom = obtenirNom(
+        garniture,
+        ['nom', 'nomGarniture', 'libelle'],
+      );
+
+      final id = trouverOptionParNom(
+        options: garnituresDisponibles,
+        nomRecherche: nom,
+        champsId: ['idGarniture', 'id', 'garnitureId'],
+        champsNom: ['nom', 'nomGarniture', 'libelle'],
+      );
+
+      if (id <= 0) {
+        throw Exception(
+          'Garniture introuvable ou indisponible : $nom',
+        );
+      }
+
+      if (!ids.contains(id)) ids.add(id);
+    }
+
+    return ids;
+  }
+
+  // AJOUT D'UNE PIZZA FAVORITE AU PANIER
+
   Future<void> ajouterAuPanier(Map pizza) async {
     final idPizza = recupererIdPizza(pizza);
 
@@ -386,9 +462,6 @@ class _FavorisScreenState extends State<FavorisScreen> {
       final tailles = await _pizzaService.getTailles();
       final pates = await _pizzaService.getPates();
 
-      debugPrint('TAILES BACKEND : $tailles');
-      debugPrint('PATES BACKEND : $pates');
-
       final idTaille = trouverOptionParNom(
         options: tailles,
         nomRecherche: 'Moyenne',
@@ -403,24 +476,13 @@ class _FavorisScreenState extends State<FavorisScreen> {
         champsNom: ['nom', 'nomPate', 'libelle'],
       );
 
-      debugPrint('ID TAILLE : $idTaille');
-      debugPrint('ID PATE : $idPate');
-
-      if (idTaille <= 0) {
+      if (idTaille <= 0 || idPate <= 0) {
         throw Exception(
-          'Taille Moyenne introuvable. Vérifiez la réponse de /api/tailles.',
-        );
-      }
-
-      if (idPate <= 0) {
-        throw Exception(
-          'Pâte Classique introuvable. Vérifiez la réponse de /api/pates.',
+          'Taille Moyenne ou pâte Classique introuvable.',
         );
       }
 
       final garnitureIds = recupererGarnituresBase(pizza);
-
-      debugPrint('GARNITURES : $garnitureIds');
 
       final resultat = await _pizzaService.ajouterAuPanier(
         idPizza: idPizza,
@@ -430,8 +492,6 @@ class _FavorisScreenState extends State<FavorisScreen> {
         quantite: 1,
         commentaire: '',
       );
-
-      debugPrint('REPONSE BACKEND : $resultat');
 
       await PanierCompteurService.actualiser();
 
@@ -498,6 +558,8 @@ class _FavorisScreenState extends State<FavorisScreen> {
     }
   }
 
+  // RECOMMANDER UNE COMMANDE
+
   Future<void> recommanderCommande(
     Map<String, dynamic> commande,
   ) async {
@@ -555,6 +617,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
     });
 
     try {
+      // Récupérer les détails de la commande.
       final details =
           await _historiqueService.getDetailCommande(idCommande);
 
@@ -566,82 +629,175 @@ class _FavorisScreenState extends State<FavorisScreen> {
           details['details'];
 
       if (donneesLignes is! List || donneesLignes.isEmpty) {
-        throw Exception('Aucune pizza trouvée dans cette commande.');
+        throw Exception(
+          'Aucune pizza trouvée dans cette commande.',
+        );
       }
 
-      int nombreAjoute = 0;
+      // Récupérer les données actuelles.
+      final resultats = await Future.wait([
+        _pizzaService.getPizzas(),
+        _pizzaService.getTailles(),
+        _pizzaService.getPates(),
+        _pizzaService.getGarnitures(),
+      ]);
+
+      final List<dynamic> pizzasDisponibles = resultats[0];
+      final List<dynamic> taillesDisponibles = resultats[1];
+      final List<dynamic> patesDisponibles = resultats[2];
+      final List<dynamic> garnituresDisponibles = resultats[3];
+
+      // Préparer toutes les lignes avant de commencer les ajouts.
+      final articlesAPreparer = <Map<String, dynamic>>[];
 
       for (final element in donneesLignes) {
         if (element is! Map) continue;
 
         final ligne = Map<String, dynamic>.from(element);
 
+        // PIZZA
+        final nomPizza = obtenirNom(
+          ligne['pizza'] ?? ligne['nomPizza'],
+          ['nom', 'nomPizza'],
+        );
+
         int idPizza = recupererIdDepuisValeur(
-          ligne['pizza'],
-          ['idPizza', 'id', 'pizzaId', 'id_pizza'],
+          ligne,
+          ['idPizza', 'pizzaId', 'id_pizza'],
         );
 
         if (idPizza <= 0) {
           idPizza = recupererIdDepuisValeur(
-            ligne,
-            ['idPizza', 'pizzaId', 'id_pizza'],
+            ligne['pizza'],
+            ['idPizza', 'id', 'pizzaId', 'id_pizza'],
           );
         }
 
+        if (idPizza <= 0) {
+          idPizza = trouverOptionParNom(
+            options: pizzasDisponibles,
+            nomRecherche: nomPizza,
+            champsId: ['idPizza', 'id', 'pizzaId'],
+            champsNom: ['nom', 'nomPizza'],
+          );
+        }
+
+        if (idPizza <= 0) {
+          throw Exception(
+            'Pizza introuvable ou indisponible : $nomPizza',
+          );
+        }
+
+        // TAILLE
+        final nomTaille = obtenirNom(
+          ligne['taille'] ?? ligne['nomTaille'],
+          ['nom', 'nomTaille', 'libelle'],
+        );
+
         int idTaille = recupererIdDepuisValeur(
-          ligne['taille'],
-          ['idTaille', 'id', 'tailleId', 'id_taille'],
+          ligne,
+          ['idTaille', 'tailleId', 'id_taille'],
         );
 
         if (idTaille <= 0) {
           idTaille = recupererIdDepuisValeur(
-            ligne,
-            ['idTaille', 'tailleId', 'id_taille'],
+            ligne['taille'],
+            ['idTaille', 'id', 'tailleId', 'id_taille'],
           );
         }
 
+        if (idTaille <= 0) {
+          idTaille = trouverOptionParNom(
+            options: taillesDisponibles,
+            nomRecherche: nomTaille,
+            champsId: ['idTaille', 'id'],
+            champsNom: ['nom', 'nomTaille', 'libelle'],
+          );
+        }
+
+        if (idTaille <= 0) {
+          throw Exception(
+            'Taille introuvable ou indisponible : $nomTaille',
+          );
+        }
+
+        // PÂTE
+        final nomPate = obtenirNom(
+          ligne['pate'] ?? ligne['nomPate'],
+          ['nom', 'nomPate', 'libelle'],
+        );
+
         int idPate = recupererIdDepuisValeur(
-          ligne['pate'],
-          ['idPate', 'id', 'pateId', 'id_pate'],
+          ligne,
+          ['idPate', 'pateId', 'id_pate'],
         );
 
         if (idPate <= 0) {
           idPate = recupererIdDepuisValeur(
-            ligne,
-            ['idPate', 'pateId', 'id_pate'],
+            ligne['pate'],
+            ['idPate', 'id', 'pateId', 'id_pate'],
           );
         }
 
-        if (idPizza <= 0 || idTaille <= 0 || idPate <= 0) {
-          debugPrint('LIGNE INVALIDE : $ligne');
+        if (idPate <= 0) {
+          idPate = trouverOptionParNom(
+            options: patesDisponibles,
+            nomRecherche: nomPate,
+            champsId: ['idPate', 'id'],
+            champsNom: ['nom', 'nomPate', 'libelle'],
+          );
+        }
+
+        if (idPate <= 0) {
           throw Exception(
-            'Impossible de récupérer la pizza, sa taille ou sa pâte.',
+            'Pâte introuvable ou indisponible : $nomPate',
           );
         }
 
-        final garnitureIds = recupererIdsGarnituresCommande(
+        // GARNITURES
+        final garnitureIds = recupererGarnituresParNom(
           ligne['garnitures'] ??
               ligne['garnitureIds'] ??
               ligne['garniture'],
+          garnituresDisponibles,
         );
 
+        // QUANTITÉ ET COMMENTAIRE
         final quantite = identifiant(ligne['quantite']);
-        final commentaire = ligne['commentaire']?.toString() ?? '';
 
+        final commentaire =
+            ligne['commentaire']?.toString() ?? '';
+
+        articlesAPreparer.add({
+          'idPizza': idPizza,
+          'idTaille': idTaille,
+          'idPate': idPate,
+          'garnitureIds': garnitureIds,
+          'quantite': quantite > 0 ? quantite : 1,
+          'commentaire': commentaire,
+        });
+      }
+
+      if (articlesAPreparer.isEmpty) {
+        throw Exception('Aucune ligne valide à recommander.');
+      }
+
+      // Ajouter les articles au panier.
+      int nombreAjoute = 0;
+
+      for (final article in articlesAPreparer) {
         await _pizzaService.ajouterAuPanier(
-          idPizza: idPizza,
-          idTaille: idTaille,
-          idPate: idPate,
-          garnitureIds: garnitureIds,
-          quantite: quantite > 0 ? quantite : 1,
-          commentaire: commentaire,
+          idPizza: article['idPizza'],
+          idTaille: article['idTaille'],
+          idPate: article['idPate'],
+          garnitureIds: List<int>.from(
+            article['garnitureIds'],
+          ),
+          quantite: article['quantite'],
+          commentaire: article['commentaire'],
         );
 
         nombreAjoute++;
-      }
-
-      if (nombreAjoute == 0) {
-        throw Exception('Aucune pizza valide à ajouter.');
       }
 
       await PanierCompteurService.actualiser();
@@ -688,7 +844,7 @@ class _FavorisScreenState extends State<FavorisScreen> {
       );
     } catch (e, stackTrace) {
       debugPrint('ERREUR RECOMMANDATION : $e');
-      debugPrint('$stackTrace');
+      debugPrint('STACK TRACE : $stackTrace');
 
       if (!mounted) return;
 

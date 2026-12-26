@@ -204,27 +204,21 @@ class _PanierScreenState extends State<PanierScreen> {
       }
 
       final uri = Uri.parse(
-        '$serveur/api/panier/$idArticle/quantite',
-      ).replace(
-        queryParameters: {'quantite': '$nouvelleQuantite'},
+        '$serveur/api/panier/articles/$idArticle',
       );
 
-      debugPrint('----------------------------------------');
-      debugPrint('MODIFICATION QUANTITE');
-      debugPrint('ID ARTICLE : $idArticle');
-      debugPrint('NOUVELLE QUANTITE : $nouvelleQuantite');
-      debugPrint('URL PATCH : $uri');
-
-      final response = await http.patch(
+      final response = await http.put(
         uri,
-        headers: {'Authorization': 'Bearer $token'},
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'quantite': nouvelleQuantite}),
       );
 
-      // INFORMATIONS DE DEBUG
-      debugPrint('URL PATCH : ${response.request?.url}');
-      debugPrint('STATUS PATCH : ${response.statusCode}');
-      debugPrint('BODY PATCH : ${response.body}');
-      debugPrint('----------------------------------------');
+      debugPrint('URL PUT : $uri');
+      debugPrint('STATUS PUT : ${response.statusCode}');
+      debugPrint('BODY PUT : ${response.body}');
 
       if (!mounted) return;
 
@@ -238,7 +232,7 @@ class _PanierScreenState extends State<PanierScreen> {
         _message(_messageErreur(response));
       }
     } catch (e) {
-      debugPrint('ERREUR PATCH : $e');
+      debugPrint('ERREUR PUT : $e');
 
       if (mounted) {
         _message('Erreur : $e');
@@ -311,7 +305,9 @@ class _PanierScreenState extends State<PanierScreen> {
         throw Exception('Veuillez vous reconnecter.');
       }
 
-      final uri = Uri.parse('$serveur/api/panier/$idArticle');
+      final uri = Uri.parse(
+        '$serveur/api/panier/articles/$idArticle',
+      );
 
       debugPrint('----------------------------------------');
       debugPrint('SUPPRESSION ARTICLE');
@@ -331,7 +327,8 @@ class _PanierScreenState extends State<PanierScreen> {
 
       if (!mounted) return;
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 204 ||
+          response.statusCode == 200) {
         await _chargerPanier();
 
         if (!mounted) return;
