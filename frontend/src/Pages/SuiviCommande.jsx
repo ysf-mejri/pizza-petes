@@ -40,6 +40,8 @@ function SuiviCommande() {
   const [chargement, setChargement] = useState(true);
   const [chargementDetail, setChargementDetail] = useState(false);
   const [annulationEnCours, setAnnulationEnCours] = useState(false);
+  const [confirmationOuverte, setConfirmationOuverte] = useState(false);
+  const [erreurAnnulation, setErreurAnnulation] = useState("");
   const [erreur, setErreur] = useState("");
 
   const chargerDetail = async (idCommande) => {
@@ -64,7 +66,6 @@ function SuiviCommande() {
     try {
       const data = await commandeAPI.historique();
 
-      // Ne pas afficher les commandes annulées
       const commandesActives = (data || []).filter(
         (c) => c.statut !== "ANNULEE"
       );
@@ -106,17 +107,28 @@ function SuiviCommande() {
     chargerDetail(idCommande);
   };
 
-  const annulerCommande = async () => {
+  // Ouvrir la fenêtre de confirmation
+  const ouvrirConfirmation = () => {
     if (!commande || commande.statut !== "EN_ATTENTE") return;
 
-    const confirmation = window.confirm(
-      "Voulez-vous vraiment annuler cette commande ?"
-    );
+    setErreurAnnulation("");
+    setConfirmationOuverte(true);
+  };
 
-    if (!confirmation) return;
+  // Fermer la fenêtre sans annuler la commande
+  const fermerConfirmation = () => {
+    if (annulationEnCours) return;
+
+    setConfirmationOuverte(false);
+    setErreurAnnulation("");
+  };
+
+  // Confirmer et effectuer réellement l'annulation
+  const confirmerAnnulation = async () => {
+    if (!commande || commande.statut !== "EN_ATTENTE") return;
 
     setAnnulationEnCours(true);
-    setErreur("");
+    setErreurAnnulation("");
 
     try {
       await commandeAPI.annuler(commande.idCommande);
@@ -127,14 +139,16 @@ function SuiviCommande() {
 
       setCommandes(restantes);
       setCommande(null);
+      setConfirmationOuverte(false);
 
       if (restantes.length > 0) {
         await chargerDetail(restantes[0].idCommande);
       }
     } catch (error) {
       console.error("Erreur annulation :", error);
-      setErreur(
-        error.message || "Impossible d'annuler cette commande."
+
+      setErreurAnnulation(
+        error.message || "Impossible d'annuler cette commande. Veuillez réessayer."
       );
     } finally {
       setAnnulationEnCours(false);
@@ -296,12 +310,10 @@ function SuiviCommande() {
                     <button
                       type="button"
                       className="suivi-annuler-btn"
-                      onClick={annulerCommande}
+                      onClick={ouvrirConfirmation}
                       disabled={annulationEnCours}
                     >
-                      {annulationEnCours
-                        ? "Annulation..."
-                        : "Annuler ma commande"}
+                      Annuler ma commande
                     </button>
                   )}
                 </>
@@ -314,6 +326,68 @@ function SuiviCommande() {
           </div>
         )}
       </main>
+
+      {/* FENÊTRE PERSONNALISÉE DE CONFIRMATION */}
+      {confirmationOuverte && (
+        <div
+          className="suivi-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              fermerConfirmation();
+            }
+          }}
+        >
+          <div
+            className="suivi-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="suivi-modal-titre"
+            aria-describedby="suivi-modal-description"
+          >
+            <div className="suivi-modal-icon">
+              !
+            </div>
+
+            <h2 id="suivi-modal-titre">
+              Annuler votre commande ?
+            </h2>
+
+            <p id="suivi-modal-description">
+              Êtes-vous sûr de vouloir annuler la commande{" "}
+              <strong>#{commande?.idCommande}</strong> ?
+              Cette action ne pourra pas être annulée.
+            </p>
+
+            {erreurAnnulation && (
+              <p className="suivi-modal-erreur" role="alert">
+                {erreurAnnulation}
+              </p>
+            )}
+
+            <div className="suivi-modal-actions">
+              <button
+                type="button"
+                className="suivi-modal-garder"
+                onClick={fermerConfirmation}
+                disabled={annulationEnCours}
+              >
+                Garder ma commande
+              </button>
+
+              <button
+                type="button"
+                className="suivi-modal-confirmer"
+                onClick={confirmerAnnulation}
+                disabled={annulationEnCours}
+              >
+                {annulationEnCours
+                  ? "Annulation..."
+                  : "Oui, annuler"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </div>
